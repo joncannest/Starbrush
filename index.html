@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- If you edit the main script, update its sha256 hash in this policy. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-NWL6icVH8f8VLYiCC0R3tPkCgLDIYaI5oFm1a9ABYFg=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-PfzuNmwyMdMjlDFmHfhnSnrZNtEULuQjF9tOBSsOlNM=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -29,7 +29,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border-radius:99px;padding:4px 14px;font-weight:800;font-size:19px;white-space:nowrap}
 .pill.g{color:#ffd1e6}.pill.s{color:var(--gold)}.pill.f{color:#ffb070}
 .hud .sp{flex:1}
-.pill.btn{border:0;font:inherit;font-size:19px;color:#fff;cursor:pointer}
+.pill.pbtn{border:0;background:rgba(255,255,255,.12);font:inherit;font-size:19px;color:#fff;cursor:pointer}
 .back{width:48px;height:48px;border-radius:50%;background:var(--gold);color:#5a3a00;font-size:26px;font-weight:800;box-shadow:0 4px 0 #b7830c}
 h1{font-size:40px;line-height:1.05;margin:6px 0 0;text-align:center}
 h2{font-size:28px;line-height:1.1;margin:18px 0 8px}
@@ -85,6 +85,17 @@ h2{font-size:28px;line-height:1.1;margin:18px 0 8px}
 .mk{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--panel);border-radius:20px;padding:12px 6px;font-weight:700;box-shadow:0 5px 0 #0e1757;border:3px solid transparent}
 .mk.sel{border-color:var(--gold)}
 .mk b{font-size:40px;line-height:1.1}
+.mk img{width:96px;height:96px}
+.mk.lock img{filter:saturate(.35) brightness(.8)}
+.mshow{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:440px;width:100%;margin:6px auto 4px;text-align:center}
+.mshow canvas{width:min(56vw,230px);height:min(56vw,230px);background:radial-gradient(circle,#2a3aa8,#121c63 70%);border-radius:50%}
+.mshow b{font-size:24px}.mshow small{color:var(--mute);min-height:20px}
+.mshow .big{font-size:24px;padding:12px;margin-top:6px}.mshow .big:disabled{background:#3b46a8;color:#c9d2ff;box-shadow:0 5px 0 #0e1757}
+.cadet{display:flex;align-items:center;gap:10px;margin:6px auto 0;background:rgba(255,255,255,.1);border-radius:99px;padding:4px 18px 4px 4px;text-align:left}
+.cadet img{width:56px;height:56px;border-radius:50%;background:#1b2a80}
+.cadet b{display:block;font-size:20px}.cadet small{color:var(--cyan);font-size:13px}
+.btn.dim{background:#2a3a99;color:#fff}
+#who .mk{font-size:20px}#who .mk img{width:110px;height:110px}
 .mk small{color:#ffd1e6}
 /* parents */
 label.f{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;margin:10px 0}
@@ -104,7 +115,7 @@ textarea{width:100%;min-height:90px;font-size:13px}
 
 <!-- HOME -->
 <section class="view on" id="setup">
-  <h1>Welcome, cadet!</h1>
+  <h1 id="sTitle">Welcome, cadet!</h1>
   <p class="sub">First-time setup for a parent. Everything stays on this phone.</p>
   <div class="card">
     <label class="f">Child's name <input id="sName" maxlength="20" placeholder="Cadet" style="width:160px"></label>
@@ -116,6 +127,7 @@ textarea{width:100%;min-height:90px;font-size:13px}
     <p class="note">You can change all of this later in Parents. If the brush has the tracking attachment with colored balls, set up the brush balls in Parents.</p>
   </div>
   <button class="big" id="sGo">Start the mission</button>
+  <button class="link" id="sCancel" style="display:none">Cancel</button>
 </section>
 
 <section class="view" id="home">
@@ -123,10 +135,10 @@ textarea{width:100%;min-height:90px;font-size:13px}
     <span class="pill f">🔥 <span data-k="streak">0</span></span><span class="sp"></span>
     <span class="pill g">💎 <span data-k="gems">0</span></span>
     <span class="pill s">⭐ <span data-k="stars">0</span></span>
-    <button class="pill btn" id="mus" aria-label="Music on or off">🔊</button>
+    <button class="pill pbtn" id="mus" aria-label="Music on or off">🔊</button>
   </div>
   <h1>Starbrush</h1>
-  <p class="sub">Mission control for <span data-k="name">Cadet</span></p>
+  <button class="cadet" id="cadetB"><img id="homeAv" alt=""><span><b data-k="name">Cadet</b><small id="cadetSw">Change mask</small></span></button>
   <div class="hero">
     <svg viewBox="0 0 300 260" aria-hidden="true">
       <defs>
@@ -153,7 +165,7 @@ textarea{width:100%;min-height:90px;font-size:13px}
     <button class="tile" data-go="masks"><b>🎭</b>Masks</button>
     <button class="tile" data-go="parents"><b>⚙️</b>Parents</button>
   </div>
-  <p class="note" style="text-align:center;margin:10px 0 0">Version 3.4 · Music</p>
+  <p class="note" style="text-align:center;margin:10px 0 0">Version 4 · Cadets and masks</p>
 </section>
 
 <!-- BRUSH -->
@@ -194,6 +206,13 @@ textarea{width:100%;min-height:90px;font-size:13px}
   <button class="big" data-go="home" style="margin-top:12px">Back to base</button>
 </section>
 
+<!-- WHO IS BRUSHING -->
+<section class="view" id="who">
+  <h1 style="margin-top:20px">Who is brushing?</h1>
+  <div class="grid" id="whoList" style="margin-top:24px"></div>
+  <p class="note" style="text-align:center;margin-top:20px">Parents can add a cadet in Parents.</p>
+</section>
+
 <!-- MEDALS -->
 <section class="view" id="medals">
   <div class="hud"><button class="back" data-go="home" aria-label="Back">‹</button><span class="sp"></span><span class="pill g">💎 <span data-k="gems">0</span></span><span class="pill s">⭐ <span data-k="stars">0</span></span></div>
@@ -205,9 +224,9 @@ textarea{width:100%;min-height:90px;font-size:13px}
 <!-- MASKS -->
 <section class="view" id="masks">
   <div class="hud"><button class="back" data-go="home" aria-label="Back">‹</button><span class="sp"></span><span class="pill g">💎 <span data-k="gems">0</span></span></div>
-  <h1>Space masks</h1>
-  <p class="sub">Your mask shows on the camera while you brush.</p>
-  <div class="grid" id="maskList" style="margin-top:16px"></div>
+  <h1>Mask shop</h1>
+  <div class="mshow"><canvas id="mPrev" width="440" height="440"></canvas><b id="mName"></b><small id="mSub"></small><button class="big" id="mBuy">Wear it</button></div>
+  <div id="maskList"></div>
 </section>
 
 <!-- PARENTS -->
@@ -220,6 +239,13 @@ textarea{width:100%;min-height:90px;font-size:13px}
   </div>
   <div id="pset" style="display:none">
     <div class="card">
+      <h2 style="margin-top:0">Cadets</h2>
+      <p class="note">Each child has their own gems, stars, medals, masks and streak. Tap a name to change that child's settings.</p>
+      <div id="pKids" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="pAdd">Add a cadet</button><button class="btn red" id="pDel">Remove this cadet</button></div>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">Settings for <span class="pWho"></span></h2>
       <label class="f">Name <input id="pName" maxlength="20" style="width:160px"></label>
       <label class="f">Gems <input id="pGems" type="number" min="0"></label>
       <label class="f">Stars <input id="pStars" type="number" min="0"></label>
@@ -238,7 +264,7 @@ textarea{width:100%;min-height:90px;font-size:13px}
     </div>
     <div class="card">
       <h2 style="margin-top:0">Backup</h2>
-      <p class="note">Progress is saved on this phone only. Copy the backup code and keep it in Notes. Paste it here to restore.</p>
+      <p class="note">Progress for all cadets is saved on this phone only. Copy the backup code and keep it in Notes. Paste it here to restore.</p>
       <textarea id="pCode"></textarea>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="pCopy">Copy backup code</button><button class="btn" id="pLoad">Restore from code</button></div>
     </div>
@@ -247,7 +273,7 @@ textarea{width:100%;min-height:90px;font-size:13px}
       <p class="note">The camera finds the face, the mouth, the hand and the brush balls. The line from the balls through the hand points to the brush head. That gives the zone: top or bottom, and left, front or right. Each zone has an outside, a chewing top (not for the front teeth) and an inside: 16 sections in all. The guide moves to the next section every few seconds, so the child learns to cover the whole mouth in 2 minutes. Only brushing in the guided zone counts. A ring on the 3D mouth marks the teeth to brush. The star cannon fires stars at the ring only while the child brushes in that zone. A section turns white, then gold, when the child brushes it for most of its time. The camera cannot yet tell the surfaces apart. The video stays on this phone.</p>
       <p class="note">If the zones are wrong, turn on “Show tracking dots”. The dots show each ball in its color, the hand in light blue and the estimated brush head in yellow. A status line shows what the camera finds and how much motion it sees. If the yellow dot stops short of the mouth or goes past it, change “Brush length”.</p>
     </div>
-    <div class="card"><button class="btn red" id="pReset">Reset all progress</button></div>
+    <div class="card"><button class="btn red" id="pReset">Reset <span class="pWho"></span>'s progress</button></div>
   </div>
 </section>
 
@@ -266,7 +292,20 @@ const ZNAME = {ul:'Top, your left',uf:'Top front',ur:'Top, your right',ll:'Botto
 const DEF = {v:1,name:'Cadet',gems:0,stars:0,setup:false,magik:false,streak:0,lastDay:null,sessions:[],earned:{},mask:'helmet',owned:['none','helmet'],balls:BALL_NAMES.map(n=>({n,s:[]})),set:{len:120,sens:2,dbg:false,blen:2.6,music:true}};
 let S;
 // Every value that comes from storage or a backup code is checked and rebuilt here.
-const MASK_IDS = ['none','helmet','alien','crown','cat','visor','orbit'], DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+// [id, name, gems, group, picture top, medal or flag needed for rare masks]
+const MASKS = [
+ ['none','No mask',0,'Space',.8], ['helmet','Space helmet',0,'Space',1.25], ['alien','Alien antennae',500,'Space',1.25], ['orbit','Orbiting stars',1500,'Space',.8],
+ ['ufo','Flying saucer',3000,'Space',1.25], ['comet','Comet hair',8000,'Space',1.45], ['planet','Ringed planet',20000,'Space',1.55],
+ ['cat','Moon cat',1000,'Animals',1.05], ['bunny','Space bunny',2000,'Animals',1.4], ['bear','Star bear',2500,'Animals',.8], ['owl','Night owl',3500,'Animals',.8],
+ ['fox','Rocket fox',4500,'Animals',1.1], ['dino','Dino spikes',6000,'Animals',1.0],
+ ['visor','Robot visor',2000,'Robots',.8], ['cyber','Laser goggles',5000,'Robots',.8], ['robot','Robot head',9000,'Robots',1.25],
+ ['crown','Star crown',1000,'Royal and magic',.95], ['wizard','Star wizard hat',10000,'Royal and magic',1.65], ['unicorn','Unicorn horn',15000,'Royal and magic',1.3],
+ ['party','Party hat',800,'Silly',1.45], ['shades','Star shades',1500,'Silly',.8], ['pirate','Space pirate',4000,'Silly',.85],
+ ['legend','Hall of fame laurels',0,'Rare',1.2,'magik'], ['golden','Golden helmet',0,'Rare',1.25,'k30'], ['galaxy','Galaxy crown',0,'Rare',1.0,'p10'], ['phoenix','Phoenix wings',0,'Rare',.9,'n100'],
+];
+const MASK_META = Object.fromEntries(MASKS.map(([id,name,cost,grp,top,need]) => [id,{id,name,cost,grp,top,need}]));
+const NEED_TEXT = {magik:'Turn on the Magik hall of fame in Parents', k30:'Earn the 30-day streak medal', p10:'Earn 10 three-star missions', n100:'Do 100 missions'};
+const MASK_IDS = MASKS.map(m => m[0]), DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const num = (v,min,max,def) => Number.isFinite(+v) && v!==null && v!=='' ? Math.min(max, Math.max(min, +v)) : def;
 function swatch(h,s,v){ const l=v*(1-s/2), sl=(l===0||l===1)?0:(v-l)/Math.min(l,1-l); return `hsl(${Math.round(h)} ${Math.round(sl*100)}% ${Math.round(l*100)}%)`; }
 function clean(o){
@@ -278,7 +317,7 @@ function clean(o){
   d.sessions = Array.isArray(o.sessions) ? o.sessions.filter(x => x && DAY_RE.test(x.d)).slice(-2000).map(x => ({d:x.d, h:Math.round(num(x.h,0,23,0)), s:Math.round(num(x.s,0,3,0)), c:Math.round(num(x.c,0,100,0))})) : [];
   if(o.earned && typeof o.earned==='object') for(const [k,v] of Object.entries(o.earned)) if(/^[a-z0-9]{1,8}$/.test(k) && DAY_RE.test(v)) d.earned[k]=v;
   if(Array.isArray(o.owned)) d.owned = [...new Set(['none','helmet', ...o.owned.filter(x => MASK_IDS.includes(x))])];
-  d.mask = MASK_IDS.includes(o.mask) && d.owned.includes(o.mask) ? o.mask : 'helmet';
+  d.mask = MASK_IDS.includes(o.mask) ? o.mask : 'helmet';
   const smp = c => [Math.round(num(c[0],0,360,0)), num(c[1],0,1,0), num(c[2],0,1,0)];
   if(Array.isArray(o.balls)) d.balls.forEach((b,i) => { const ob=o.balls[i]; if(ob && Array.isArray(ob.s)) b.s = ob.s.filter(Array.isArray).slice(-8).map(smp); });
   else if(Array.isArray(o.colors)) o.colors.filter(Array.isArray).slice(0,4).forEach((c,i) => d.balls[i].s = [smp(c)]);
@@ -286,9 +325,22 @@ function clean(o){
   d.set = {len:[120,150,180].includes(+t.len)?+t.len:120, sens:[1,2,3].includes(+t.sens)?+t.sens:2, dbg:!!t.dbg, blen:[2.2,2.6,3].includes(+t.blen)?+t.blen:2.6, music:t.music!==false};
   return d;
 }
-try{ S = clean(JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){ S = structuredClone(DEF); }
-if(!S.setup && S.sessions.length) S.setup = true;
-const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
+// Version 2 keeps one profile per child. The version 1 data (one child) becomes the first profile.
+const KEY2 = 'starbrush.v2', MAX_KIDS = 6;
+let ROOT;
+function cleanRoot(o){
+  const r = {v:2, cur:0, kids:[]};
+  if(o && Array.isArray(o.kids)) r.kids = o.kids.slice(0,MAX_KIDS).map(clean);
+  if(!r.kids.length) r.kids = [clean({})];
+  r.kids.forEach(k => { if(!k.setup && k.sessions.length) k.setup = true; });
+  r.cur = Math.round(num(o && o.cur, 0, r.kids.length-1, 0));
+  return r;
+}
+try{ const v2 = localStorage.getItem(KEY2); ROOT = v2 ? cleanRoot(JSON.parse(v2)) : cleanRoot({kids:[JSON.parse(localStorage.getItem(KEY)||'{}')]}); }catch(e){ ROOT = cleanRoot(null); }
+S = ROOT.kids[ROOT.cur];
+const save = () => { try{ localStorage.setItem(KEY2, JSON.stringify(ROOT)); }catch(e){} };
+function useKid(i){ ROOT.cur = i; S = ROOT.kids[i]; buildModels(); save(); refresh(); }
+const owns = id => { const m=MASK_META[id]; if(!m) return false; return m.need ? (m.need==='magik' ? S.magik : !!S.earned[m.need]) : S.owned.includes(id); };
 const day = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const yday = () => { const d=new Date(); d.setDate(d.getDate()-1); return day(d); };
 const liveStreak = () => (S.lastDay===day()||S.lastDay===yday()) ? S.streak : 0;
@@ -319,22 +371,25 @@ function checkMedals(){
 }
 
 /* ---------- masks ---------- */
-const MASKS = [['none','🙂','No mask',0],['helmet','🧑‍🚀','Space helmet',0],['alien','👽','Alien antennae',500],['crown','👑','Star crown',1000],['cat','🐱','Moon cat',1500],['visor','🤖','Robot visor',2500],['orbit','🌟','Orbiting stars',4000]];
 
 /* ---------- views ---------- */
 function show(id){
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id===id));
   refresh();
   if(id==='medals') drawMedals();
-  if(id==='masks') drawMasks();
+  if(id==='masks'){ mSel = S.mask; drawMasks(); }
+  if(id==='who') drawWho();
   if(id==='parents' && !show.keep){ $('#gate').style.display=''; $('#pset').style.display='none'; }
   if(id==='calib') calibStart();
+  if(id==='setup'){ const a=!!show.adding; $('#sTitle').textContent = a ? 'New cadet' : 'Welcome, cadet!'; $('#sCancel').style.display = a ? '' : 'none';
+    if(a) ['#sName','#sGems','#sStars'].forEach(k => $(k).value=''), $('#sMagik').checked=false; }
   music(id==='brush'||id==='calib' ? null : 'menu');
 }
 $('#mus').onclick = () => { S.set.music = !S.set.music; save(); refresh(); audioOn(); };
 function refresh(){
   $('#mus').textContent = S.set.music ? '🔊' : '🔇';
   const m = {gems:S.gems.toLocaleString(), stars:S.stars.toLocaleString(), streak:liveStreak(), name:S.name};
+  $('#homeAv').src = maskImg(S.mask); $('#cadetSw').textContent = ROOT.kids.length>1 ? 'Switch cadet' : 'Change mask';
   document.querySelectorAll('[data-k]').forEach(el => el.textContent = m[el.dataset.k]);
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if(b) show(b.dataset.go); });
@@ -359,21 +414,48 @@ function drawMedals(){
   $('#medList').innerHTML = html + '<div style="height:20px"></div>';
   $('#medCount').textContent = `${n} of ${total} new medals` + (S.magik ? ' · 30 Magik medals' : '');
 }
+let mSel = null, mAnim = false;
 function drawMasks(){
-  $('#maskList').innerHTML = MASKS.map(([id,e,name,cost]) => {
-    const own = S.owned.includes(id);
-    return `<button class="mk${S.mask===id?' sel':''}" data-mask="${id}"><b>${e}</b>${esc(name)}<small>${S.mask===id?'Wearing':own?'Tap to wear':'💎 '+cost.toLocaleString()}</small></button>`;
-  }).join('');
+  if(!mSel) mSel = S.mask;
+  let html = '';
+  [...new Set(MASKS.map(m=>m[3]))].forEach(grp => {
+    html += `<div class="sec"><h2>${esc(grp)}</h2></div><div class="grid">`;
+    MASKS.filter(m=>m[3]===grp).forEach(([id,name,cost,,,need]) => {
+      const own = owns(id), lab = S.mask===id ? 'Wearing' : own ? 'Yours' : need ? '🔒 Rare' : '💎 '+cost.toLocaleString();
+      html += `<button class="mk${mSel===id?' sel':''}${own?'':' lock'}" data-mask="${id}"><img src="${maskImg(id)}" alt="">${esc(name)}<small>${lab}</small></button>`;
+    });
+    html += `</div>`;
+  });
+  $('#maskList').innerHTML = html + '<div style="height:20px"></div>';
+  const m = MASK_META[mSel], own = owns(mSel), b = $('#mBuy');
+  $('#mName').textContent = m.name;
+  b.disabled = false;
+  if(S.mask===mSel){ b.textContent = 'Wearing it ✓'; b.disabled = true; $('#mSub').textContent = 'This mask shows on the camera while you brush.'; }
+  else if(own){ b.textContent = 'Wear it'; $('#mSub').textContent = 'You own this mask.'; }
+  else if(m.need){ b.textContent = '🔒 Locked'; b.disabled = true; $('#mSub').textContent = NEED_TEXT[m.need]; }
+  else if(S.gems >= m.cost){ b.textContent = `Buy for 💎 ${m.cost.toLocaleString()}`; $('#mSub').textContent = `You have 💎 ${S.gems.toLocaleString()}.`; }
+  else { b.textContent = `Need 💎 ${(m.cost-S.gems).toLocaleString()} more`; b.disabled = true; $('#mSub').textContent = 'Brush well to earn more gems.'; }
+  if(!mAnim){ mAnim = true; const c=$('#mPrev'), g=c.getContext('2d');
+    const loop = now => { if(!$('#masks').classList.contains('on')){ mAnim=false; return; } maskPic(g, mSel, c.width, c.height, now/1000); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop); }
 }
 $('#maskList').addEventListener('click', e => {
   const b = e.target.closest('[data-mask]'); if(!b) return;
-  const [id,,name,cost] = MASKS.find(m => m[0]===b.dataset.mask);
-  if(!S.owned.includes(id)){
-    if(S.gems < cost){ toast('You need more gems'); return; }
-    S.gems -= cost; S.owned.push(id); toast(`${name} unlocked!`);
-  }
-  S.mask = id; save(); refresh(); drawMasks();
+  mSel = b.dataset.mask; if(owns(mSel)){ S.mask = mSel; save(); refresh(); }
+  drawMasks(); $('#mPrev').scrollIntoView({behavior:'smooth', block:'center'});
 });
+$('#mBuy').onclick = () => {
+  const m = MASK_META[mSel];
+  if(!owns(mSel)){ if(m.need || S.gems < m.cost) return; S.gems -= m.cost; S.owned.push(mSel); toast(`${m.name} unlocked!`); beep([784,988,1319],.1); }
+  S.mask = mSel; save(); refresh(); drawMasks();
+};
+
+/* ---------- cadets (one profile per child) ---------- */
+function drawWho(){
+  $('#whoList').innerHTML = ROOT.kids.map((k,i) => `<button class="mk" data-kid="${i}"><img src="${maskImg(k.mask)}" alt="">${esc(k.name)}<small>💎 ${k.gems.toLocaleString()}</small></button>`).join('');
+}
+$('#whoList').addEventListener('click', e => { const b=e.target.closest('[data-kid]'); if(!b) return; useKid(+b.dataset.kid); mSel=null; show('home'); });
+$('#cadetB').onclick = () => show(ROOT.kids.length>1 ? 'who' : 'masks');
 
 /* ---------- parents ---------- */
 let holdT=null;
@@ -383,6 +465,9 @@ const holdEnd = () => { clearTimeout(holdT); hb.firstChild.style.transition='non
 hb.addEventListener('pointerdown', holdStart); ['pointerup','pointerleave','pointercancel'].forEach(ev => hb.addEventListener(ev, holdEnd));
 function openParents(){
   holdEnd(); $('#gate').style.display='none'; $('#pset').style.display='';
+  $('#pKids').innerHTML = ROOT.kids.map((k,i) => `<button class="btn${i===ROOT.cur?'':' dim'}" data-pkid="${i}">${esc(k.name)}</button>`).join(' ');
+  document.querySelectorAll('.pWho').forEach(el => el.textContent = S.name);
+  $('#pDel').style.display = ROOT.kids.length>1 ? '' : 'none'; $('#pAdd').style.display = ROOT.kids.length<MAX_KIDS ? '' : 'none';
   $('#pName').value=S.name; $('#pGems').value=S.gems; $('#pStars').value=S.stars; $('#pStreak').value=liveStreak();
   $('#pLen').value=S.set.len; $('#pSens').value=S.set.sens; $('#pDbg').checked=S.set.dbg; $('#pMagik').checked=!!S.magik; $('#pBlen').value=String(S.set.blen); { const n=S.balls.filter(b=>b.s.length).length; $('#pBalls').textContent = n ? `Set up: ${n} of 4 balls.` : 'Not set up.'; } $('#pCode').value='';
 }
@@ -394,18 +479,29 @@ $('#pSave').onclick = () => {
   save(); refresh(); toast('Saved');
 };
 $('#pCopy').onclick = async () => {
-  const code = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); $('#pCode').value = code;
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(ROOT)))); $('#pCode').value = code;
   try{ await navigator.clipboard.writeText(code); toast('Backup code copied'); }catch(e){ $('#pCode').select(); toast('Select the code and copy it'); }
 };
 $('#pLoad').onclick = () => {
-  try{ const o = JSON.parse(decodeURIComponent(escape(atob($('#pCode').value.trim())))); if(!o || typeof o.gems!=='number') throw 0;
-    S = clean(o); buildModels(); save(); refresh(); openParents(); toast('Progress restored'); }
+  try{ const o = JSON.parse(decodeURIComponent(escape(atob($('#pCode').value.trim()))));
+    if(o && o.v===2 && Array.isArray(o.kids)){ ROOT = cleanRoot(o); useKid(ROOT.cur); }
+    else if(o && typeof o.gems==='number'){ ROOT.kids[ROOT.cur] = clean(o); useKid(ROOT.cur); }  // old one-child code: replaces this cadet
+    else throw 0;
+    openParents(); toast('Progress restored'); }
   catch(e){ toast('That code does not work'); }
 };
 $('#pReset').onclick = () => {
   const b = $('#pReset');
-  if(b.dataset.sure){ S = structuredClone(DEF); buildModels(); save(); refresh(); openParents(); toast('Reset done'); delete b.dataset.sure; b.textContent='Reset all progress'; }
-  else { b.dataset.sure='1'; b.textContent='Tap again to reset everything'; setTimeout(()=>{delete b.dataset.sure;b.textContent='Reset all progress'},4000); }
+  const lab = () => { b.innerHTML = `Reset <span class="pWho">${esc(S.name)}</span>'s progress`; };
+  if(b.dataset.sure){ ROOT.kids[ROOT.cur] = clean({name:S.name, setup:true, balls:S.balls, set:S.set}); useKid(ROOT.cur); openParents(); toast('Reset done'); delete b.dataset.sure; lab(); }
+  else { b.dataset.sure='1'; b.textContent='Tap again to reset this cadet'; setTimeout(()=>{ delete b.dataset.sure; lab(); },4000); }
+};
+$('#pKids').addEventListener('click', e => { const b=e.target.closest('[data-pkid]'); if(!b) return; useKid(+b.dataset.pkid); openParents(); });
+$('#pAdd').onclick = () => { show.adding = true; show('setup'); };
+$('#pDel').onclick = () => {
+  const b = $('#pDel');
+  if(b.dataset.sure){ ROOT.kids.splice(ROOT.cur,1); useKid(0); delete b.dataset.sure; b.textContent='Remove this cadet'; openParents(); toast('Cadet removed'); }
+  else { b.dataset.sure='1'; b.textContent=`Tap again to remove ${S.name}`; setTimeout(()=>{ delete b.dataset.sure; b.textContent='Remove this cadet'; },4000); }
 };
 
 const ORDER = ['ul','uf','ur','lr','lf','ll'];
@@ -438,7 +534,7 @@ const SONGS = {
     k:'x . x . x . x .', s:'. . x . . . x .', h:'x x x x x x x x', sv:.55 },
 };
 const CHORD = {C:['C4','E4','G4'], Am:['A3','C4','E4'], F:['F3','A3','C4'], G:['G3','B3','D4'], E:['E3','G#3','B3']};
-const ROOT = {C:'C3', Am:'A2', F:'F2', G:'G2', E:'E2'};
+const BASSROOT = {C:'C3', Am:'A2', F:'F2', G:'G2', E:'E2'};
 const hz = n => { const m=/^([A-G])(#?)(\d)$/.exec(n); const i={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]?1:0); return 440*Math.pow(2,(i-9)/12+(+m[3]-4)); };
 for(const sg of Object.values(SONGS)){ // turn the text into lists of notes
   sg.ch = sg.chords.split(' '); sg.len = sg.ch.length*8;
@@ -475,7 +571,7 @@ function noise(t, d, hp, vol){
 function musPlay(sg, i, t, e){
   const b=i%8, ch=sg.ch[Math.floor(i/8)], n=sg.notes[i];
   if(n){ tone(sg.lead, n.f, t, n.d*e*.95, .5, sg.lead==='square'?2600:0); if(sg.bell) tone('sine', n.f*2, t, .25, .12); }
-  const bs=sg.bass[b]; if(bs!=='.'){ const r=hz(ROOT[ch]); tone('triangle', bs==='5'?r*1.5:bs==='O'?r*2:r, t, e*.9, .7); }
+  const bs=sg.bass[b]; if(bs!=='.'){ const r=hz(BASSROOT[ch]); tone('triangle', bs==='5'?r*1.5:bs==='O'?r*2:r, t, e*.9, .7); }
   if(sg.stab[b]==='x') CHORD[ch].forEach(c => tone('sine', hz(c), t, e*.8, .13));
   if(sg.k[b]==='x'){ const o=AC.createOscillator(), g=AC.createGain(); o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(45,t+.12);
     g.gain.setValueAtTime(.9,t); g.gain.exponentialRampToValueAtTime(.0001,t+.18); o.connect(g).connect(musBus); o.start(t); o.stop(t+.2); }
@@ -978,55 +1074,204 @@ function draw(now, active, cur){
   $('#say').textContent = say;
 }
 
+/* ---------- mask art ----------
+   Every mask is drawn in face units: 1 unit = face width, origin between the eyes, y points down.
+   Eyes at (±.21, .03), nose tip near (0, .3), mouth near (0, .55), top of the head near (0, -.7).
+   Masks never cover the mouth, so the brush stays visible. Layer 'back' draws first, then 'front'. */
+const TAU = Math.PI*2;
+function circ(g,x,y,r){ g.beginPath(); g.arc(x,y,r,0,TAU); }
+function ell(g,x,y,rx,ry,rot=0){ g.beginPath(); g.ellipse(x,y,rx,ry,rot,0,TAU); }
+function star5(g,x,y,r,rot=0){ g.beginPath(); for(let i=0;i<10;i++){ const a=rot+i*Math.PI/5-Math.PI/2, rr=i%2?r*.45:r; g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr); } g.closePath(); g.fill(); }
+function sparkle(g,x,y,r){ g.beginPath(); g.moveTo(x,y-r); g.quadraticCurveTo(x,y,x+r,y); g.quadraticCurveTo(x,y,x,y+r); g.quadraticCurveTo(x,y,x-r,y); g.quadraticCurveTo(x,y,x,y-r); g.fill(); }
+function lin(g,x0,y0,x1,y1,stops){ const gr=g.createLinearGradient(x0,y0,x1,y1); stops.forEach((c,i)=>gr.addColorStop(i/(stops.length-1),c)); return gr; }
+function rad(g,x,y,r,stops){ const gr=g.createRadialGradient(x-r*.3,y-r*.3,r*.05,x,y,r); stops.forEach((c,i)=>gr.addColorStop(i/(stops.length-1),c)); return gr; }
+function stroke(g,w,c){ g.lineWidth=w; g.strokeStyle=c; g.lineCap='round'; g.lineJoin='round'; g.stroke(); }
+const tri = (g,a,b,c) => { g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineTo(...c); g.closePath(); };
+
+function helmetArt(g,t,L,pal){
+  const cy=.1, R=.95, lw=.13;
+  if(L==='back') return;
+  g.fillStyle=pal.shell; g.beginPath(); g.roundRect(-.95,cy+R*.86,1.9,.42,.16); g.fill(); stroke(g,.025,pal.edge);
+  g.fillStyle=pal.band; g.fillRect(-.95,cy+R*.98,1.9,.08);
+  [['#ff4d5e',-.33],['#ffc93c',0],['#39d0ff',.33]].forEach(([c,x]) => { g.fillStyle=c; circ(g,x,cy+R*1.16,.055); g.fill(); });
+  [-1,1].forEach(sd => { g.fillStyle=pal.pod; g.beginPath(); g.roundRect(sd*(R+lw*.3)-.1,cy-.24,.2,.48,.08); g.fill(); stroke(g,.02,pal.edge);
+    g.fillStyle = Math.sin(t*3.3+sd)>0 ? '#4be39b' : '#1f7a52'; circ(g,sd*(R+lw*.3),cy-.08,.04); g.fill(); });
+  g.fillStyle='rgba(150,215,255,.13)'; circ(g,0,cy,R); g.fill();
+  g.beginPath(); g.arc(0,cy,R+lw/2,0,TAU); stroke(g,lw,lin(g,0,cy-R,0,cy+R,[pal.shell,pal.shell2]));
+  g.beginPath(); g.arc(0,cy,R,0,TAU); stroke(g,.02,pal.edge); g.beginPath(); g.arc(0,cy,R+lw,0,TAU); stroke(g,.02,pal.edge);
+  g.beginPath(); g.arc(0,cy,R*.86,Math.PI*1.12,Math.PI*1.38); stroke(g,.06,'rgba(255,255,255,.75)');
+  g.beginPath(); g.arc(0,cy,R*.86,Math.PI*1.43,Math.PI*1.5); stroke(g,.035,'rgba(255,255,255,.75)');
+  g.beginPath(); g.moveTo(.6,cy-R*.95); g.lineTo(.78,cy-R*1.3); stroke(g,.04,pal.pod);
+  g.fillStyle = Math.sin(t*4)>0 ? '#ff4d5e' : '#7a1d26'; circ(g,.78,cy-R*1.3,.07); g.fill();
+  if(pal.shine) for(let i=0;i<4;i++){ const a=t*.8+i*1.6; g.fillStyle=`rgba(255,250,210,${.5+.5*Math.sin(t*5+i)})`; sparkle(g,Math.cos(a)*(R+.16),cy+Math.sin(a)*(R+.16),.07); }
+}
+function crownArt(g,t,cols,gem){
+  const w=.72, h=.32, y=-.5;
+  g.fillStyle=lin(g,0,y-h,0,y,cols); g.beginPath(); g.moveTo(-w/2,y); g.lineTo(-w/2-.03,y-h); g.lineTo(-w/4,y-h*.5); g.lineTo(0,y-h*1.25); g.lineTo(w/4,y-h*.5); g.lineTo(w/2+.03,y-h); g.lineTo(w/2,y); g.closePath(); g.fill(); stroke(g,.02,'rgba(0,0,0,.25)');
+  g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(-w/2,y-.07,w,.035);
+  [[-w/2-.03,y-h],[0,y-h*1.25],[w/2+.03,y-h]].forEach(([x,yy],i) => { g.fillStyle=gem[i%gem.length]; circ(g,x,yy,.05); g.fill(); g.fillStyle='rgba(255,255,255,.7)'; circ(g,x-.015,yy-.015,.015); g.fill(); });
+  [-.2,0,.2].forEach((x,i) => { g.fillStyle=gem[(i+1)%gem.length]; star5(g,x,y-.12,.045); });
+  g.fillStyle=`rgba(255,255,255,${.5+.5*Math.sin(t*4)})`; sparkle(g,.3,y-h-.1,.06);
+  g.fillStyle=`rgba(255,255,255,${.5+.5*Math.sin(t*4+2)})`; sparkle(g,-.32,y-.02,.045);
+}
+const MASK_ART = {
+  none(){},
+  helmet(g,t,L){ helmetArt(g,t,L,{shell:'#f4f6ff',shell2:'#c9d2ff',edge:'#8e9bd0',pod:'#cfd6f5',band:'#3b6dff'}); },
+  golden(g,t,L){ helmetArt(g,t,L,{shell:'#ffe48a',shell2:'#d79a1c',edge:'#9a6a08',pod:'#ffd45e',band:'#ff5fa2',shine:true}); },
+  alien(g,t,L){ if(L!=='front') return;
+    [-1,1].forEach(sd => { const w=Math.sin(t*2.2+sd)*.06;
+      g.beginPath(); g.moveTo(sd*.16,-.6); g.quadraticCurveTo(sd*.3,-.85,sd*.38+w,-1.02); stroke(g,.05,'#3fcf86');
+      const p=1+.12*Math.sin(t*4+sd); g.fillStyle='rgba(120,255,180,.25)'; circ(g,sd*.38+w,-1.06,.16*p); g.fill();
+      g.fillStyle=rad(g,sd*.38+w,-1.06,.1,['#d6ffe8','#4be39b','#1e8a55']); circ(g,sd*.38+w,-1.06,.1); g.fill(); });
+    g.fillStyle='rgba(75,227,155,.55)'; [[-.13,-.36,.035],[0,-.42,.045],[.13,-.36,.035]].forEach(([x,y,r]) => { circ(g,x,y,r); g.fill(); }); },
+  orbit(g,t,L){ const cy=-.5, rx=.85, ry=.2;
+    g.beginPath(); g.ellipse(0,cy,rx,ry,0,L==='back'?Math.PI:0,L==='back'?TAU:Math.PI); stroke(g,.025,'rgba(160,220,255,.6)');
+    const cs=['#ffc93c','#39d0ff','#ff5fa2','#4be39b','#fff'];
+    for(let i=0;i<5;i++){ const a=t*1.4+i*TAU/5, s=Math.sin(a); if((s>0)!==(L==='front')) continue; g.fillStyle=cs[i]; star5(g,Math.cos(a)*rx,cy+s*ry,.065+.025*s,t); } },
+  ufo(g,t,L){ if(L!=='front') return; const y=-1.02+Math.sin(t*2)*.04;
+    g.fillStyle=lin(g,0,y,0,-.55,['rgba(255,240,140,.5)','rgba(255,240,140,0)']); g.beginPath(); g.moveTo(-.2,y); g.lineTo(.2,y); g.lineTo(.45,-.55); g.lineTo(-.45,-.55); g.closePath(); g.fill();
+    g.fillStyle=lin(g,0,y-.22,0,y,['#bff4ff','#39d0ff']); g.beginPath(); g.ellipse(0,y-.05,.24,.2,0,Math.PI,TAU); g.fill();
+    g.fillStyle='rgba(255,255,255,.6)'; ell(g,-.08,y-.15,.05,.03,-.5); g.fill();
+    g.fillStyle=lin(g,0,y-.1,0,y+.12,['#eef1ff','#9aa6d6','#5b6698']); ell(g,0,y,.56,.13); g.fill(); stroke(g,.015,'#4a5486');
+    for(let i=0;i<7;i++){ const x=-.42+i*.14; g.fillStyle=['#ff4d5e','#ffc93c','#4be39b','#39d0ff'][(i+Math.floor(t*6))%4]; circ(g,x,y+.03,.03); g.fill(); } },
+  comet(g,t,L){ if(L!=='back') return;
+    for(let i=0;i<7;i++){ const b=-2.6+i*.32, bx=Math.cos(b)*.5, by=.05+Math.sin(b)*.72, f=Math.sin(t*7+i*1.7)*.05, len=.55+.15*Math.sin(i*2.1);
+      const tx=bx+.55+f, ty=by-len;
+      g.fillStyle=lin(g,bx,by,tx,ty,['#fff6c2','#ffb62e','#ff5fa2','rgba(150,60,255,0)']);
+      g.beginPath(); g.moveTo(bx-.12,by+.02); g.quadraticCurveTo(bx-.05,by-len*.6,tx,ty); g.quadraticCurveTo(bx+.12,by-len*.3,bx+.14,by+.04); g.closePath(); g.fill(); }
+    for(let i=0;i<5;i++){ const u=(t*.7+i/5)%1; g.fillStyle=`rgba(255,240,180,${1-u})`; sparkle(g,.3+u*.8,-.9-u*.4+i*.08,.05); } },
+  planet(g,t,L){ if(L!=='front') return; const cx=0, cy=-1.15, r=.3, rot=-.3;
+    g.beginPath(); g.ellipse(cx,cy,.62,.13,rot,Math.PI,TAU); stroke(g,.06,'#ffb3d1');
+    g.fillStyle=rad(g,cx,cy,r,['#ffe08a','#ff9d4d','#c2457e']); circ(g,cx,cy,r); g.fill();
+    g.save(); circ(g,cx,cy,r); g.clip(); g.fillStyle='rgba(255,255,255,.18)'; [-.12,.05,.18].forEach(y => g.fillRect(cx-r,cy+y,2*r,.05)); g.restore();
+    g.beginPath(); g.ellipse(cx,cy,.62,.13,rot,0,Math.PI); stroke(g,.06,'#ffb3d1');
+    const a=t*1.2, mx=cx+Math.cos(a)*.5, my=cy+Math.sin(a)*.18-.1; g.fillStyle=rad(g,mx,my,.07,['#fff','#c9d2ff']); circ(g,mx,my,.07); g.fill();
+    g.fillStyle='rgba(255,255,255,.8)'; [[-.5,-.75],[.55,-.85],[.4,-1.5]].forEach(([x,y],i) => { g.globalAlpha=.5+.5*Math.sin(t*3+i*2); sparkle(g,x,y,.05); }); g.globalAlpha=1; },
+  cat(g,t,L){ if(L!=='front') return;
+    [-1,1].forEach(sd => { tri(g,[sd*.14,-.6],[sd*.44,-.98],[sd*.5,-.46]); g.fillStyle=lin(g,0,-.98,0,-.46,['#e7e8ff','#a9adf0']); g.fill(); stroke(g,.02,'#7d82cc');
+      tri(g,[sd*.24,-.6],[sd*.42,-.86],[sd*.45,-.54]); g.fillStyle='#ff9ccc'; g.fill();
+      const w=Math.sin(t*3+sd)*.03; for(let k=-1;k<=1;k++){ g.beginPath(); g.moveTo(sd*.2,.36+k*.04); g.lineTo(sd*.55,.3+k*.1+w); stroke(g,.012,'rgba(255,255,255,.9)'); } });
+    tri(g,[-.05,.26],[.05,.26],[0,.32]); g.fillStyle='#ff6fae'; g.fill();
+    g.fillStyle='#ffc93c'; g.beginPath(); g.arc(0,-.5,.08,Math.PI*.4,Math.PI*1.6); g.arc(.04,-.5,.065,Math.PI*1.6,Math.PI*.4,true); g.fill(); },
+  bunny(g,t,L){ if(L!=='front') return;
+    [-1,1].forEach(sd => { g.save(); g.translate(sd*.2,-.6); g.rotate(sd*.18 + (sd>0? Math.sin(t*2)*.25 : 0));
+      g.fillStyle=lin(g,0,-.75,0,0,['#ffffff','#e6e9ff']); ell(g,0,-.38,.13,.4); g.fill(); stroke(g,.02,'#b6bce8');
+      g.fillStyle='#ffb3d6'; ell(g,0,-.36,.065,.3); g.fill(); g.restore(); });
+    g.fillStyle='#ff8fc0'; ell(g,0,.28,.05,.035); g.fill();
+    g.fillStyle='rgba(255,143,192,.35)'; [-1,1].forEach(sd => { circ(g,sd*.32,.3,.08); g.fill(); }); },
+  bear(g,t,L){ if(L!=='front') return;
+    [-1,1].forEach(sd => { g.fillStyle=rad(g,sd*.4,-.52,.17,['#b77b4e','#7a4a2a']); circ(g,sd*.4,-.52,.17); g.fill(); g.fillStyle='#e8b98f'; circ(g,sd*.4,-.5,.09); g.fill(); });
+    g.fillStyle='#3b2416'; ell(g,0,.27,.07,.05); g.fill(); g.fillStyle='rgba(255,255,255,.6)'; circ(g,-.02,.255,.015); g.fill();
+    g.fillStyle='#ffc93c'; star5(g,0,-.45,.08,Math.sin(t*2)*.3); },
+  fox(g,t,L){ if(L!=='front') return;
+    [-1,1].forEach(sd => { const w=Math.sin(t*2.5+sd)*.03; tri(g,[sd*.12,-.58],[sd*.46+w,-1.02],[sd*.52,-.4]); g.fillStyle=lin(g,0,-1,0,-.4,['#ff8a2a','#e0561b']); g.fill();
+      tri(g,[sd*.22,-.58],[sd*.43+w,-.88],[sd*.46,-.48]); g.fillStyle='#fff3e6'; g.fill();
+      tri(g,[sd*.38+w,-.88],[sd*.46+w,-1.02],[sd*.49,-.86]); g.fillStyle='#3b2416'; g.fill();
+      g.fillStyle='rgba(255,138,42,.85)'; tri(g,[sd*.42,.08],[sd*.62,.32],[sd*.4,.4]); g.fill(); });
+    g.fillStyle='#2a1a10'; ell(g,0,.27,.06,.045); g.fill(); },
+  dino(g,t,L){ if(L!=='back') return;
+    for(let i=0;i<9;i++){ const a=-2.75+i*.24, x=Math.cos(a)*.5, y=.05+Math.sin(a)*.74, n=[Math.cos(a),Math.sin(a)], s=(i%2?.2:.28)+Math.sin(t*4+i)*.02, tg=[-n[1],n[0]];
+      tri(g,[x+tg[0]*.09,y+tg[1]*.09],[x+n[0]*s,y+n[1]*s],[x-tg[0]*.09,y-tg[1]*.09]); g.fillStyle=lin(g,x,y,x+n[0]*s,y+n[1]*s,['#3fcf86','#b6ff6a']); g.fill(); stroke(g,.015,'#1e8a55'); }
+    g.fillStyle='rgba(63,207,134,.6)'; [[-.38,.2],[-.42,.32],[.38,.2],[.42,.32]].forEach(([x,y]) => { circ(g,x,y,.03); g.fill(); }); },
+  owl(g,t,L){ if(L!=='front') return; const bl = (t%4)>3.85;
+    [-1,1].forEach(sd => { const x=sd*.21, y=.03;
+      for(let k=0;k<10;k++){ const a=k*TAU/10; g.fillStyle=k%2?'#c98b4e':'#e8b46a'; ell(g,x+Math.cos(a)*.13,y+Math.sin(a)*.13,.06,.035,a); g.fill(); }
+      g.beginPath(); g.arc(x,y,.17,0,TAU); g.arc(x,y,.09,0,TAU,true); g.fillStyle='rgba(255,201,60,.35)'; g.fill('evenodd');
+      if(bl){ g.fillStyle='#8a5a2e'; ell(g,x,y,.09,.09); g.fill(); }
+      tri(g,[sd*.28,-.38],[sd*.44,-.72],[sd*.46,-.3]); g.fillStyle='#a8703c'; g.fill(); });
+    tri(g,[-.05,.14],[.05,.14],[0,.27]); g.fillStyle='#ffb62e'; g.fill(); },
+  visor(g,t,L){ if(L!=='front') return;
+    g.fillStyle=lin(g,-.55,0,.55,0,['rgba(57,208,255,.55)','rgba(160,240,255,.45)','rgba(57,208,255,.55)']); g.beginPath(); g.roundRect(-.56,-.08,1.12,.22,.1); g.fill(); stroke(g,.04,'#e0e6ff');
+    const sx=((t*.9)%1.1)-.55; g.fillStyle='rgba(255,255,255,.75)'; g.fillRect(sx,-.06,.05,.18);
+    [-1,1].forEach(sd => { g.fillStyle='#cfd6f5'; circ(g,sd*.6,.03,.07); g.fill(); g.fillStyle='#ff4d5e'; circ(g,sd*.6,.03,.03); g.fill(); }); },
+  robot(g,t,L){ if(L!=='front') return;
+    g.fillStyle=lin(g,0,-.8,0,-.4,['#f2f4ff','#9aa6d6']); g.beginPath(); g.moveTo(-.5,-.38); g.quadraticCurveTo(-.5,-.84,0,-.84); g.quadraticCurveTo(.5,-.84,.5,-.38); g.closePath(); g.fill(); stroke(g,.02,'#5b6698');
+    g.fillStyle='#5b6698'; for(let i=-2;i<=2;i++){ circ(g,i*.17,-.46,.02); g.fill(); }
+    g.beginPath(); g.moveTo(0,-.84); for(let i=1;i<=6;i++) g.lineTo((i%2?.05:-.05),-.84-i*.05); stroke(g,.02,'#cfd6f5');
+    g.fillStyle = Math.sin(t*5)>0 ? '#ffc93c' : '#ff4d5e'; circ(g,0,-1.17,.06); g.fill();
+    [-1,1].forEach(sd => { g.fillStyle=lin(g,0,-.1,0,.2,['#e0e6ff','#8e9bd0']); circ(g,sd*.56,.05,.12); g.fill(); stroke(g,.02,'#5b6698');
+      const a=t*3*sd; g.beginPath(); g.moveTo(sd*.56,.05); g.lineTo(sd*.56+Math.cos(a)*.09,.05+Math.sin(a)*.09); stroke(g,.025,'#ff4d5e'); }); },
+  cyber(g,t,L){ if(L!=='front') return;
+    g.beginPath(); g.moveTo(-.55,.0); g.quadraticCurveTo(0,-.12,.55,.0); stroke(g,.06,'#2a2f55');
+    [-1,1].forEach(sd => { const x=sd*.21, y=.03; circ(g,x,y,.14); g.fillStyle=lin(g,x,y-.14,x,y+.14,['#3a4070','#1b1f3d']); g.fill();
+      circ(g,x,y,.105); g.fillStyle=`rgba(255,60,90,${.45+.15*Math.sin(t*6)})`; g.fill(); g.fillStyle='rgba(255,255,255,.7)'; ell(g,x-.04,y-.04,.035,.02,-.6); g.fill(); });
+    g.fillStyle='#ff3c5a'; [-1,1].forEach(sd => { g.globalAlpha=.5+.5*Math.sin(t*8+sd); sparkle(g,sd*.42,-.12,.04); }); g.globalAlpha=1; },
+  crown(g,t){ crownArt(g,t,['#fff1a8','#ffc93c','#d79a1c'],['#ff5fa2','#39d0ff']); },
+  galaxy(g,t,L){ if(L==='back'){ for(let i=0;i<8;i++){ const a=t*.9+i*TAU/8; g.fillStyle=`hsl(${200+i*20} 100% 75%)`; g.globalAlpha=.6+.4*Math.sin(t*3+i); star5(g,Math.cos(a)*.55,-.72+Math.sin(a)*.14,.035); } g.globalAlpha=1; return; }
+    crownArt(g,t,['#e3c6ff','#8a5cff','#2b1a7a'],['#39d0ff','#ffc93c','#ff5fa2']); },
+  wizard(g,t,L){ if(L!=='front') return; const tip=[.28+Math.sin(t*1.5)*.04,-1.58];
+    g.fillStyle=lin(g,0,-1.6,0,-.5,['#5b3cc4','#2b1a7a']); g.beginPath(); g.moveTo(-.42,-.55); g.quadraticCurveTo(-.1,-1.0,tip[0],tip[1]); g.quadraticCurveTo(.12,-1.0,.42,-.55); g.closePath(); g.fill();
+    g.fillStyle=lin(g,-.6,0,.6,0,['#3d2a9e','#6c4ee0','#3d2a9e']); ell(g,0,-.55,.62,.11); g.fill();
+    g.fillStyle='#ffc93c'; g.fillRect(-.36,-.68,.72,.06);
+    g.fillStyle='#ffe48a'; [[-.12,-.9,.05],[.08,-1.12,.04],[-.02,-.76,.035]].forEach(([x,y,r],i) => { g.globalAlpha=.6+.4*Math.sin(t*3+i*2); star5(g,x,y,r); }); g.globalAlpha=1;
+    g.fillStyle='#fff6c2'; g.beginPath(); g.arc(.12,-.86,.06,0,TAU); g.arc(.145,-.875,.05,0,TAU,true); g.fill('evenodd');
+    g.fillStyle='#ffc93c'; star5(g,tip[0],tip[1],.08,t); },
+  unicorn(g,t,L){
+    if(L==='back'){ const cs=['#ff5fa2','#ffb62e','#ffe14d','#4be39b','#39d0ff','#a37bff'];
+      cs.forEach((c,i) => { const w=Math.sin(t*2+i*.6)*.04; g.beginPath(); g.moveTo(.1+i*.04,-.68+i*.03); g.bezierCurveTo(.5+i*.03,-.7+i*.05,.6+w,-.2+i*.04,.5+i*.04+w,.3+i*.05); stroke(g,.07,c); }); return; }
+    [-1,1].forEach(sd => { tri(g,[sd*.2,-.6],[sd*.34,-.86],[sd*.42,-.52]); g.fillStyle='#fff'; g.fill(); stroke(g,.015,'#d6c6ff'); });
+    g.fillStyle=lin(g,-.08,0,.08,0,['#ffe48a','#fff6c2','#ffc93c']); tri(g,[-.09,-.58],[.09,-.58],[0,-1.22]); g.fill();
+    for(let i=1;i<5;i++){ const y=-.58-i*.13, w=.09*(1-i*.2); g.beginPath(); g.moveTo(-w,y+.04); g.lineTo(w,y-.02); stroke(g,.015,'#d79a1c'); }
+    g.fillStyle=`rgba(255,255,255,${.5+.5*Math.sin(t*4)})`; sparkle(g,.1,-1.25,.06); },
+  pirate(g,t,L){ if(L!=='front') return;
+    g.fillStyle=lin(g,0,-.75,0,-.38,['#ff4d5e','#c81e3a']); g.beginPath(); g.moveTo(-.52,-.36); g.quadraticCurveTo(-.5,-.8,0,-.8); g.quadraticCurveTo(.5,-.8,.52,-.36); g.quadraticCurveTo(0,-.46,-.52,-.36); g.fill();
+    g.fillStyle='#fff'; [[-.25,-.6],[0,-.68],[.25,-.6],[-.12,-.5],[.13,-.5]].forEach(([x,y]) => { circ(g,x,y,.03); g.fill(); });
+    [0,1].forEach(k => { const w=Math.sin(t*3+k)*.05; g.fillStyle='#c81e3a'; tri(g,[.5,-.42],[.72+w,-.25+k*.12],[.62+w,-.15+k*.12]); g.fill(); });
+    g.beginPath(); g.moveTo(-.52,-.2); g.lineTo(.5,.05); stroke(g,.025,'#1b1f3d');
+    g.fillStyle='#1b1f3d'; ell(g,.21,.04,.12,.1); g.fill(); g.fillStyle='#ffc93c'; star5(g,.21,.04,.05); },
+  shades(g,t,L){ if(L!=='front') return;
+    g.beginPath(); g.moveTo(-.09,.0); g.quadraticCurveTo(0,-.05,.09,0); stroke(g,.03,'#ff5fa2');
+    [-1,1].forEach(sd => { g.fillStyle='#ff5fa2'; star5(g,sd*.22,.03,.2); g.fillStyle=lin(g,0,-.12,0,.18,['#3d2a9e','#1b1f3d']); star5(g,sd*.22,.03,.15);
+      g.fillStyle='rgba(255,255,255,.55)'; ell(g,sd*.22-.04,-.02,.04,.018,-.6); g.fill(); });
+    g.fillStyle=`rgba(255,255,255,${.5+.5*Math.sin(t*5)})`; sparkle(g,.42,-.15,.06); },
+  party(g,t,L){
+    if(L==='back'){ for(let i=0;i<14;i++){ const u=(t*.25+i*.071)%1, x=-.8+((i*.37)%1)*1.6, y=-1.2+u*1.5; g.fillStyle=['#ff5fa2','#ffc93c','#39d0ff','#4be39b'][i%4]; g.save(); g.translate(x+Math.sin(t*2+i)*.05,y); g.rotate(t*3+i); g.fillRect(-.025,-.012,.05,.024); g.restore(); } return; }
+    g.save(); g.translate(.12,-.62); g.rotate(.22);
+    g.fillStyle=lin(g,-.25,0,.25,0,['#39d0ff','#7fe8ff']); tri(g,[-.25,0],[.25,0],[0,-.72]); g.fill();
+    g.save(); tri(g,[-.25,0],[.25,0],[0,-.72]); g.clip(); g.fillStyle='#ff5fa2'; for(let i=0;i<4;i++){ g.beginPath(); g.moveTo(-.3,-.1-i*.18); g.lineTo(.3,-.18-i*.18); g.lineTo(.3,-.1-i*.18); g.lineTo(-.3,-.02-i*.18); g.fill(); } g.restore();
+    g.fillStyle='#ffc93c'; circ(g,0,-.74,.07+.01*Math.sin(t*6)); g.fill(); g.fillStyle='#fff'; g.fillRect(-.27,-.03,.54,.05); g.restore(); },
+  phoenix(g,t,L){ if(L!=='back') return; const f=Math.sin(t*3)*.12;
+    [-1,1].forEach(sd => { for(let k=0;k<5;k++){ const a=-.3-k*.28+f*sd*0, len=.75-k*.08;
+      g.save(); g.translate(sd*.42,.15); g.scale(sd,1); g.rotate(a - f);
+      g.fillStyle=lin(g,0,0,len,0,['#ffe14d','#ff8a2a','rgba(255,60,90,.2)']); g.beginPath(); g.moveTo(0,-.04); g.quadraticCurveTo(len*.5,-.16,len,0); g.quadraticCurveTo(len*.5,.06,0,.05); g.fill(); g.restore(); } });
+    g.fillStyle='rgba(255,230,120,.8)'; for(let i=0;i<4;i++){ const u=(t*.6+i/4)%1; g.globalAlpha=1-u; sparkle(g,(i%2?1:-1)*(.6+u*.3),-.2-u*.6,.05); } g.globalAlpha=1; },
+  legend(g,t,L){ if(L!=='front') return;
+    [-1,1].forEach(sd => { // two golden branches climb the sides of the head and meet at the top
+      g.beginPath(); g.ellipse(0,-.05,.57,.73,0,Math.PI*1.02,Math.PI*1.46); g.save(); g.scale(sd,1); stroke(g,.025,'#b97c06'); g.restore();
+      for(let k=0;k<7;k++){ const th=Math.PI*(1.04+k*.062), x=Math.cos(th)*.57, y=-.05+Math.sin(th)*.73, ta=Math.atan2(Math.cos(th)*.73,-Math.sin(th)*.57);
+        [-1,1].forEach(side => { g.save(); g.scale(sd,1); g.translate(x,y); g.rotate(ta+side*.55); g.translate(.06,0); g.fillStyle=side>0?'#ffd45e':'#e8a923'; ell(g,0,0,.07,.03); g.fill(); g.restore(); }); } });
+    const y=-1.0+Math.sin(t*2)*.04; g.fillStyle='#39d0ff'; tri(g,[-.08,y+.02],[.08,y+.02],[0,y+.16]); g.fill();
+    g.fillStyle=rad(g,0,y,.13,['#fff6c2','#ffc93c','#b97c06']); circ(g,0,y,.13); g.fill(); g.fillStyle='#fff'; star5(g,0,y,.075,Math.sin(t)*.2);
+    g.fillStyle=`rgba(255,255,255,${.5+.5*Math.sin(t*4)})`; sparkle(g,.2,y-.12,.05); },
+};
+// A friendly cartoon face for mask pictures in the shop and the cadet buttons
+function drawFace(g, t){
+  g.fillStyle='#6b3f1f'; ell(g,0,-.3,.52,.42); g.fill();
+  g.fillStyle=rad(g,0,.08,.7,['#ffe2c6','#f2b98c']); ell(g,0,.1,.5,.66); g.fill();
+  g.fillStyle='#6b3f1f'; g.beginPath(); g.ellipse(0,-.38,.46,.2,0,Math.PI,TAU); g.fill();
+  const bl=(t%3.5)>3.38;
+  [-1,1].forEach(sd => { if(bl){ g.beginPath(); g.moveTo(sd*.21-.06,.04); g.lineTo(sd*.21+.06,.04); stroke(g,.025,'#2a1a10'); }
+    else { g.fillStyle='#2a1a10'; ell(g,sd*.21,.03,.055,.07); g.fill(); g.fillStyle='#fff'; circ(g,sd*.21+.02,.005,.02); g.fill(); }
+    g.fillStyle='rgba(255,120,140,.35)'; circ(g,sd*.32,.3,.08); g.fill(); });
+  g.beginPath(); g.arc(0,.24,.035,Math.PI*.1,Math.PI*.9); stroke(g,.02,'#c98a62');
+  g.fillStyle='#8a2c3a'; g.beginPath(); g.moveTo(-.16,.46); g.quadraticCurveTo(0,.68,.16,.46); g.closePath(); g.fill();
+  g.fillStyle='#fff'; g.fillRect(-.12,.46,.24,.04);
+}
+function maskPic(g, id, W, H, t){
+  const top = (MASK_META[id]||{}).top || .8;
+  const s = Math.min(W/2.3, H/(top+1.0)); g.save(); g.clearRect(0,0,W,H);
+  g.translate(W/2, H/2 + s*(top-.9)/2); g.scale(s,s);
+  const art = MASK_ART[id] || MASK_ART.none;
+  art(g,t,'back'); drawFace(g,t); art(g,t,'front'); g.restore();
+}
+const picCache = {};
+function maskImg(id){ if(!picCache[id]){ const c=document.createElement('canvas'); c.width=c.height=160; maskPic(c.getContext('2d'), id, 160, 160, .9); picCache[id]=c.toDataURL(); } return picCache[id]; }
+// Live: place the mask on the camera face
 function drawMask(top, chin, fw, ang, now, P){
-  const m = S.mask; if(m==='none') return;
-  const fh = len(sub(top,chin));
-  ctx.save(); ctx.translate(top.x, top.y); ctx.rotate(ang);
-  if(m==='helmet'){
-    const cy=fh*.52, R=Math.max(fh*.7, fw*.78), lw=R*.15;
-    // suit collar under the chin
-    ctx.fillStyle='#eef1ff'; ctx.strokeStyle='#8e9bd0'; ctx.lineWidth=R*.03;
-    ctx.beginPath(); ctx.roundRect(-R*.95, cy+R*.82, R*1.9, R*.5, R*.2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle='#3b6dff'; ctx.fillRect(-R*.95, cy+R*.98, R*1.9, R*.1);
-    [['#ff4d5e',-R*.35],['#ffc93c',0],['#39d0ff',R*.35]].forEach(([col,x]) => { ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x, cy+R*1.18, R*.06, 0, 7); ctx.fill(); });
-    // side pods
-    [-1,1].forEach(sd => { ctx.fillStyle='#cfd6f5'; ctx.strokeStyle='#8e9bd0'; ctx.beginPath(); ctx.roundRect(sd*(R+lw*.2)-R*.11, cy-R*.25, R*.22, R*.5, R*.08); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = Math.sin(now/300+sd)>0 ? '#4be39b' : '#1f7a52'; ctx.beginPath(); ctx.arc(sd*(R+lw*.2), cy-R*.08, R*.04, 0, 7); ctx.fill(); });
-    // glass
-    ctx.fillStyle='rgba(150,215,255,.14)'; ctx.beginPath(); ctx.arc(0,cy,R,0,7); ctx.fill();
-    // shell ring
-    ctx.lineWidth=lw; ctx.strokeStyle='#f4f6ff'; ctx.beginPath(); ctx.arc(0,cy,R+lw/2,0,7); ctx.stroke();
-    ctx.lineWidth=R*.025; ctx.strokeStyle='#8e9bd0'; ctx.beginPath(); ctx.arc(0,cy,R,0,7); ctx.stroke(); ctx.beginPath(); ctx.arc(0,cy,R+lw,0,7); ctx.stroke();
-    // reflections on the glass
-    ctx.strokeStyle='rgba(255,255,255,.75)'; ctx.lineCap='round'; ctx.lineWidth=R*.06; ctx.beginPath(); ctx.arc(0,cy,R*.85,Math.PI*1.12,Math.PI*1.38); ctx.stroke();
-    ctx.lineWidth=R*.035; ctx.beginPath(); ctx.arc(0,cy,R*.85,Math.PI*1.43,Math.PI*1.5); ctx.stroke();
-    // antenna with a blinking light
-    ctx.strokeStyle='#cfd6f5'; ctx.lineWidth=R*.04; ctx.beginPath(); ctx.moveTo(R*.62, cy-R*.95); ctx.lineTo(R*.8, cy-R*1.32); ctx.stroke();
-    ctx.fillStyle = Math.sin(now/250)>0 ? '#ff4d5e' : '#7a1d26'; ctx.beginPath(); ctx.arc(R*.8, cy-R*1.32, R*.07, 0, 7); ctx.fill();
-  } else if(m==='alien'){
-    [-1,1].forEach(sd => { const wob=Math.sin(now/300+sd)*fw*.06;
-      ctx.strokeStyle='#4be39b'; ctx.lineWidth=fw*.05; ctx.beginPath(); ctx.moveTo(sd*fw*.18,-fh*.02); ctx.quadraticCurveTo(sd*fw*.3,-fh*.35,sd*fw*.38+wob,-fh*.55); ctx.stroke();
-      ctx.fillStyle='#4be39b'; ctx.beginPath(); ctx.arc(sd*fw*.38+wob,-fh*.58,fw*.1,0,7); ctx.fill();
-      ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(sd*fw*.36+wob,-fh*.61,fw*.03,0,7); ctx.fill(); });
-  } else if(m==='crown'){
-    const w=fw*.7, h=fw*.32, y=-fh*.08;
-    ctx.fillStyle='#ffc93c'; ctx.strokeStyle='#b97c06'; ctx.lineWidth=fw*.02;
-    ctx.beginPath(); ctx.moveTo(-w/2,y); ctx.lineTo(-w/2,y-h); ctx.lineTo(-w/4,y-h*.55); ctx.lineTo(0,y-h*1.2); ctx.lineTo(w/4,y-h*.55); ctx.lineTo(w/2,y-h); ctx.lineTo(w/2,y); ctx.closePath(); ctx.fill(); ctx.stroke();
-    [[-w/2,y-h],[0,y-h*1.2],[w/2,y-h]].forEach(([x,yy],i) => { ctx.fillStyle=['#ff5fa2','#39d0ff','#ff5fa2'][i]; ctx.beginPath(); ctx.arc(x,yy,fw*.05,0,7); ctx.fill(); });
-  } else if(m==='cat'){
-    [-1,1].forEach(sd => { ctx.fillStyle='#c7c9ff'; ctx.beginPath(); ctx.moveTo(sd*fw*.12,0); ctx.lineTo(sd*fw*.42,-fh*.42); ctx.lineTo(sd*fw*.46,fh*.05); ctx.closePath(); ctx.fill();
-      ctx.fillStyle='#ff9ccc'; ctx.beginPath(); ctx.moveTo(sd*fw*.2,0); ctx.lineTo(sd*fw*.4,-fh*.28); ctx.lineTo(sd*fw*.41,fh*.02); ctx.closePath(); ctx.fill(); });
-    ctx.fillStyle='#ffc93c'; ctx.beginPath(); ctx.arc(0,-fh*.12,fw*.08,0,7); ctx.fill();
-  } else if(m==='visor'){
-    const eyeY = len(sub(P(168),top));
-    ctx.fillStyle='rgba(57,208,255,.55)'; ctx.strokeStyle='#e0e6ff'; ctx.lineWidth=fw*.04;
-    ctx.beginPath(); ctx.roundRect(-fw*.55,eyeY-fw*.09,fw*1.1,fw*.22,fw*.1); ctx.fill(); ctx.stroke();
-    const sx2=((now/8)%(fw*1.0))-fw*.5; ctx.fillStyle='rgba(255,255,255,.8)'; ctx.fillRect(sx2,eyeY-fw*.07,fw*.06,fw*.18);
-  } else if(m==='orbit'){
-    for(let i=0;i<5;i++){ const a=now/700+i*1.2566, x=Math.cos(a)*fw*.75, y=-fh*.1+Math.sin(a)*fw*.18;
-      ctx.fillStyle=['#ffc93c','#39d0ff','#ff5fa2','#4be39b','#fff'][i]; star(x,y,fw*.07); }
-  }
-  ctx.restore();
+  const art = MASK_ART[S.mask]; if(!art || S.mask==='none') return;
+  const o = P(168), t = now/1000;
+  ctx.save(); ctx.translate(o.x,o.y); ctx.rotate(ang); ctx.scale(fw,fw);
+  art(ctx,t,'back'); art(ctx,t,'front'); ctx.restore();
 }
 function star(x,y,r){ ctx.beginPath(); for(let i=0;i<10;i++){ const a=i*Math.PI/5-Math.PI/2, rr=i%2?r*.45:r; ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr); } ctx.closePath(); ctx.fill(); }
 
@@ -1057,11 +1302,13 @@ function finish(){
 }
 
 $('#sGo').onclick = () => {
+  if(show.adding){ ROOT.kids.push(clean({balls:S.balls, set:S.set})); useKid(ROOT.kids.length-1); }  // a new cadet keeps the brush ball setup
   S.name = $('#sName').value.trim() || 'Cadet';
   S.gems = Math.max(0, parseInt($('#sGems').value)||0); S.stars = Math.max(0, parseInt($('#sStars').value)||0);
-  S.magik = $('#sMagik').checked; S.setup = true; checkMedals(); save(); show('home');
+  S.magik = $('#sMagik').checked; S.setup = true; show.adding = false; checkMedals(); save(); show('home');
 };
-show(S.setup ? 'home' : 'setup');
+$('#sCancel').onclick = () => { show.adding = false; show('home'); };
+show(!S.setup ? 'setup' : ROOT.kids.length>1 ? 'who' : 'home');
 }
 </script>
 </body>
