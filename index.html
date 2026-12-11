@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- If you edit the main script, update its sha256 hash in this policy. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-gVcZJrsznI6jRv83XG4TfR5k01ZxPK8jCbS8ZfpFp1c=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-NWL6icVH8f8VLYiCC0R3tPkCgLDIYaI5oFm1a9ABYFg=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -29,6 +29,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border-radius:99px;padding:4px 14px;font-weight:800;font-size:19px;white-space:nowrap}
 .pill.g{color:#ffd1e6}.pill.s{color:var(--gold)}.pill.f{color:#ffb070}
 .hud .sp{flex:1}
+.pill.btn{border:0;font:inherit;font-size:19px;color:#fff;cursor:pointer}
 .back{width:48px;height:48px;border-radius:50%;background:var(--gold);color:#5a3a00;font-size:26px;font-weight:800;box-shadow:0 4px 0 #b7830c}
 h1{font-size:40px;line-height:1.05;margin:6px 0 0;text-align:center}
 h2{font-size:28px;line-height:1.1;margin:18px 0 8px}
@@ -122,6 +123,7 @@ textarea{width:100%;min-height:90px;font-size:13px}
     <span class="pill f">🔥 <span data-k="streak">0</span></span><span class="sp"></span>
     <span class="pill g">💎 <span data-k="gems">0</span></span>
     <span class="pill s">⭐ <span data-k="stars">0</span></span>
+    <button class="pill btn" id="mus" aria-label="Music on or off">🔊</button>
   </div>
   <h1>Starbrush</h1>
   <p class="sub">Mission control for <span data-k="name">Cadet</span></p>
@@ -151,7 +153,7 @@ textarea{width:100%;min-height:90px;font-size:13px}
     <button class="tile" data-go="masks"><b>🎭</b>Masks</button>
     <button class="tile" data-go="parents"><b>⚙️</b>Parents</button>
   </div>
-  <p class="note" style="text-align:center;margin:10px 0 0">Version 3.3 · Star cannon</p>
+  <p class="note" style="text-align:center;margin:10px 0 0">Version 3.4 · Music</p>
 </section>
 
 <!-- BRUSH -->
@@ -261,7 +263,7 @@ const ZONES = ['ul','uf','ur','ll','lf','lr'];
 const ZNAME = {ul:'Top, your left',uf:'Top front',ur:'Top, your right',ll:'Bottom, your left',lf:'Bottom front',lr:'Bottom, your right'};
 
 /* ---------- saved state ---------- */
-const DEF = {v:1,name:'Cadet',gems:0,stars:0,setup:false,magik:false,streak:0,lastDay:null,sessions:[],earned:{},mask:'helmet',owned:['none','helmet'],balls:BALL_NAMES.map(n=>({n,s:[]})),set:{len:120,sens:2,dbg:false,blen:2.6}};
+const DEF = {v:1,name:'Cadet',gems:0,stars:0,setup:false,magik:false,streak:0,lastDay:null,sessions:[],earned:{},mask:'helmet',owned:['none','helmet'],balls:BALL_NAMES.map(n=>({n,s:[]})),set:{len:120,sens:2,dbg:false,blen:2.6,music:true}};
 let S;
 // Every value that comes from storage or a backup code is checked and rebuilt here.
 const MASK_IDS = ['none','helmet','alien','crown','cat','visor','orbit'], DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -281,7 +283,7 @@ function clean(o){
   if(Array.isArray(o.balls)) d.balls.forEach((b,i) => { const ob=o.balls[i]; if(ob && Array.isArray(ob.s)) b.s = ob.s.filter(Array.isArray).slice(-8).map(smp); });
   else if(Array.isArray(o.colors)) o.colors.filter(Array.isArray).slice(0,4).forEach((c,i) => d.balls[i].s = [smp(c)]);
   const t = o.set && typeof o.set==='object' ? o.set : {};
-  d.set = {len:[120,150,180].includes(+t.len)?+t.len:120, sens:[1,2,3].includes(+t.sens)?+t.sens:2, dbg:!!t.dbg, blen:[2.2,2.6,3].includes(+t.blen)?+t.blen:2.6};
+  d.set = {len:[120,150,180].includes(+t.len)?+t.len:120, sens:[1,2,3].includes(+t.sens)?+t.sens:2, dbg:!!t.dbg, blen:[2.2,2.6,3].includes(+t.blen)?+t.blen:2.6, music:t.music!==false};
   return d;
 }
 try{ S = clean(JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){ S = structuredClone(DEF); }
@@ -327,8 +329,11 @@ function show(id){
   if(id==='masks') drawMasks();
   if(id==='parents' && !show.keep){ $('#gate').style.display=''; $('#pset').style.display='none'; }
   if(id==='calib') calibStart();
+  music(id==='brush'||id==='calib' ? null : 'menu');
 }
+$('#mus').onclick = () => { S.set.music = !S.set.music; save(); refresh(); audioOn(); };
 function refresh(){
+  $('#mus').textContent = S.set.music ? '🔊' : '🔇';
   const m = {gems:S.gems.toLocaleString(), stars:S.stars.toLocaleString(), streak:liveStreak(), name:S.name};
   document.querySelectorAll('[data-k]').forEach(el => el.textContent = m[el.dataset.k]);
 }
@@ -413,6 +418,75 @@ const secName = id => `${ZNAME[id.slice(0,2)]} · ${SURF[id[3]]}`;
 /* ---------- sound ---------- */
 let AC=null;
 function beep(freqs, len=.12){ if(!AC) return; let t=AC.currentTime; freqs.forEach(f => { const o=AC.createOscillator(), g=AC.createGain(); o.type='triangle'; o.frequency.value=f; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.25,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+len); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+len+.02); t+=len*.8; }); }
+
+/* ---------- music: two original tunes, played with Web Audio (no audio files) ---------- */
+// One token per eighth note. "-" holds the note before it, "." is a rest. Bars are split by "|".
+const SONGS = {
+  menu: { bpm:100, vol:.16, lead:'triangle', bell:true,
+    chords:'C Am F G C Am F C',
+    mel:'E5 G5 C6 G5 A5 G5 E5 . | C5 E5 A5 E5 G5 - E5 . | F5 A5 C6 A5 D6 C6 A5 . | G5 - B5 - D6 - . . |' +
+        'E5 G5 C6 G5 A5 G5 E5 C5 | D5 E5 G5 E5 A5 - G5 . | F5 E5 D5 F5 E5 D5 B4 D5 | C5 - - - . . . .',
+    bass:'R . 5 . R . 5 .', stab:'. . x . . . x .',
+    k:'x . . . x . . .', s:'. . x . . . x .', h:'. x . x . x . x', sv:.25 },
+  brush: { bpm:132, vol:.14, lead:'square', bell:false,
+    chords:'Am F C G Am F C G F G Am G F G Am E',
+    mel:'A4 . C5 E5 A5 . G5 E5 | F5 . E5 F5 A5 . G5 F5 | E5 . D5 E5 G5 . E5 C5 | D5 . B4 D5 G5 - - . |' +
+        'A4 . C5 E5 A5 . G5 E5 | F5 . E5 F5 A5 . C6 A5 | G5 . E5 G5 C6 . B5 G5 | D5 E5 F5 G5 B5 - - . |' +
+        'A5 - C6 - A5 - G5 . | B5 - D6 - B5 - G5 . | C6 - B5 A5 E5 - A5 . | B5 A5 G5 D5 G5 - - . |' +
+        'A5 - C6 - A5 - G5 . | B5 - D6 - B5 - D6 . | E6 - D6 C6 B5 - A5 . | G#5 - B5 - E6 - - .',
+    bass:'R O R O R O R O', stab:'. x . x . x . x',
+    k:'x . x . x . x .', s:'. . x . . . x .', h:'x x x x x x x x', sv:.55 },
+};
+const CHORD = {C:['C4','E4','G4'], Am:['A3','C4','E4'], F:['F3','A3','C4'], G:['G3','B3','D4'], E:['E3','G#3','B3']};
+const ROOT = {C:'C3', Am:'A2', F:'F2', G:'G2', E:'E2'};
+const hz = n => { const m=/^([A-G])(#?)(\d)$/.exec(n); const i={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]?1:0); return 440*Math.pow(2,(i-9)/12+(+m[3]-4)); };
+for(const sg of Object.values(SONGS)){ // turn the text into lists of notes
+  sg.ch = sg.chords.split(' '); sg.len = sg.ch.length*8;
+  const tok = sg.mel.replace(/\|/g,' ').trim().split(/\s+/); sg.notes = [];
+  tok.forEach((t,i) => { if(t==='-'||t==='.') return; let d=1; while(tok[i+d]==='-') d++; sg.notes[i]={f:hz(t), d}; });
+  ['bass','stab','k','s','h'].forEach(k => sg[k] = sg[k].split(' '));
+}
+let musWant=null, musOn=null, musStep=0, musNext=0, musTimer=0, musBus=null, noiseBuf=null;
+function music(name){ musWant=name; musSync(); }
+function musSync(){
+  const name = (AC && S.set.music && !document.hidden) ? musWant : null;
+  if(name===musOn) return;
+  if(musBus){ const b=musBus; b.gain.setTargetAtTime(0, AC.currentTime, .1); setTimeout(() => b.disconnect(), 800); musBus=null; }
+  clearInterval(musTimer); musOn=name; if(!name) return;
+  if(!noiseBuf){ noiseBuf=AC.createBuffer(1, AC.sampleRate*.3, AC.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
+  musBus=AC.createGain(); musBus.gain.value=SONGS[name].vol; musBus.connect(AC.destination);
+  musStep=0; musNext=AC.currentTime+.15; musTimer=setInterval(musTick, 50); musTick();
+}
+function musTick(){
+  const sg=SONGS[musOn]; if(!sg || !musBus) return;
+  const e=60/sg.bpm/2;
+  while(musNext < AC.currentTime+.3){ musPlay(sg, musStep%sg.len, musNext, e); musNext+=e; musStep++; }
+}
+function tone(type, f, t, d, vol, cut){
+  const o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.012); g.gain.exponentialRampToValueAtTime(vol*.55,t+Math.min(d,.15)); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  let n=o; if(cut){ const fl=AC.createBiquadFilter(); fl.type='lowpass'; fl.frequency.value=cut; o.connect(fl); n=fl; }
+  n.connect(g).connect(musBus); o.start(t); o.stop(t+d+.05);
+}
+function noise(t, d, hp, vol){
+  const s=AC.createBufferSource(), f=AC.createBiquadFilter(), g=AC.createGain(); s.buffer=noiseBuf; f.type='highpass'; f.frequency.value=hp;
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+d); s.connect(f).connect(g).connect(musBus); s.start(t); s.stop(t+d+.02);
+}
+function musPlay(sg, i, t, e){
+  const b=i%8, ch=sg.ch[Math.floor(i/8)], n=sg.notes[i];
+  if(n){ tone(sg.lead, n.f, t, n.d*e*.95, .5, sg.lead==='square'?2600:0); if(sg.bell) tone('sine', n.f*2, t, .25, .12); }
+  const bs=sg.bass[b]; if(bs!=='.'){ const r=hz(ROOT[ch]); tone('triangle', bs==='5'?r*1.5:bs==='O'?r*2:r, t, e*.9, .7); }
+  if(sg.stab[b]==='x') CHORD[ch].forEach(c => tone('sine', hz(c), t, e*.8, .13));
+  if(sg.k[b]==='x'){ const o=AC.createOscillator(), g=AC.createGain(); o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(45,t+.12);
+    g.gain.setValueAtTime(.9,t); g.gain.exponentialRampToValueAtTime(.0001,t+.18); o.connect(g).connect(musBus); o.start(t); o.stop(t+.2); }
+  if(sg.s[b]==='x') noise(t, .14, 1500, sg.sv);
+  if(sg.h[b]==='x') noise(t, .035, 7000, b%2 ? .22 : .12);
+}
+function audioOn(){ // iPhone allows sound only after a tap
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; AC = AC || new (window.AudioContext||window.webkitAudioContext)(); AC.resume(); }catch(e){}
+  musSync();
+}
+document.addEventListener('pointerdown', audioOn, {passive:true});
 
 /* ---------- 3D mouth (three.js, local copy) ---------- */
 let THREE=null;
@@ -683,7 +757,7 @@ async function begin(){
   try{ wake = await navigator.wakeLock?.request('screen'); }catch(e){}
   run = true; lastTick = 0; requestAnimationFrame(loop);
   for(const n of [3,2,1]){ $('#cd').classList.add('on'); $('#cdN').textContent=n; beep([440]); await new Promise(r=>setTimeout(r,800)); if(!run) return; }
-  $('#cd').classList.remove('on'); beep([660,880]); lastTick = performance.now();
+  $('#cd').classList.remove('on'); beep([660,880]); lastTick = performance.now(); music('brush');
 }
 function stop(){
   run=false; $('#cd').classList.remove('on');
@@ -692,7 +766,7 @@ function stop(){
 }
 function resize(){ const d=Math.min(2,devicePixelRatio||1); cv.width=(cv.clientWidth||innerWidth)*d; cv.height=(cv.clientHeight||innerHeight*.56)*d; }
 addEventListener('resize', () => { if(run) resize(); });
-document.addEventListener('visibilitychange', () => { if(document.hidden && run) lastTick = 0; else if(run) lastTick = performance.now(); });
+document.addEventListener('visibilitychange', () => { if(document.hidden && run) lastTick = 0; else if(run) lastTick = performance.now(); if(AC) musSync(); });
 
 function geom(c=cv){ // cover-fit mapping from normalized video coords to mirrored screen coords
   const vw=vid.videoWidth||640, vh=vid.videoHeight||480, s=Math.max(c.width/vw, c.height/vh);
