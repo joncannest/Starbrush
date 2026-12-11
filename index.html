@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- If you edit the main script, update its sha256 hash in this policy. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Unkfwd/9wxsEJ/dDKaymljM8HgXw8gN8kt9FLEwiiZU=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CKxr6ENzJHgt6RtZbDfWFZbsCEPHsn2HoXFZ1qRA2ro=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -55,7 +55,9 @@ h2{font-size:28px;line-height:1.1;margin:18px 0 8px}
 #vid{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .top{position:absolute;left:0;right:0;top:0;padding:calc(var(--sat) + 10px) 14px 0;display:flex;align-items:center;gap:10px}
 .timer{font-size:36px;font-weight:800;background:rgba(11,19,64,.75);border-radius:20px;padding:2px 16px;min-width:110px;text-align:center}
-.say{position:absolute;left:10px;right:10px;top:calc(56% - 46px);text-align:center;font-size:22px;line-height:1.15;font-weight:800;text-shadow:0 2px 6px #000,0 0 2px #000}
+.secbar{position:absolute;left:22%;right:22%;top:calc(56% - 14px);height:8px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden}
+.secbar i{display:block;height:100%;width:0;background:var(--gold)}
+.say{position:absolute;left:10px;right:10px;top:calc(56% - 50px);text-align:center;font-size:22px;line-height:1.15;font-weight:800;text-shadow:0 2px 6px #000,0 0 2px #000}
 .map{position:absolute;left:0;right:0;bottom:0;padding:8px 0 calc(var(--sab) + 8px);background:linear-gradient(transparent,rgba(11,19,64,.92) 30%);display:grid;place-items:center}
 .map svg{width:min(90vw,340px);height:auto}
 .cover{position:absolute;inset:0;display:none;place-items:center;text-align:center;background:rgba(11,19,64,.88);padding:24px}
@@ -149,7 +151,7 @@ textarea{width:100%;min-height:90px;font-size:13px}
     <button class="tile" data-go="masks"><b>🎭</b>Masks</button>
     <button class="tile" data-go="parents"><b>⚙️</b>Parents</button>
   </div>
-  <p class="note" style="text-align:center;margin:10px 0 0">Version 3.1 · 3D mouth</p>
+  <p class="note" style="text-align:center;margin:10px 0 0">Version 3.2 · 3D mouth</p>
 </section>
 
 <!-- BRUSH -->
@@ -159,6 +161,7 @@ textarea{width:100%;min-height:90px;font-size:13px}
   <div class="top"><button class="back" id="quit" aria-label="Stop">✕</button><span style="flex:1"></span><div class="timer" id="clock">2:00</div></div>
   <div class="trackline" id="trackline" style="display:none"></div>
   <div class="say" id="say"></div>
+  <div class="secbar"><i id="secB"></i></div>
   <div class="cover on" id="load"><div><h2 id="loadT">Warming up the rockets…</h2><div class="bar"><i id="loadB"></i></div><p class="note" id="loadN"></p><p class="note" id="loadE" style="display:none;font:500 12px/1.35 ui-monospace,Menlo,monospace;text-align:left;background:rgba(0,0,0,.4);border-radius:10px;padding:8px;white-space:pre-wrap;user-select:text;-webkit-user-select:text"></p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button class="btn" id="retry" style="display:none">Try again</button><button class="btn" id="timerOnly" style="display:none">Use timer mode (no camera)</button></div></div></div>
   <div class="cover" id="cd"><div class="count" id="cdN">3</div></div>
 </section>
@@ -239,7 +242,7 @@ textarea{width:100%;min-height:90px;font-size:13px}
     </div>
     <div class="card">
       <h2 style="margin-top:0">How tracking works</h2>
-      <p class="note">The camera finds the face, the mouth, the hand and the brush balls. The line from the balls through the hand points to the brush head. That gives the zone: top or bottom, and left, front or right. Each zone has an outside, a chewing top (not for the front teeth) and an inside: 16 sections in all. The app tells the child which surface to brush and counts the time in that zone. The camera cannot yet tell the surfaces apart. The video stays on this phone.</p>
+      <p class="note">The camera finds the face, the mouth, the hand and the brush balls. The line from the balls through the hand points to the brush head. That gives the zone: top or bottom, and left, front or right. Each zone has an outside, a chewing top (not for the front teeth) and an inside: 16 sections in all. The guide moves to the next section every few seconds, so the child learns to cover the whole mouth in 2 minutes. Only brushing in the guided zone counts. A section turns white, then gold, when the child brushes it for most of its time. The camera cannot yet tell the surfaces apart. The video stays on this phone.</p>
       <p class="note">If the zones are wrong, turn on “Show tracking dots”. The dots show each ball in its color, the hand in light blue and the estimated brush head in yellow. A status line shows what the camera finds and how much motion it sees. If the yellow dot stops short of the mouth or goes past it, change “Brush length”.</p>
     </div>
     <div class="card"><button class="btn red" id="pReset">Reset all progress</button></div>
@@ -572,8 +575,10 @@ async function loadVision(){
 const cv = $('#cv'), ctx = cv.getContext('2d'), vid = $('#vid');
 let dbg = {}, axis=null;
 let T=7.5, prog={}, run=false, timerOnly=false, left=120, lastTick=0, lastDet=0, zoneNow=null, side='f', vert='u', hist=[], lastActive=0, face=null, headPt=null, wake=null, doneAt=0, speedNow=0;
-const target = () => SECS.find(id => (prog[id]||0) < T) || null;
-const secFor = z => z ? (ZSURF(z).map(s=>z+'-'+s).find(id => (prog[id]||0) < T) || null) : null;
+let WIN=7.5, lastSec=null;
+// The guide moves on a fixed schedule: every section gets an equal time window, in order.
+const elapsed = () => Math.max(0, S.set.len-left);
+const target = () => SECS[Math.min(SECS.length-1, Math.floor(elapsed()/WIN))];
 
 $('#go').onclick = async () => {
   try{ AC = AC || new (window.AudioContext||window.webkitAudioContext)(); AC.resume(); }catch(e){}
@@ -607,7 +612,7 @@ $('#timerOnly').onclick = async () => { timerOnly=true; await threeReady; begin(
 $('#quit').onclick = () => { stop(); show('home'); };
 
 async function begin(){
-  T = S.set.len/SECS.length; left = S.set.len; prog={}; SECS.forEach(id => prog[id]=0); zoneNow=null; hist=[]; doneAt=0; face=null; headPt=null; axis=null; dbg={};
+  WIN = S.set.len/SECS.length; T = WIN*.7; lastSec=null; left = S.set.len; prog={}; SECS.forEach(id => prog[id]=0); zoneNow=null; hist=[]; doneAt=0; face=null; headPt=null; axis=null; dbg={};
   $('#load').classList.remove('on'); resize(); mountMouth($('#m3')); if(M3.ok){ M3.done={}; }
   try{ wake = await navigator.wakeLock?.request('screen'); }catch(e){}
   run = true; lastTick = 0; requestAnimationFrame(loop);
@@ -780,11 +785,12 @@ function loop(now){
   if(lastTick){
     const dt = Math.min(.25,(now-lastTick)/1000); lastTick = now;
     left -= dt;
-    cur = timerOnly ? target() : (active ? secFor(zoneNow) : null);
-    if(cur) prog[cur]+=dt;
-    const all = SECS.every(id => prog[id]>=T);
-    if(all && !doneAt) doneAt = now;
-    if(left<=0 || (doneAt && now-doneAt>2000)){ finish(); return; }
+    const tg = target();
+    // only brushing in the guided zone counts; the surface is guided, not detected
+    if(active && (timerOnly || zoneNow===tg.slice(0,2))){ prog[tg]+=dt; cur=tg; }
+    left -= dt;
+    const nx = target(); if(nx!==lastSec){ if(lastSec) beep([523,784],.09); lastSec=nx; }
+    if(left<=0){ finish(); return; }
   }
   draw(now, active, cur);
 }
@@ -822,11 +828,14 @@ function draw(now, active, cur){
   const s = Math.max(0,Math.ceil(left)); $('#clock').textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
   paintMouth(prog, T, cur || tgt, now, false);
   let say;
-  if(!tgt) say='All clean! Your mouth is full of stars ✨';
+  const rem = WIN - (elapsed() % WIN), nextSec = SECS[SECS.indexOf(tgt)+1];
+  $('#secB').style.width = (lastTick ? (1-rem/WIN)*100 : 0)+'%';
+  if(!lastTick) say = 'Get ready: '+secName(tgt);
+  else if(nextSec && rem<1.6) say = 'Next: '+secName(nextSec)+' →';
   else if(timerOnly) say = secName(tgt);
   else if(!face) say='Show me your face 🙂';
-  else if(cur) say = (cur===tgt ? '✨ ' : '✨ Nice! ') + secName(cur);
-  else if(zoneNow && !secFor(zoneNow)) say = 'That part shines! Next: '+secName(tgt);
+  else if(cur) say = '✨ '+secName(tgt);
+  else if(active && zoneNow) say = 'Move to: '+secName(tgt);
   else say = 'Brush: '+secName(tgt);
   $('#say').textContent = say;
 }
