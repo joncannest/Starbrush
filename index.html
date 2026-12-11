@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- If you edit the main script, update its sha256 hash in this policy. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-BmeKX6sFu5T8dlHR2HLZWA4+fcU1XSsiiFLK2yQ2dLU=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Starbrush">
+<meta name="theme-color" content="#0b1340">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<title>Starbrush</title>
+<style>
+/* VOICE: cheerful mission control for a young astronaut
+   IDEA: a space station where every brushing run is a mission
+   PICTURE: live mirror camera with a 6-zone mouth grid and a tooth map that fills with gold
+   COLOUR and TYPE: deep space navy, gold stars, cyan glow, pink gems; the system rounded font
+   LAYOUT: one full-screen view at a time, big thumb buttons */
+:root{--bg:#0b1340;--bg2:#16226b;--panel:#1b2a80;--ink:#fff;--mute:#a9b6ff;--gold:#ffc93c;--cyan:#39d0ff;--pink:#ff5fa2;--green:#4be39b;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:600 17px/1.4 ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.view{position:fixed;inset:0;display:none;flex-direction:column;padding:calc(var(--sat) + 10px) 16px calc(var(--sab) + 14px);background:radial-gradient(120% 70% at 50% 0%,#24379e 0%,var(--bg) 60%);overflow-y:auto}
+.view.on{display:flex}
+.hud{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border-radius:99px;padding:4px 14px;font-weight:800;font-size:19px;white-space:nowrap}
+.pill.g{color:#ffd1e6}.pill.s{color:var(--gold)}.pill.f{color:#ffb070}
+.hud .sp{flex:1}
+.back{width:48px;height:48px;border-radius:50%;background:var(--gold);color:#5a3a00;font-size:26px;font-weight:800;box-shadow:0 4px 0 #b7830c}
+h1{font-size:40px;line-height:1.05;margin:6px 0 0;text-align:center}
+h2{font-size:28px;line-height:1.1;margin:18px 0 8px}
+.sub{color:var(--mute);text-align:center;margin:0}
+.hero{flex:1;display:grid;place-items:center;min-height:240px}
+.hero svg{width:min(78vw,360px);height:auto}
+.big{display:block;width:100%;max-width:440px;margin:0 auto;padding:16px;border-radius:24px;background:linear-gradient(#ffd75e,#ffb31f);color:#4a2c00;font-size:30px;font-weight:800;box-shadow:0 7px 0 #b97c06,0 12px 24px rgba(0,0,0,.35)}
+.big:active{transform:translateY(4px);box-shadow:0 3px 0 #b97c06}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:440px;width:100%;margin:16px auto 0}
+.tile{background:var(--panel);border-radius:20px;padding:12px 6px;font-weight:700;font-size:17px;box-shadow:0 5px 0 #0e1757;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tile b{font-size:30px;line-height:1}
+.link{background:none;color:var(--mute);text-decoration:underline;margin:10px auto 0;font-size:15px;min-height:44px}
+/* brush view */
+#brush{padding:0;background:#000}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+#vid{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.top{position:absolute;left:0;right:0;top:0;padding:calc(var(--sat) + 10px) 14px 0;display:flex;align-items:center;gap:10px}
+.timer{font-size:36px;font-weight:800;background:rgba(11,19,64,.75);border-radius:20px;padding:2px 16px;min-width:110px;text-align:center}
+.say{position:absolute;left:12px;right:12px;bottom:calc(var(--sab) + 236px);text-align:center;font-size:26px;font-weight:800;text-shadow:0 2px 6px #000}
+.map{position:absolute;left:0;right:0;bottom:0;padding:8px 0 calc(var(--sab) + 8px);background:linear-gradient(transparent,rgba(11,19,64,.92) 30%);display:grid;place-items:center}
+.map svg{width:min(90vw,340px);height:auto}
+.seg{fill:none;stroke-width:26;stroke-linecap:round}
+.seg.base{stroke:#2a3a99}
+.seg.fill{stroke:var(--gold);transition:stroke-dasharray .2s}
+.seg.done{stroke:var(--green)}
+.seg.target{stroke:#fff;stroke-width:32;opacity:.0;animation:pulse 1s ease-in-out infinite}
+.seg.now{stroke:var(--cyan);stroke-width:34;opacity:.55}
+@keyframes pulse{50%{opacity:.55}}
+.cover{position:absolute;inset:0;display:none;place-items:center;text-align:center;background:rgba(11,19,64,.88);padding:24px}
+.cover.on{display:grid}
+.count{font-size:140px;font-weight:800;color:var(--gold)}
+.bar{width:min(80vw,320px);height:18px;border-radius:9px;background:#2a3a99;overflow:hidden;margin:14px auto}
+.bar i{display:block;height:100%;width:0;background:var(--cyan)}
+/* results */
+.stars{display:flex;justify-content:center;gap:10px;margin:20px 0}
+.stars span{font-size:76px;filter:grayscale(1) brightness(.5);transform:scale(.6);transition:.4s}
+.stars span.on{filter:none;transform:scale(1)}
+.card{background:var(--panel);border-radius:22px;padding:14px 18px;max-width:440px;width:100%;margin:10px auto;box-shadow:0 5px 0 #0e1757}
+.kv{display:flex;justify-content:space-between;font-size:20px;font-weight:700}
+.kv b{color:var(--gold)}
+/* medals */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:520px;width:100%;margin:0 auto}
+.medal{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:14px;line-height:1.15;font-weight:700}
+.medal i{font-style:normal;display:grid;place-items:center;width:84px;height:84px;border-radius:50%;font-size:44px;background:radial-gradient(circle at 35% 30%,#fff,#d8dcff 60%,#a7afff);box-shadow:inset 0 -5px 0 rgba(0,0,0,.15),0 4px 0 #0e1757;margin-bottom:6px;position:relative}
+.medal i::after{content:"";position:absolute;bottom:-12px;width:46px;height:20px;background:var(--cyan);clip-path:polygon(0 0,100% 0,100% 100%,75% 70%,50% 100%,25% 70%,0 100%);z-index:-1}
+.medal.lock i{background:#3b46a8;filter:grayscale(1);opacity:.55}
+.medal small{color:var(--mute);font-weight:500}
+.sec{max-width:520px;width:100%;margin:0 auto}
+.sec h2{color:var(--cyan);text-align:center}
+.mk{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--panel);border-radius:20px;padding:12px 6px;font-weight:700;box-shadow:0 5px 0 #0e1757;border:3px solid transparent}
+.mk.sel{border-color:var(--gold)}
+.mk b{font-size:40px;line-height:1.1}
+.mk small{color:#ffd1e6}
+/* parents */
+label.f{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;margin:10px 0}
+input,select,textarea{font:inherit;font-size:16px;border-radius:12px;border:0;padding:8px 10px;background:#0e1757;color:#fff;min-height:44px}
+input[type=number]{width:130px;text-align:right}
+input[type=checkbox]{width:28px;height:28px}
+textarea{width:100%;min-height:90px;font-size:13px}
+.btn{background:var(--cyan);color:#062a3a;border-radius:14px;padding:8px 16px;font-weight:800;min-height:44px}
+.btn.red{background:var(--pink);color:#3a0018}
+.hold{position:relative;overflow:hidden}
+.hold i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.35)}
+.note{color:var(--mute);font-size:14px}
+.toast{position:fixed;left:50%;top:calc(var(--sat) + 70px);transform:translateX(-50%);background:var(--gold);color:#4a2c00;font-weight:800;padding:10px 20px;border-radius:99px;z-index:9;display:none;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+@media (prefers-reduced-motion:reduce){.seg.target{animation:none;opacity:.4}}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<section class="view on" id="setup">
+  <h1>Welcome, cadet!</h1>
+  <p class="sub">First-time setup for a parent. Everything stays on this phone.</p>
+  <div class="card">
+    <label class="f">Child's name <input id="sName" maxlength="20" placeholder="Cadet" style="width:160px"></label>
+    <h2 style="font-size:22px">Bring over Magik progress</h2>
+    <p class="note">Type the numbers from the top of the old app. Leave them empty to start at zero.</p>
+    <label class="f">💎 Gems <input id="sGems" type="number" min="0" inputmode="numeric" placeholder="0"></label>
+    <label class="f">⭐ Stars <input id="sStars" type="number" min="0" inputmode="numeric" placeholder="0"></label>
+    <label class="f">Show the Magik hall of fame (30 medals) <input id="sMagik" type="checkbox"></label>
+    <p class="note">You can change all of this later in Parents. If the brush has the tracking attachment with colored balls, set up the brush balls in Parents.</p>
+  </div>
+  <button class="big" id="sGo">Start the mission</button>
+</section>
+
+<section class="view" id="home">
+  <div class="hud">
+    <span class="pill f">🔥 <span data-k="streak">0</span></span><span class="sp"></span>
+    <span class="pill g">💎 <span data-k="gems">0</span></span>
+    <span class="pill s">⭐ <span data-k="stars">0</span></span>
+  </div>
+  <h1>Starbrush</h1>
+  <p class="sub">Mission control for <span data-k="name">Cadet</span></p>
+  <div class="hero">
+    <svg viewBox="0 0 300 260" aria-hidden="true">
+      <defs>
+        <radialGradient id="pl" cx=".35" cy=".3"><stop offset="0" stop-color="#7ef0ff"/><stop offset="1" stop-color="#2a5bd7"/></radialGradient>
+        <linearGradient id="rk" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c9d2ff"/></linearGradient>
+      </defs>
+      <g fill="#fff"><circle cx="30" cy="40" r="2"/><circle cx="270" cy="30" r="2.5"/><circle cx="250" cy="200" r="2"/><circle cx="60" cy="210" r="1.6"/><circle cx="150" cy="18" r="1.8"/></g>
+      <path d="M40 30l4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#ffc93c"/>
+      <circle cx="210" cy="175" r="62" fill="url(#pl)"/>
+      <ellipse cx="210" cy="178" rx="96" ry="20" fill="none" stroke="#ff5fa2" stroke-width="8" transform="rotate(-14 210 178)"/>
+      <circle cx="190" cy="155" r="10" fill="#fff" opacity=".35"/>
+      <g transform="rotate(32 110 120)">
+        <path d="M110 40c26 22 32 62 22 104h-44c-10-42-4-82 22-104z" fill="url(#rk)"/>
+        <path d="M88 144l-20 30 26-8zM132 144l20 30-26-8z" fill="#ff5fa2"/>
+        <circle cx="110" cy="92" r="15" fill="#39d0ff" stroke="#1b2a80" stroke-width="5"/>
+        <path d="M96 150h28l-6 22h-16z" fill="#ffc93c"/>
+        <path d="M100 172q10 34 10 34q0 0 10-34z" fill="#ff9d2e"/>
+      </g>
+    </svg>
+  </div>
+  <button class="big" id="go">Start brushing</button>
+  <div class="row">
+    <button class="tile" data-go="medals"><b>🏅</b>Medals</button>
+    <button class="tile" data-go="masks"><b>🎭</b>Masks</button>
+    <button class="tile" data-go="parents"><b>⚙️</b>Parents</button>
+  </div>
+</section>
+
+<!-- BRUSH -->
+<section class="view" id="brush">
+  <canvas id="cv"></canvas>
+  <div class="top"><button class="back" id="quit" aria-label="Stop">✕</button><span style="flex:1"></span><div class="timer" id="clock">2:00</div></div>
+  <div class="say" id="say"></div>
+  <div class="map"><svg viewBox="0 0 300 190" id="tmap"></svg></div>
+  <div class="cover on" id="load"><div><h2 id="loadT">Warming up the rockets…</h2><div class="bar"><i id="loadB"></i></div><p class="note" id="loadN"></p><button class="btn" id="timerOnly" style="display:none;margin-top:12px">Use timer mode (no camera)</button></div></div>
+  <div class="cover" id="cd"><div class="count" id="cdN">3</div></div>
+</section>
+
+<!-- BRUSH BALL SETUP -->
+<section class="view" id="calib" style="padding:0;background:#000">
+  <canvas id="ccv" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+  <div class="top"><button class="back" id="cBack" aria-label="Back">‹</button><div class="timer" style="font-size:17px;line-height:1.25;text-align:left;flex:1">Hold the brush up to the camera. Tap each colored ball.</div></div>
+  <div class="map" style="padding:14px 16px calc(var(--sab) + 14px)">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center">
+      <span id="cSw" style="display:flex;gap:8px"></span>
+      <button class="btn red" id="cClear">Clear</button><button class="btn" id="cDone">Done</button>
+    </div>
+    <p class="note" id="cNote" style="text-align:center;margin:8px 0 0">Pink dots show what the app sees as a ball.</p>
+  </div>
+</section>
+
+<!-- RESULT -->
+<section class="view" id="result">
+  <h1 id="resT">Mission complete!</h1>
+  <div class="stars" id="resS"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+  <div class="map" style="position:static;background:none"><svg viewBox="0 0 300 190" id="rmap"></svg></div>
+  <div class="card">
+    <div class="kv"><span>Gems earned</span><b id="resG">0</b></div>
+    <div class="kv"><span>Stars earned</span><b id="resSt">0</b></div>
+    <div class="kv"><span>Streak</span><b id="resK">0</b></div>
+  </div>
+  <div class="card" id="resM" style="display:none"></div>
+  <button class="big" data-go="home" style="margin-top:12px">Back to base</button>
+</section>
+
+<!-- MEDALS -->
+<section class="view" id="medals">
+  <div class="hud"><button class="back" data-go="home" aria-label="Back">‹</button><span class="sp"></span><span class="pill g">💎 <span data-k="gems">0</span></span><span class="pill s">⭐ <span data-k="stars">0</span></span></div>
+  <h1>My medals</h1>
+  <p class="sub" id="medCount"></p>
+  <div id="medList"></div>
+</section>
+
+<!-- MASKS -->
+<section class="view" id="masks">
+  <div class="hud"><button class="back" data-go="home" aria-label="Back">‹</button><span class="sp"></span><span class="pill g">💎 <span data-k="gems">0</span></span></div>
+  <h1>Space masks</h1>
+  <p class="sub">Your mask shows on the camera while you brush.</p>
+  <div class="grid" id="maskList" style="margin-top:16px"></div>
+</section>
+
+<!-- PARENTS -->
+<section class="view" id="parents">
+  <div class="hud"><button class="back" data-go="home" aria-label="Back">‹</button></div>
+  <h1>Parents</h1>
+  <div id="gate" class="card" style="text-align:center">
+    <p>Hold the button for 2 seconds.</p>
+    <button class="btn hold" id="holdB"><i></i>Hold to open</button>
+  </div>
+  <div id="pset" style="display:none">
+    <div class="card">
+      <label class="f">Name <input id="pName" maxlength="20" style="width:160px"></label>
+      <label class="f">Gems <input id="pGems" type="number" min="0"></label>
+      <label class="f">Stars <input id="pStars" type="number" min="0"></label>
+      <label class="f">Streak (days) <input id="pStreak" type="number" min="0"></label>
+      <label class="f">Brushing time <select id="pLen"><option value="120">2 minutes</option><option value="150">2½ minutes</option><option value="180">3 minutes</option></select></label>
+      <label class="f">Motion needed <select id="pSens"><option value="1">Less (easy)</option><option value="2">Normal</option><option value="3">More (strict)</option></select></label>
+      <label class="f">Show tracking dots <input id="pDbg" type="checkbox"></label>
+      <label class="f">Show Magik hall of fame <input id="pMagik" type="checkbox"></label>
+      <label class="f">Brush length <select id="pBlen"><option value="2.2">Short</option><option value="2.6">Normal</option><option value="3">Long</option></select></label>
+      <button class="btn" id="pSave">Save</button>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">Brush balls</h2>
+      <p class="note">The tracking attachment on the brush has colored balls. Teach the app their colors, and the camera follows the brush itself. <b id="pBalls"></b></p>
+      <button class="btn" data-go="calib">Set up brush balls</button>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">Backup</h2>
+      <p class="note">Progress is saved on this phone only. Copy the backup code and keep it in Notes. Paste it here to restore.</p>
+      <textarea id="pCode"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="pCopy">Copy backup code</button><button class="btn" id="pLoad">Restore from code</button></div>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">How tracking works</h2>
+      <p class="note">The camera finds the face, the mouth and the hand. The app estimates where the brush head is from the hand position and the hand angle. Each of the 6 zones needs an equal share of the brushing time. The video stays on this phone.</p>
+      <p class="note">If the zones are wrong, turn on “Show tracking dots”. Pink is the brush balls, blue is the hand, and yellow is the estimated brush head. If the yellow dot stops short of the mouth or goes past it, change “Brush length”.</p>
+    </div>
+    <div class="card"><button class="btn red" id="pReset">Reset all progress</button></div>
+  </div>
+</section>
+
+<video id="vid" playsinline muted autoplay></video>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+{
+const $ = s => document.querySelector(s);
+const KEY = 'starbrush.v1';
+const ZONES = ['ul','uf','ur','ll','lf','lr'];
+const ZNAME = {ul:'Top, your left',uf:'Top front',ur:'Top, your right',ll:'Bottom, your left',lf:'Bottom front',lr:'Bottom, your right'};
+
+/* ---------- saved state ---------- */
+const DEF = {v:1,name:'Cadet',gems:0,stars:0,setup:false,magik:false,streak:0,lastDay:null,sessions:[],earned:{},mask:'helmet',owned:['none','helmet'],colors:[],set:{len:120,sens:2,dbg:false,blen:2.6}};
+let S;
+// Every value that comes from storage or a backup code is checked and rebuilt here.
+const MASK_IDS = ['none','helmet','alien','crown','cat','visor','orbit'], DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const num = (v,min,max,def) => Number.isFinite(+v) && v!==null && v!=='' ? Math.min(max, Math.max(min, +v)) : def;
+function swatch(h,s,v){ const l=v*(1-s/2), sl=(l===0||l===1)?0:(v-l)/Math.min(l,1-l); return `hsl(${Math.round(h)} ${Math.round(sl*100)}% ${Math.round(l*100)}%)`; }
+function clean(o){
+  const d = structuredClone(DEF);
+  if(!o || typeof o!=='object') return d;
+  d.name = typeof o.name==='string' && o.name.trim() ? o.name.trim().slice(0,20) : 'Cadet';
+  d.gems = Math.round(num(o.gems,0,1e9,0)); d.stars = Math.round(num(o.stars,0,1e9,0)); d.streak = Math.round(num(o.streak,0,1e5,0));
+  d.lastDay = DAY_RE.test(o.lastDay) ? o.lastDay : null; d.setup = !!o.setup; d.magik = !!o.magik;
+  d.sessions = Array.isArray(o.sessions) ? o.sessions.filter(x => x && DAY_RE.test(x.d)).slice(-2000).map(x => ({d:x.d, h:Math.round(num(x.h,0,23,0)), s:Math.round(num(x.s,0,3,0)), c:Math.round(num(x.c,0,100,0))})) : [];
+  if(o.earned && typeof o.earned==='object') for(const [k,v] of Object.entries(o.earned)) if(/^[a-z0-9]{1,8}$/.test(k) && DAY_RE.test(v)) d.earned[k]=v;
+  if(Array.isArray(o.owned)) d.owned = [...new Set(['none','helmet', ...o.owned.filter(x => MASK_IDS.includes(x))])];
+  d.mask = MASK_IDS.includes(o.mask) && d.owned.includes(o.mask) ? o.mask : 'helmet';
+  d.colors = Array.isArray(o.colors) ? o.colors.filter(Array.isArray).slice(0,4).map(c => { const h=num(c[0],0,360,0), sa=num(c[1],0,1,0), v=num(c[2],0,1,0); return [h,sa,v,swatch(h,sa,v)]; }) : [];
+  const t = o.set && typeof o.set==='object' ? o.set : {};
+  d.set = {len:[120,150,180].includes(+t.len)?+t.len:120, sens:[1,2,3].includes(+t.sens)?+t.sens:2, dbg:!!t.dbg, blen:[2.2,2.6,3].includes(+t.blen)?+t.blen:2.6};
+  return d;
+}
+try{ S = clean(JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){ S = structuredClone(DEF); }
+if(!S.setup && S.sessions.length) S.setup = true;
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
+const day = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const yday = () => { const d=new Date(); d.setDate(d.getDate()-1); return day(d); };
+const liveStreak = () => (S.lastDay===day()||S.lastDay===yday()) ? S.streak : 0;
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Magik hall of fame (30 medals from the old app) ---------- */
+const MAGIK = [
+ ['World exploring',[['🚀','Rocket launch'],['🧑‍🚀','Space explorer'],['🧙','Space wizard'],['🦆','Bubble bath'],['🐒','Jungle temple'],['👽','Alien planet'],['🏴‍☠️','Pirate ship'],['⛄','Snowman island'],['🎉','Party island'],['🏛️','Greek temple'],['🌵','Cowboy cactus'],['🏆','Torch stadium'],['🌋','Dino volcano'],['🏜️','Pyramid desert'],['🐑','Farm barn'],['🧞','Genie lamp'],['🐉','Dragon castle'],['📡','Satellite moon'],['🧸','Toy box bear']]],
+ ['Brushing streak',[['🔥','First streak']]],
+ ['3 stars',[['🥇','Gold medal'],['🪙','Coin shower'],['😎','Cool shades'],['🦸','Super cape'],['🌊','Coin wave ride'],['🚩','Coin mountain'],['🏊','Coin pool swim']]],
+ ['Extra fun',[['🔍','Starfish finder'],['🦊','Fox costume'],['🤳','Selfie star']]]
+];
+
+/* ---------- new medals ---------- */
+const st = () => ({n:S.sessions.length, p:S.sessions.filter(x=>x.s===3).length, k:Math.max(S.streak,0), g:S.gems, s:S.stars,
+  tw:(()=>{const by={};S.sessions.forEach(x=>{(by[x.d]=by[x.d]||[]).push(x.h)});return Object.values(by).filter(h=>Math.max(...h)-Math.min(...h)>=6).length})()});
+const NEW = [
+ ['Brushing streak',[['k3','🔥','3-day streak','k',3],['k7','🔥','7-day streak','k',7],['k14','🔥','14-day streak','k',14],['k30','🔥','30-day streak','k',30],['k60','🔥','60-day streak','k',60]]],
+ ['Missions',[['n1','🛰️','First Starbrush mission','n',1],['n10','🪐','10 missions','n',10],['n50','☄️','50 missions','n',50],['n100','🌌','100 missions','n',100],['n365','🌟','365 missions','n',365]]],
+ ['3 stars',[['p1','⭐','First 3-star mission','p',1],['p10','🌠','10 three-star missions','p',10],['p50','💫','50 three-star missions','p',50]]],
+ ['Morning and night',[['t1','🌗','Brush morning and night','tw',1],['t7','🌓','Morning and night, 7 days','tw',7]]],
+ ['Treasure',[['g70','💎','70,000 gems','g',70000],['g80','💎','80,000 gems','g',80000],['g100','👑','100,000 gems','g',100000],['s800','⭐','800 stars','s',800],['s1000','🏆','1,000 stars','s',1000]]]
+];
+function checkMedals(){
+  const v = st(), got = [];
+  NEW.forEach(([,list]) => list.forEach(([id,e,n,k,t]) => { if(!S.earned[id] && v[k]>=t){ S.earned[id]=day(); got.push([e,n]); } }));
+  return got;
+}
+
+/* ---------- masks ---------- */
+const MASKS = [['none','🙂','No mask',0],['helmet','🧑‍🚀','Space helmet',0],['alien','👽','Alien antennae',500],['crown','👑','Star crown',1000],['cat','🐱','Moon cat',1500],['visor','🤖','Robot visor',2500],['orbit','🌟','Orbiting stars',4000]];
+
+/* ---------- views ---------- */
+function show(id){
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id===id));
+  refresh();
+  if(id==='medals') drawMedals();
+  if(id==='masks') drawMasks();
+  if(id==='parents' && !show.keep){ $('#gate').style.display=''; $('#pset').style.display='none'; }
+  if(id==='calib') calibStart();
+}
+function refresh(){
+  const m = {gems:S.gems.toLocaleString(), stars:S.stars.toLocaleString(), streak:liveStreak(), name:S.name};
+  document.querySelectorAll('[data-k]').forEach(el => el.textContent = m[el.dataset.k]);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if(b) show(b.dataset.go); });
+function toast(t){ const el=$('#toast'); el.textContent=t; el.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>el.style.display='none',2200); }
+
+function drawMedals(){
+  let n=0, total=0, html='';
+  const card = (e,name,on,sub='') => `<div class="medal${on?'':' lock'}"><i>${on?e:'★'}</i>${esc(name)}${sub?`<small>${esc(sub)}</small>`:''}</div>`;
+  const v = st();
+  html += `<div class="sec"><h2>New missions</h2></div>`;
+  NEW.forEach(([title,list]) => {
+    html += `<div class="sec"><h2 style="font-size:20px;color:#fff">${esc(title)}</h2></div><div class="grid">`;
+    list.forEach(([id,e,name,k,t]) => { const on=!!S.earned[id]; total++; if(on) n++; html += card(e,name,on,on?'':`${Math.min(v[k],t).toLocaleString()} / ${t.toLocaleString()}`); });
+    html += `</div>`;
+  });
+  if(S.magik){ html += `<div class="sec"><h2>Magik hall of fame</h2><p class="sub">The 30 medals ${esc(S.name)} earned in the old app.</p></div>`;
+  MAGIK.forEach(([title,list]) => {
+    html += `<div class="sec"><h2 style="font-size:20px;color:#fff">${esc(title)}</h2></div><div class="grid">`;
+    list.forEach(([e,name]) => html += card(e,name,true));
+    html += `</div>`;
+  }); }
+  $('#medList').innerHTML = html + '<div style="height:20px"></div>';
+  $('#medCount').textContent = `${n} of ${total} new medals` + (S.magik ? ' · 30 Magik medals' : '');
+}
+function drawMasks(){
+  $('#maskList').innerHTML = MASKS.map(([id,e,name,cost]) => {
+    const own = S.owned.includes(id);
+    return `<button class="mk${S.mask===id?' sel':''}" data-mask="${id}"><b>${e}</b>${esc(name)}<small>${S.mask===id?'Wearing':own?'Tap to wear':'💎 '+cost.toLocaleString()}</small></button>`;
+  }).join('');
+}
+$('#maskList').addEventListener('click', e => {
+  const b = e.target.closest('[data-mask]'); if(!b) return;
+  const [id,,name,cost] = MASKS.find(m => m[0]===b.dataset.mask);
+  if(!S.owned.includes(id)){
+    if(S.gems < cost){ toast('You need more gems'); return; }
+    S.gems -= cost; S.owned.push(id); toast(`${name} unlocked!`);
+  }
+  S.mask = id; save(); refresh(); drawMasks();
+});
+
+/* ---------- parents ---------- */
+let holdT=null;
+const hb = $('#holdB');
+const holdStart = e => { e.preventDefault(); hb.firstChild.style.transition='width 2s linear'; hb.firstChild.style.width='100%'; holdT=setTimeout(openParents,2000); };
+const holdEnd = () => { clearTimeout(holdT); hb.firstChild.style.transition='none'; hb.firstChild.style.width='0'; };
+hb.addEventListener('pointerdown', holdStart); ['pointerup','pointerleave','pointercancel'].forEach(ev => hb.addEventListener(ev, holdEnd));
+function openParents(){
+  holdEnd(); $('#gate').style.display='none'; $('#pset').style.display='';
+  $('#pName').value=S.name; $('#pGems').value=S.gems; $('#pStars').value=S.stars; $('#pStreak').value=liveStreak();
+  $('#pLen').value=S.set.len; $('#pSens').value=S.set.sens; $('#pDbg').checked=S.set.dbg; $('#pMagik').checked=!!S.magik; $('#pBlen').value=String(S.set.blen); $('#pBalls').textContent = S.colors.length ? `Set up: ${S.colors.length} color${S.colors.length>1?'s':''}.` : 'Not set up.'; $('#pCode').value='';
+}
+$('#pSave').onclick = () => {
+  S.name = $('#pName').value.trim()||'Cadet';
+  S.gems = Math.max(0, parseInt($('#pGems').value)||0); S.stars = Math.max(0, parseInt($('#pStars').value)||0);
+  const k = Math.max(0, parseInt($('#pStreak').value)||0); if(k!==liveStreak()){ S.streak=k; S.lastDay = k? yday() : null; }
+  S.set.len=+$('#pLen').value; S.set.sens=+$('#pSens').value; S.set.dbg=$('#pDbg').checked; S.magik=$('#pMagik').checked; S.set.blen=+$('#pBlen').value;
+  save(); refresh(); toast('Saved');
+};
+$('#pCopy').onclick = async () => {
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); $('#pCode').value = code;
+  try{ await navigator.clipboard.writeText(code); toast('Backup code copied'); }catch(e){ $('#pCode').select(); toast('Select the code and copy it'); }
+};
+$('#pLoad').onclick = () => {
+  try{ const o = JSON.parse(decodeURIComponent(escape(atob($('#pCode').value.trim())))); if(!o || typeof o.gems!=='number') throw 0;
+    S = clean(o); save(); refresh(); openParents(); toast('Progress restored'); }
+  catch(e){ toast('That code does not work'); }
+};
+$('#pReset').onclick = () => {
+  const b = $('#pReset');
+  if(b.dataset.sure){ S = structuredClone(DEF); save(); refresh(); openParents(); toast('Reset done'); delete b.dataset.sure; b.textContent='Reset all progress'; }
+  else { b.dataset.sure='1'; b.textContent='Tap again to reset everything'; setTimeout(()=>{delete b.dataset.sure;b.textContent='Reset all progress'},4000); }
+};
+
+/* ---------- tooth map ---------- */
+function mapSVG(svg){
+  const cx=150, R=100, uy=82, ly=112;
+  const pt = (a,cy,up) => { const r=a*Math.PI/180; return [cx+R*Math.cos(r), up? cy-R*0.62*Math.sin(r) : cy+R*0.62*Math.sin(r)]; };
+  const arc = (a1,a2,up) => { let d=''; for(let a=a1; up?a>=a2-0.01:a>=a2-0.01; a-=3){ const [x,y]=pt(a,up?uy:ly,up); d+=(d?'L':'M')+x.toFixed(1)+' '+y.toFixed(1); } return d; };
+  const segs = {ul:arc(176,124,true),uf:arc(116,64,true),ur:arc(56,4,true),ll:arc(176,124,false),lf:arc(116,64,false),lr:arc(56,4,false)};
+  const yo = {ul:0,uf:0,ur:0,ll:0,lf:0,lr:0};
+  svg.innerHTML = ZONES.map(z => `<g transform="translate(0 ${yo[z]})"><path class="seg target" data-t="${z}" d="${segs[z]}" pathLength="100"/><path class="seg now" data-n="${z}" d="${segs[z]}" pathLength="100" style="display:none"/><path class="seg base" d="${segs[z]}" pathLength="100"/><path class="seg fill" data-f="${z}" d="${segs[z]}" pathLength="100" stroke-dasharray="0 100"/></g>`).join('')
+   + `<text x="10" y="102" fill="#a9b6ff" font-size="14" font-weight="700">your left</text><text x="290" y="102" fill="#a9b6ff" font-size="14" font-weight="700" text-anchor="end">your right</text>`;
+}
+mapSVG($('#tmap')); mapSVG($('#rmap'));
+function paintMap(svg, prog, target, now){
+  ZONES.forEach(z => {
+    const p = Math.min(100, prog[z]/T*100), f = svg.querySelector(`[data-f="${z}"]`);
+    f.setAttribute('stroke-dasharray', `${p.toFixed(1)} 100`); f.style.display = p>0.5 ? '' : 'none'; f.classList.toggle('done', p>=100);
+    const t = svg.querySelector(`[data-t="${z}"]`); if(t) t.style.display = z===target ? '' : 'none';
+    const n = svg.querySelector(`[data-n="${z}"]`); if(n) n.style.display = z===now ? '' : 'none';
+  });
+}
+
+/* ---------- sound ---------- */
+let AC=null;
+function beep(freqs, len=.12){ if(!AC) return; let t=AC.currentTime; freqs.forEach(f => { const o=AC.createOscillator(), g=AC.createGain(); o.type='triangle'; o.frequency.value=f; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.25,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+len); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+len+.02); t+=len*.8; }); }
+
+/* ---------- vision ---------- */
+const VER = '0.10.14'; // MediaPipe Tasks Vision, copied from the npm package into this folder
+let vision=null, faceLM=null, handLM=null, stream=null;
+async function fetchProgress(url, onBytes){
+  const r = await fetch(url); if(!r.ok) throw new Error('model '+r.status);
+  const total = +r.headers.get('content-length')||0, rd = r.body.getReader(), parts=[]; let got=0;
+  for(;;){ const {done,value} = await rd.read(); if(done) break; parts.push(value); got+=value.length; onBytes(value.length,total); }
+  const out = new Uint8Array(got); let o=0; parts.forEach(p => { out.set(p,o); o+=p.length; }); return out;
+}
+async function loadVision(){
+  if(faceLM && handLM) return;
+  const mod = await import('./vision_bundle.mjs');
+  vision = vision || await mod.FilesetResolver.forVisionTasks(new URL('.', location.href).href.replace(/\/$/, ''));
+  let got=0; const est = 11.4e6;
+  const tick = n => { got+=n; $('#loadB').style.width = Math.min(100, got/est*100)+'%'; $('#loadN').textContent = `${(got/1e6).toFixed(1)} MB downloaded`; };
+  const [fb, hb2] = await Promise.all([
+    fetchProgress('./face_landmarker.task', tick),
+    fetchProgress('./hand_landmarker.task', tick)]);
+  const mk = async (Cls, buf, extra, dev) => Cls.createFromOptions(vision, Object.assign({baseOptions:{modelAssetBuffer:buf, delegate:dev}, runningMode:'VIDEO'}, extra));
+  for(const dev of ['GPU','CPU']){
+    try{ faceLM = await mk(mod.FaceLandmarker, fb, {numFaces:1}, dev); handLM = await mk(mod.HandLandmarker, hb2, {numHands:2}, dev); break; }
+    catch(e){ console.warn('delegate failed', dev, e); faceLM=handLM=null; }
+  }
+  if(!faceLM) throw new Error('vision init failed');
+}
+
+/* ---------- session ---------- */
+const cv = $('#cv'), ctx = cv.getContext('2d'), vid = $('#vid');
+let dbgM=null, dbgH=null, axis=null;
+let T=20, prog={}, run=false, timerOnly=false, left=120, lastTick=0, lastDet=0, zoneNow=null, side='f', vert='u', hist=[], lastActive=0, face=null, headPt=null, wake=null, doneAt=0;
+const ORDER = ['ul','uf','ur','lr','lf','ll'];
+const target = () => ORDER.find(z => prog[z] < T) || null;
+
+$('#go').onclick = async () => {
+  try{ AC = AC || new (window.AudioContext||window.webkitAudioContext)(); AC.resume(); }catch(e){}
+  show('brush'); timerOnly=false;
+  $('#load').classList.add('on'); $('#loadT').textContent='Warming up the rockets…'; $('#timerOnly').style.display='none'; $('#loadN').textContent='';
+  try{
+    await camOn();
+    await loadVision();
+    begin();
+  }catch(e){
+    console.warn(e);
+    $('#loadT').textContent = String(e&&e.name)==='NotAllowedError' ? 'The camera is blocked' : 'The camera tracking did not start';
+    $('#loadN').textContent = 'Allow the camera in Settings › Safari › Camera, then try again. You can also brush with timer mode now.';
+    $('#timerOnly').style.display='';
+  }
+};
+async function camOn(){
+  if(stream) return;
+  stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
+  vid.srcObject = stream; await vid.play();
+}
+$('#timerOnly').onclick = () => { timerOnly=true; begin(); };
+$('#quit').onclick = () => { stop(); show('home'); };
+
+async function begin(){
+  T = S.set.len/6; left = S.set.len; ZONES.forEach(z => prog[z]=0); zoneNow=null; hist=[]; doneAt=0; face=null; headPt=null; axis=null; dbgM=null; dbgH=null;
+  $('#load').classList.remove('on'); resize();
+  try{ wake = await navigator.wakeLock?.request('screen'); }catch(e){}
+  run = true; lastTick = 0; requestAnimationFrame(loop);
+  for(const n of [3,2,1]){ $('#cd').classList.add('on'); $('#cdN').textContent=n; beep([440]); await new Promise(r=>setTimeout(r,800)); if(!run) return; }
+  $('#cd').classList.remove('on'); beep([660,880]); lastTick = performance.now();
+}
+function stop(){
+  run=false; $('#cd').classList.remove('on');
+  if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
+  try{ wake?.release(); }catch(e){} wake=null;
+}
+function resize(){ const d=Math.min(2,devicePixelRatio||1); cv.width=innerWidth*d; cv.height=innerHeight*d; }
+addEventListener('resize', resize);
+document.addEventListener('visibilitychange', () => { if(document.hidden && run) lastTick = 0; else if(run) lastTick = performance.now(); });
+
+function geom(c=cv){ // cover-fit mapping from normalized video coords to mirrored screen coords
+  const vw=vid.videoWidth||640, vh=vid.videoHeight||480, s=Math.max(c.width/vw, c.height/vh);
+  const dw=vw*s, dh=vh*s, ox=(c.width-dw)/2, oy=(c.height-dh)/2;
+  return {dw,dh,ox,oy,toS:p => ({x:c.width-(ox+p.x*dw), y:oy+p.y*dh}), toV:(x,y) => ({x:(c.width-x-ox)/dw, y:(y-oy)/dh})};
+}
+
+/* ---------- colored ball tracking ---------- */
+const GW=160, GH=120, SC=document.createElement('canvas'); SC.width=GW; SC.height=GH;
+const sx = SC.getContext('2d',{willReadFrequently:true});
+function hsv(r,g,b){ r/=255; g/=255; b/=255; const mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn; let h=0;
+  if(d){ h = mx===r ? ((g-b)/d)%6 : mx===g ? (b-r)/d+2 : (r-g)/d+4; h*=60; if(h<0) h+=360; } return [h, mx?d/mx:0, mx]; }
+const isBall = (h,s,v) => S.colors.some(c => { const dh=Math.abs(h-c[0]), hd=Math.min(dh,360-dh); return hd<14 && s>Math.max(.3,c[1]-.3) && v>Math.max(.18,c[2]-.45); });
+function grab(){ sx.drawImage(vid,0,0,GW,GH); return sx.getImageData(0,0,GW,GH).data; }
+// returns the median position (normalized) of ball-colored pixels near `near`, skipping the lips
+function findBalls(near, rad, lips, lipR, keep){
+  const d=grab(), xs=[], ys=[];
+  for(let y=0;y<GH;y++) for(let x=0;x<GW;x++){
+    const nx=(x+.5)/GW, ny=(y+.5)/GH;
+    if(near && Math.hypot(nx-near.x,(ny-near.y)*.75)>rad) continue;
+    if(lips && Math.hypot(nx-lips.x,(ny-lips.y)*.75)<lipR) continue;
+    const i=(y*GW+x)*4, [h,s,v]=hsv(d[i],d[i+1],d[i+2]);
+    if(isBall(h,s,v)){ xs.push(x); ys.push(y); if(keep) keep.push(nx,ny); }
+  }
+  if(xs.length<4) return null;
+  xs.sort((a,b)=>a-b); ys.sort((a,b)=>a-b);
+  return {x:(xs[xs.length>>1]+.5)/GW, y:(ys[ys.length>>1]+.5)/GH, n:xs.length};
+}
+
+/* ---------- brush ball setup screen ---------- */
+const ccv=$('#ccv'), cctx=ccv.getContext('2d'); let calOn=false;
+async function calibStart(){
+  const d=Math.min(2,devicePixelRatio||1); ccv.width=innerWidth*d; ccv.height=innerHeight*d; drawSw();
+  try{ await camOn(); calOn=true; requestAnimationFrame(calLoop); }
+  catch(e){ $('#cNote').textContent='The camera is blocked. Allow the camera in Settings › Safari › Camera.'; }
+}
+function calEnd(){ calOn=false; if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } show.keep=true; show('parents'); show.keep=false; openParents(); }
+$('#cBack').onclick = calEnd; $('#cDone').onclick = () => { save(); calEnd(); };
+$('#cClear').onclick = () => { S.colors=[]; save(); drawSw(); };
+function drawSw(){ $('#cSw').innerHTML = S.colors.map(c=>`<i style="display:block;width:34px;height:34px;border-radius:50%;border:3px solid #fff;background:${esc(c[3])}"></i>`).join('') || '<span class="note">No colors yet</span>'; }
+function calLoop(){
+  if(!calOn) return; requestAnimationFrame(calLoop);
+  if(vid.readyState<2) return;
+  const g=geom(ccv), W=ccv.width, H=ccv.height;
+  cctx.save(); cctx.translate(W,0); cctx.scale(-1,1); cctx.drawImage(vid,g.ox,g.oy,g.dw,g.dh); cctx.restore();
+  if(!S.colors.length) return;
+  const pts=[], m=findBalls(null,0,null,0,pts);
+  cctx.fillStyle='#ff2fd0'; const r=Math.max(3,g.dw/GW*.35);
+  for(let i=0;i<pts.length;i+=2){ const p=g.toS({x:pts[i],y:pts[i+1]}); cctx.fillRect(p.x-r,p.y-r,r*2,r*2); }
+  if(m){ const p=g.toS(m); cctx.strokeStyle='#fff'; cctx.lineWidth=5; cctx.beginPath(); cctx.arc(p.x,p.y,30,0,7); cctx.stroke(); }
+}
+ccv.addEventListener('pointerdown', e => {
+  if(vid.readyState<2) return;
+  if(S.colors.length>=4){ toast('Four colors is the limit. Tap Clear to start again.'); return; }
+  const rc=ccv.getBoundingClientRect(), k=ccv.width/rc.width, p=geom(ccv).toV((e.clientX-rc.left)*k, (e.clientY-rc.top)*k);
+  if(p.x<0||p.x>1||p.y<0||p.y>1) return;
+  const d=grab(), cx=Math.round(p.x*GW-.5), cy=Math.round(p.y*GH-.5); let R=0,G=0,B=0,n=0;
+  for(let y=cy-1;y<=cy+1;y++) for(let x=cx-1;x<=cx+1;x++){ if(x<0||y<0||x>=GW||y>=GH) continue; const i=(y*GW+x)*4; R+=d[i]; G+=d[i+1]; B+=d[i+2]; n++; }
+  R/=n; G/=n; B/=n; const [h,s,v]=hsv(R,G,B);
+  if(s<.4||v<.2||(h>5&&h<50&&s<.6)){ toast('That looks like skin, or it is too pale or dark. Tap the middle of a ball.'); return; }
+  S.colors.push([Math.round(h),+s.toFixed(2),+v.toFixed(2),swatch(h,s,v)]); save(); drawSw(); toast('Color added');
+});
+const sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y}), len=v=>Math.hypot(v.x,v.y), dot=(a,b)=>a.x*b.x+a.y*b.y, nrm=v=>{const l=len(v)||1;return{x:v.x/l,y:v.y/l}};
+
+function detect(now){
+  const vw=vid.videoWidth||640, vh=vid.videoHeight||480, px = p => ({x:p.x*vw, y:p.y*vh});
+  const fr = faceLM.detectForVideo(vid, now), hr = handLM.detectForVideo(vid, now);
+  face = fr.faceLandmarks?.[0] || null;
+  headPt = null;
+  if(!face) return false;
+  const L = i => px(face[i]);
+  const c = {x:(L(13).x+L(14).x)/2, y:(L(13).y+L(14).y)/2}, mw = len(sub(L(291),L(61)))||1;
+  const r = nrm(sub(L(454),L(234)));   // toward the child's left (raw image)
+  const u = nrm(sub(L(10),L(152)));    // up the face
+  const fw = len(sub(L(454),L(234)))||mw*2.5;
+  let best=null, bd=1e9;
+  (hr.landmarks||[]).forEach(H => {
+    const p5=px(H[5]), p17=px(H[17]), d=sub(p5,p17), hl=len(d), dn=nrm(d);
+    const head = {x:p5.x+dn.x*hl*1.5, y:p5.y+dn.y*hl*1.5};
+    const hc = px(H[9]); const dist = len(sub(hc,c))/mw;
+    if(dist<bd){ bd=dist; best={head, hc}; }
+  });
+  if(best && bd>6) best=null;
+  let M=null; dbgM=null; dbgH=best?{x:best.hc.x/vw,y:best.hc.y/vh}:null;
+  if(S.colors.length){
+    const near = best ? best.hc : c;
+    const b = findBalls({x:near.x/vw,y:near.y/vh}, fw/vw*(best?1.7:3), {x:c.x/vw,y:c.y/vh}, mw/vw*.7);
+    if(b){ M={x:b.x*vw,y:b.y*vh}; dbgM=b; }
+  }
+  let h;
+  if(M && best){ // the balls sit at the handle end: the brush runs from the balls through the hand to the head
+    const v=sub(best.hc,M);
+    if(len(v)>fw*.12){ h={x:M.x+v.x*S.set.blen, y:M.y+v.y*S.set.blen}; axis={x:h.x-M.x,y:h.y-M.y,t:now}; }
+    else h={x:best.hc.x, y:best.hc.y}; // brush points at the camera
+  } else if(M && axis && now-axis.t<1500){ h={x:M.x+axis.x, y:M.y+axis.y}; }
+  else if(best){ h={x:best.head.x*0.75+best.hc.x*0.25, y:best.head.y*0.75+best.hc.y*0.25}; }
+  else return false;
+  const v = sub(h,c), lx = dot(v,r)/mw, ly = dot(v,u)/mw;
+  headPt = {x:h.x/vw, y:h.y/vh};
+  if(Math.abs(lx)>3.2 || ly>2.2 || ly<-2.6) return false;
+  if(side==='f'){ if(lx>0.55) side='l'; else if(lx<-0.55) side='r'; }
+  else if(side==='l'){ if(lx<0.3) side = lx<-0.55?'r':'f'; }
+  else { if(lx>-0.3) side = lx>0.55?'l':'f'; }
+  if(vert==='u'){ if(ly<-0.15) vert='l'; } else { if(ly>0.15) vert='u'; }
+  hist.push({t:now, x:h.x/mw, y:h.y/mw}); while(hist.length && now-hist[0].t>700) hist.shift();
+  let path=0; for(let i=1;i<hist.length;i++) path += Math.hypot(hist[i].x-hist[i-1].x, hist[i].y-hist[i-1].y);
+  const span = hist.length>1 ? (hist[hist.length-1].t-hist[0].t)/1000 : 1;
+  const speed = path/Math.max(span,.2), need = [0, .35, .6, 1][S.set.sens];
+  zoneNow = (vert==='u'?'u':'l') + side;
+  return speed > need;
+}
+
+function loop(now){
+  if(!run) return;
+  requestAnimationFrame(loop);
+  let active=false;
+  if(!timerOnly && faceLM && vid.readyState>=2 && now-lastDet>=66){
+    lastDet=now;
+    try{ if(detect(now)) lastActive=now; }catch(e){ console.warn(e); }
+  }
+  active = timerOnly ? true : now-lastActive < 600;
+  if(lastTick){
+    const dt = Math.min(.25,(now-lastTick)/1000); lastTick = now;
+    left -= dt;
+    const z = timerOnly ? target() : zoneNow;
+    if(active && z){ const before=prog[z]; prog[z]+=dt; if(before<T && prog[z]>=T) beep([784,988,1319],.1); }
+    if(timerOnly) zoneNow = z;
+    const all = ZONES.every(k => prog[k]>=T);
+    if(all && !doneAt) doneAt = now;
+    if(left<=0 || (doneAt && now-doneAt>1500)){ finish(); return; }
+  }
+  draw(now, active);
+}
+
+function draw(now, active){
+  const W=cv.width, H=cv.height, g=geom();
+  ctx.save(); ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
+  if(!timerOnly && vid.readyState>=2){ ctx.translate(W,0); ctx.scale(-1,1); ctx.drawImage(vid,g.ox,g.oy,g.dw,g.dh); }
+  ctx.restore();
+  if(timerOnly){ ctx.fillStyle='#0b1340'; ctx.fillRect(0,0,W,H); }
+  const tgt = target();
+  if(face){
+    const P = i => g.toS(face[i]);
+    const lc=P(454), rc=P(234), ex=nrm(sub(rc,lc)), ang=Math.atan2(ex.y,ex.x);
+    const c={x:(P(13).x+P(14).x)/2,y:(P(13).y+P(14).y)/2}, mw=len(sub(P(291),P(61))), fw=len(sub(rc,lc)), top=P(10), chin=P(152);
+    drawMask(top, chin, fw, ang, now, P);
+    // mouth grid
+    ctx.save(); ctx.translate(c.x,c.y); ctx.rotate(ang);
+    const cw=mw*.62, ch=mw*.42;
+    [['ul',-1,-1],['uf',0,-1],['ur',1,-1],['ll',-1,1],['lf',0,1],['lr',1,1]].forEach(([z,i,j]) => {
+      const x=i*cw-cw/2, y=j>0?2:-ch-2, done=prog[z]>=T;
+      ctx.lineWidth=Math.max(2,mw*.03); ctx.strokeStyle = z===zoneNow&&active ? '#39d0ff' : z===tgt ? `rgba(255,255,255,${.4+.4*Math.sin(now/160)})` : 'rgba(255,255,255,.25)';
+      ctx.fillStyle = done ? 'rgba(75,227,155,.35)' : z===zoneNow&&active ? 'rgba(57,208,255,.3)' : 'rgba(0,0,0,0)';
+      ctx.beginPath(); ctx.roundRect(x+2,y,cw-4,ch,ch*.3); ctx.fill(); ctx.stroke();
+    });
+    ctx.restore();
+  }
+  if(S.set.dbg && !timerOnly){ [[dbgM,'#ff2fd0'],[dbgH,'#39d0ff'],[headPt,'#ffc93c']].forEach(([p,col]) => { if(!p) return; const q=g.toS(p); ctx.fillStyle=col; ctx.beginPath(); ctx.arc(q.x,q.y,12,0,7); ctx.fill(); }); }
+  // ui
+  const s = Math.max(0,Math.ceil(left)); $('#clock').textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  paintMap($('#tmap'), prog, tgt, active?zoneNow:null);
+  let say;
+  if(ZONES.every(z=>prog[z]>=T)) say='All clean! 🎉';
+  else if(timerOnly) say = 'Brush: '+ZNAME[tgt];
+  else if(!face) say='Show me your face 🙂';
+  else if(!active) say = `Brush: ${ZNAME[tgt]}`;
+  else say = zoneNow===tgt || prog[zoneNow]<T ? 'Great brushing! ✨' : `Now: ${ZNAME[tgt]}`;
+  $('#say').textContent = say;
+}
+
+function drawMask(top, chin, fw, ang, now, P){
+  const m = S.mask; if(m==='none') return;
+  const up = nrm(sub(top,chin)), fh = len(sub(top,chin));
+  ctx.save(); ctx.translate(top.x, top.y); ctx.rotate(ang);
+  if(m==='helmet'){
+    const cx=0, cy=fh*.55, R=fw*.95;
+    ctx.lineWidth=fw*.07; ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.fillStyle='rgba(120,200,255,.13)';
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle='#ffc93c'; ctx.lineWidth=fw*.05; ctx.beginPath(); ctx.arc(cx,cy,R*1.04,Math.PI*.2,Math.PI*.8); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(-R*.55,cy-R*.55,R*.12,R*.25,-.7,0,7); ctx.fill();
+    ctx.strokeStyle='#fff'; ctx.lineWidth=fw*.03; ctx.beginPath(); ctx.moveTo(R*.5,cy-R*.86); ctx.lineTo(R*.62,cy-R*1.25); ctx.stroke();
+    ctx.fillStyle='#ff5fa2'; ctx.beginPath(); ctx.arc(R*.62,cy-R*1.25,fw*.06,0,7); ctx.fill();
+  } else if(m==='alien'){
+    [-1,1].forEach(sd => { const wob=Math.sin(now/300+sd)*fw*.06;
+      ctx.strokeStyle='#4be39b'; ctx.lineWidth=fw*.05; ctx.beginPath(); ctx.moveTo(sd*fw*.18,-fh*.02); ctx.quadraticCurveTo(sd*fw*.3,-fh*.35,sd*fw*.38+wob,-fh*.55); ctx.stroke();
+      ctx.fillStyle='#4be39b'; ctx.beginPath(); ctx.arc(sd*fw*.38+wob,-fh*.58,fw*.1,0,7); ctx.fill();
+      ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(sd*fw*.36+wob,-fh*.61,fw*.03,0,7); ctx.fill(); });
+  } else if(m==='crown'){
+    const w=fw*.7, h=fw*.32, y=-fh*.08;
+    ctx.fillStyle='#ffc93c'; ctx.strokeStyle='#b97c06'; ctx.lineWidth=fw*.02;
+    ctx.beginPath(); ctx.moveTo(-w/2,y); ctx.lineTo(-w/2,y-h); ctx.lineTo(-w/4,y-h*.55); ctx.lineTo(0,y-h*1.2); ctx.lineTo(w/4,y-h*.55); ctx.lineTo(w/2,y-h); ctx.lineTo(w/2,y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    [[-w/2,y-h],[0,y-h*1.2],[w/2,y-h]].forEach(([x,yy],i) => { ctx.fillStyle=['#ff5fa2','#39d0ff','#ff5fa2'][i]; ctx.beginPath(); ctx.arc(x,yy,fw*.05,0,7); ctx.fill(); });
+  } else if(m==='cat'){
+    [-1,1].forEach(sd => { ctx.fillStyle='#c7c9ff'; ctx.beginPath(); ctx.moveTo(sd*fw*.12,0); ctx.lineTo(sd*fw*.42,-fh*.42); ctx.lineTo(sd*fw*.46,fh*.05); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#ff9ccc'; ctx.beginPath(); ctx.moveTo(sd*fw*.2,0); ctx.lineTo(sd*fw*.4,-fh*.28); ctx.lineTo(sd*fw*.41,fh*.02); ctx.closePath(); ctx.fill(); });
+    ctx.fillStyle='#ffc93c'; ctx.beginPath(); ctx.arc(0,-fh*.12,fw*.08,0,7); ctx.fill();
+  } else if(m==='visor'){
+    const eyeY = len(sub(P(168),top));
+    ctx.fillStyle='rgba(57,208,255,.55)'; ctx.strokeStyle='#e0e6ff'; ctx.lineWidth=fw*.04;
+    ctx.beginPath(); ctx.roundRect(-fw*.55,eyeY-fw*.09,fw*1.1,fw*.22,fw*.1); ctx.fill(); ctx.stroke();
+    const sx=((now/8)%(fw*1.0))-fw*.5; ctx.fillStyle='rgba(255,255,255,.8)'; ctx.fillRect(sx,eyeY-fw*.07,fw*.06,fw*.18);
+  } else if(m==='orbit'){
+    for(let i=0;i<5;i++){ const a=now/700+i*1.2566, x=Math.cos(a)*fw*.75, y=-fh*.1+Math.sin(a)*fw*.18;
+      ctx.fillStyle=['#ffc93c','#39d0ff','#ff5fa2','#4be39b','#fff'][i]; star(x,y,fw*.07); }
+  }
+  ctx.restore();
+}
+function star(x,y,r){ ctx.beginPath(); for(let i=0;i<10;i++){ const a=i*Math.PI/5-Math.PI/2, rr=i%2?r*.45:r; ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr); } ctx.closePath(); ctx.fill(); }
+
+/* ---------- results ---------- */
+function finish(){
+  stop();
+  const cov = ZONES.reduce((a,z)=>a+Math.min(prog[z],T),0)/(6*T);
+  const stars = cov>=.95?3:cov>=.7?2:cov>=.4?1:0;
+  if(cov>=.4){
+    const today=day();
+    if(S.lastDay!==today){ S.streak = S.lastDay===yday() ? S.streak+1 : 1; S.lastDay=today; }
+  }
+  const k = liveStreak();
+  const gems = Math.round(cov*S.set.len*1.2) + stars*20 + (stars? Math.min(k,10)*5 : 0);
+  S.gems += gems; S.stars += stars;
+  if(cov>=.4) S.sessions.push({d:day(), h:new Date().getHours(), s:stars, c:Math.round(cov*100)});
+  if(S.sessions.length>2000) S.sessions = S.sessions.slice(-2000);
+  const got = checkMedals(); save();
+  show('result');
+  $('#resT').textContent = stars===3 ? 'Perfect mission!' : stars ? 'Mission complete!' : 'Mission too short';
+  $('#resG').textContent = '+'+gems.toLocaleString(); $('#resSt').textContent='+'+stars; $('#resK').textContent = k+(k===1?' day':' days');
+  paintMap($('#rmap'), prog, null, null);
+  const sp = [...$('#resS').children]; sp.forEach(s=>s.classList.remove('on'));
+  sp.forEach((s,i) => { if(i<stars) setTimeout(()=>{ s.classList.add('on'); beep([660+i*220],.15); }, 400+i*450); });
+  $('#resM').style.display = got.length ? '' : 'none';
+  $('#resM').innerHTML = '<h2 style="margin-top:0">New medals!</h2><div class="grid">' + got.map(([e,n])=>`<div class="medal"><i>${e}</i>${esc(n)}</div>`).join('') + '</div>';
+}
+
+$('#sGo').onclick = () => {
+  S.name = $('#sName').value.trim() || 'Cadet';
+  S.gems = Math.max(0, parseInt($('#sGems').value)||0); S.stars = Math.max(0, parseInt($('#sStars').value)||0);
+  S.magik = $('#sMagik').checked; S.setup = true; checkMedals(); save(); show('home');
+};
+show(S.setup ? 'home' : 'setup');
+}
+</script>
+</body>
+</html>
