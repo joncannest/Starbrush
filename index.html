@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- If you edit the main script, update its sha256 hash in this policy. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-BmeKX6sFu5T8dlHR2HLZWA4+fcU1XSsiiFLK2yQ2dLU=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-0Cn3U7Yc2+nj5NDWctCp19Wc3tnhSt8ieWWvQliDOJY=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
 <style>
 /* VOICE: cheerful mission control for a young astronaut
    IDEA: a space station where every brushing run is a mission
-   PICTURE: live mirror camera with a 6-zone mouth grid and a tooth map that fills with gold
+   PICTURE: live mirror camera above a 3D mouth whose black holes turn into shining stars
    COLOUR and TYPE: deep space navy, gold stars, cyan glow, pink gems; the system rounded font
    LAYOUT: one full-screen view at a time, big thumb buttons */
 :root{--bg:#0b1340;--bg2:#16226b;--panel:#1b2a80;--ink:#fff;--mute:#a9b6ff;--gold:#ffc93c;--cyan:#39d0ff;--pink:#ff5fa2;--green:#4be39b;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
@@ -43,20 +43,21 @@ h2{font-size:28px;line-height:1.1;margin:18px 0 8px}
 .link{background:none;color:var(--mute);text-decoration:underline;margin:10px auto 0;font-size:15px;min-height:44px}
 /* brush view */
 #brush{padding:0;background:#000}
-#cv{position:absolute;inset:0;width:100%;height:100%}
+#cv{position:absolute;left:0;top:0;width:100%;height:56%}
+.m3{position:absolute;left:0;right:0;bottom:0;height:44%;background:#060820;overflow:hidden}
+.m3 canvas,.m3r canvas{display:block}
+.m3r{height:min(42vh,300px);border-radius:22px;overflow:hidden;max-width:440px;width:100%;margin:0 auto;background:#060820}
+.dbg{position:absolute;left:10px;right:10px;top:calc(var(--sat) + 66px);white-space:pre-wrap;font:600 13px/1.35 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.6);border-radius:10px;padding:6px 8px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--panel);border-radius:16px;padding:8px 10px;border:3px solid transparent;font-size:15px;min-width:74px}
+.slot.sel{border-color:var(--gold)}
+.slot i{width:30px;height:30px;border-radius:50%;border:4px solid}
+.slot small{color:var(--mute);font-size:12px}
 #vid{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .top{position:absolute;left:0;right:0;top:0;padding:calc(var(--sat) + 10px) 14px 0;display:flex;align-items:center;gap:10px}
 .timer{font-size:36px;font-weight:800;background:rgba(11,19,64,.75);border-radius:20px;padding:2px 16px;min-width:110px;text-align:center}
-.say{position:absolute;left:12px;right:12px;bottom:calc(var(--sab) + 236px);text-align:center;font-size:26px;font-weight:800;text-shadow:0 2px 6px #000}
+.say{position:absolute;left:10px;right:10px;top:calc(56% - 46px);text-align:center;font-size:22px;line-height:1.15;font-weight:800;text-shadow:0 2px 6px #000,0 0 2px #000}
 .map{position:absolute;left:0;right:0;bottom:0;padding:8px 0 calc(var(--sab) + 8px);background:linear-gradient(transparent,rgba(11,19,64,.92) 30%);display:grid;place-items:center}
 .map svg{width:min(90vw,340px);height:auto}
-.seg{fill:none;stroke-width:26;stroke-linecap:round}
-.seg.base{stroke:#2a3a99}
-.seg.fill{stroke:var(--gold);transition:stroke-dasharray .2s}
-.seg.done{stroke:var(--green)}
-.seg.target{stroke:#fff;stroke-width:32;opacity:.0;animation:pulse 1s ease-in-out infinite}
-.seg.now{stroke:var(--cyan);stroke-width:34;opacity:.55}
-@keyframes pulse{50%{opacity:.55}}
 .cover{position:absolute;inset:0;display:none;place-items:center;text-align:center;background:rgba(11,19,64,.88);padding:24px}
 .cover.on{display:grid}
 .count{font-size:140px;font-weight:800;color:var(--gold)}
@@ -94,7 +95,6 @@ textarea{width:100%;min-height:90px;font-size:13px}
 .hold i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.35)}
 .note{color:var(--mute);font-size:14px}
 .toast{position:fixed;left:50%;top:calc(var(--sat) + 70px);transform:translateX(-50%);background:var(--gold);color:#4a2c00;font-weight:800;padding:10px 20px;border-radius:99px;z-index:9;display:none;box-shadow:0 6px 18px rgba(0,0,0,.4)}
-@media (prefers-reduced-motion:reduce){.seg.target{animation:none;opacity:.4}}
 </style>
 </head>
 <body>
@@ -149,14 +149,16 @@ textarea{width:100%;min-height:90px;font-size:13px}
     <button class="tile" data-go="masks"><b>🎭</b>Masks</button>
     <button class="tile" data-go="parents"><b>⚙️</b>Parents</button>
   </div>
+  <p class="note" style="text-align:center;margin:10px 0 0">Version 3 · 3D mouth</p>
 </section>
 
 <!-- BRUSH -->
 <section class="view" id="brush">
   <canvas id="cv"></canvas>
+  <div class="m3" id="m3"></div>
   <div class="top"><button class="back" id="quit" aria-label="Stop">✕</button><span style="flex:1"></span><div class="timer" id="clock">2:00</div></div>
+  <div class="dbg" id="dbg" style="display:none"></div>
   <div class="say" id="say"></div>
-  <div class="map"><svg viewBox="0 0 300 190" id="tmap"></svg></div>
   <div class="cover on" id="load"><div><h2 id="loadT">Warming up the rockets…</h2><div class="bar"><i id="loadB"></i></div><p class="note" id="loadN"></p><button class="btn" id="timerOnly" style="display:none;margin-top:12px">Use timer mode (no camera)</button></div></div>
   <div class="cover" id="cd"><div class="count" id="cdN">3</div></div>
 </section>
@@ -164,13 +166,12 @@ textarea{width:100%;min-height:90px;font-size:13px}
 <!-- BRUSH BALL SETUP -->
 <section class="view" id="calib" style="padding:0;background:#000">
   <canvas id="ccv" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
-  <div class="top"><button class="back" id="cBack" aria-label="Back">‹</button><div class="timer" style="font-size:17px;line-height:1.25;text-align:left;flex:1">Hold the brush up to the camera. Tap each colored ball.</div></div>
-  <div class="map" style="padding:14px 16px calc(var(--sab) + 14px)">
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center">
-      <span id="cSw" style="display:flex;gap:8px"></span>
-      <button class="btn red" id="cClear">Clear</button><button class="btn" id="cDone">Done</button>
-    </div>
-    <p class="note" id="cNote" style="text-align:center;margin:8px 0 0">Pink dots show what the app sees as a ball.</p>
+  <div class="top"><button class="back" id="cBack" aria-label="Back">‹</button><div class="timer" style="font-size:16px;line-height:1.25;text-align:left;flex:1">Hold the brush up to the camera, in the light where he brushes. Pick a ball below, then tap that ball on the screen.</div></div>
+  <div style="position:absolute;left:0;right:0;bottom:0;padding:12px 12px calc(var(--sab) + 12px);background:rgba(11,19,64,.92)">
+    <div id="cSlots" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"></div>
+    <p class="note" id="cNote" style="text-align:center;margin:8px 0"></p>
+    <p class="note" style="text-align:center;margin:0 0 8px">Colored dots show what the app sees. Only the balls should light up, not the face or the room.</p>
+    <div style="display:flex;gap:10px;justify-content:center"><button class="btn red" id="cClear">Clear this ball</button><button class="btn" id="cDone">Done</button></div>
   </div>
 </section>
 
@@ -178,7 +179,7 @@ textarea{width:100%;min-height:90px;font-size:13px}
 <section class="view" id="result">
   <h1 id="resT">Mission complete!</h1>
   <div class="stars" id="resS"><span>⭐</span><span>⭐</span><span>⭐</span></div>
-  <div class="map" style="position:static;background:none"><svg viewBox="0 0 300 190" id="rmap"></svg></div>
+  <div class="m3r" id="rm3"></div>
   <div class="card">
     <div class="kv"><span>Gems earned</span><b id="resG">0</b></div>
     <div class="kv"><span>Stars earned</span><b id="resSt">0</b></div>
@@ -220,14 +221,14 @@ textarea{width:100%;min-height:90px;font-size:13px}
       <label class="f">Streak (days) <input id="pStreak" type="number" min="0"></label>
       <label class="f">Brushing time <select id="pLen"><option value="120">2 minutes</option><option value="150">2½ minutes</option><option value="180">3 minutes</option></select></label>
       <label class="f">Motion needed <select id="pSens"><option value="1">Less (easy)</option><option value="2">Normal</option><option value="3">More (strict)</option></select></label>
-      <label class="f">Show tracking dots <input id="pDbg" type="checkbox"></label>
+      <label class="f">Show tracking dots and status <input id="pDbg" type="checkbox"></label>
       <label class="f">Show Magik hall of fame <input id="pMagik" type="checkbox"></label>
       <label class="f">Brush length <select id="pBlen"><option value="2.2">Short</option><option value="2.6">Normal</option><option value="3">Long</option></select></label>
       <button class="btn" id="pSave">Save</button>
     </div>
     <div class="card">
       <h2 style="margin-top:0">Brush balls</h2>
-      <p class="note">The tracking attachment on the brush has colored balls. Teach the app their colors, and the camera follows the brush itself. <b id="pBalls"></b></p>
+      <p class="note">The tracking attachment on the brush has 4 colored balls: red, blue, purple and green. Teach the app each color, and the camera follows the brush itself. <b id="pBalls"></b></p>
       <button class="btn" data-go="calib">Set up brush balls</button>
     </div>
     <div class="card">
@@ -238,8 +239,8 @@ textarea{width:100%;min-height:90px;font-size:13px}
     </div>
     <div class="card">
       <h2 style="margin-top:0">How tracking works</h2>
-      <p class="note">The camera finds the face, the mouth and the hand. The app estimates where the brush head is from the hand position and the hand angle. Each of the 6 zones needs an equal share of the brushing time. The video stays on this phone.</p>
-      <p class="note">If the zones are wrong, turn on “Show tracking dots”. Pink is the brush balls, blue is the hand, and yellow is the estimated brush head. If the yellow dot stops short of the mouth or goes past it, change “Brush length”.</p>
+      <p class="note">The camera finds the face, the mouth, the hand and the brush balls. The line from the balls through the hand points to the brush head. That gives the zone: top or bottom, and left, front or right. Each zone has an outside, a chewing top (not for the front teeth) and an inside: 16 sections in all. The app tells the child which surface to brush and counts the time in that zone. The camera cannot yet tell the surfaces apart. The video stays on this phone.</p>
+      <p class="note">If the zones are wrong, turn on “Show tracking dots”. The dots show each ball in its color, the hand in light blue and the estimated brush head in yellow. A status line shows what the camera finds and how much motion it sees. If the yellow dot stops short of the mouth or goes past it, change “Brush length”.</p>
     </div>
     <div class="card"><button class="btn red" id="pReset">Reset all progress</button></div>
   </div>
@@ -252,11 +253,12 @@ textarea{width:100%;min-height:90px;font-size:13px}
 {
 const $ = s => document.querySelector(s);
 const KEY = 'starbrush.v1';
+const BALL_NAMES = ['Red','Blue','Purple','Green'];
 const ZONES = ['ul','uf','ur','ll','lf','lr'];
 const ZNAME = {ul:'Top, your left',uf:'Top front',ur:'Top, your right',ll:'Bottom, your left',lf:'Bottom front',lr:'Bottom, your right'};
 
 /* ---------- saved state ---------- */
-const DEF = {v:1,name:'Cadet',gems:0,stars:0,setup:false,magik:false,streak:0,lastDay:null,sessions:[],earned:{},mask:'helmet',owned:['none','helmet'],colors:[],set:{len:120,sens:2,dbg:false,blen:2.6}};
+const DEF = {v:1,name:'Cadet',gems:0,stars:0,setup:false,magik:false,streak:0,lastDay:null,sessions:[],earned:{},mask:'helmet',owned:['none','helmet'],balls:BALL_NAMES.map(n=>({n,s:[]})),set:{len:120,sens:2,dbg:false,blen:2.6}};
 let S;
 // Every value that comes from storage or a backup code is checked and rebuilt here.
 const MASK_IDS = ['none','helmet','alien','crown','cat','visor','orbit'], DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -272,7 +274,9 @@ function clean(o){
   if(o.earned && typeof o.earned==='object') for(const [k,v] of Object.entries(o.earned)) if(/^[a-z0-9]{1,8}$/.test(k) && DAY_RE.test(v)) d.earned[k]=v;
   if(Array.isArray(o.owned)) d.owned = [...new Set(['none','helmet', ...o.owned.filter(x => MASK_IDS.includes(x))])];
   d.mask = MASK_IDS.includes(o.mask) && d.owned.includes(o.mask) ? o.mask : 'helmet';
-  d.colors = Array.isArray(o.colors) ? o.colors.filter(Array.isArray).slice(0,4).map(c => { const h=num(c[0],0,360,0), sa=num(c[1],0,1,0), v=num(c[2],0,1,0); return [h,sa,v,swatch(h,sa,v)]; }) : [];
+  const smp = c => [Math.round(num(c[0],0,360,0)), num(c[1],0,1,0), num(c[2],0,1,0)];
+  if(Array.isArray(o.balls)) d.balls.forEach((b,i) => { const ob=o.balls[i]; if(ob && Array.isArray(ob.s)) b.s = ob.s.filter(Array.isArray).slice(-8).map(smp); });
+  else if(Array.isArray(o.colors)) o.colors.filter(Array.isArray).slice(0,4).forEach((c,i) => d.balls[i].s = [smp(c)]);
   const t = o.set && typeof o.set==='object' ? o.set : {};
   d.set = {len:[120,150,180].includes(+t.len)?+t.len:120, sens:[1,2,3].includes(+t.sens)?+t.sens:2, dbg:!!t.dbg, blen:[2.2,2.6,3].includes(+t.blen)?+t.blen:2.6};
   return d;
@@ -372,7 +376,7 @@ hb.addEventListener('pointerdown', holdStart); ['pointerup','pointerleave','poin
 function openParents(){
   holdEnd(); $('#gate').style.display='none'; $('#pset').style.display='';
   $('#pName').value=S.name; $('#pGems').value=S.gems; $('#pStars').value=S.stars; $('#pStreak').value=liveStreak();
-  $('#pLen').value=S.set.len; $('#pSens').value=S.set.sens; $('#pDbg').checked=S.set.dbg; $('#pMagik').checked=!!S.magik; $('#pBlen').value=String(S.set.blen); $('#pBalls').textContent = S.colors.length ? `Set up: ${S.colors.length} color${S.colors.length>1?'s':''}.` : 'Not set up.'; $('#pCode').value='';
+  $('#pLen').value=S.set.len; $('#pSens').value=S.set.sens; $('#pDbg').checked=S.set.dbg; $('#pMagik').checked=!!S.magik; $('#pBlen').value=String(S.set.blen); { const n=S.balls.filter(b=>b.s.length).length; $('#pBalls').textContent = n ? `Set up: ${n} of 4 balls.` : 'Not set up.'; } $('#pCode').value='';
 }
 $('#pSave').onclick = () => {
   S.name = $('#pName').value.trim()||'Cadet';
@@ -387,57 +391,167 @@ $('#pCopy').onclick = async () => {
 };
 $('#pLoad').onclick = () => {
   try{ const o = JSON.parse(decodeURIComponent(escape(atob($('#pCode').value.trim())))); if(!o || typeof o.gems!=='number') throw 0;
-    S = clean(o); save(); refresh(); openParents(); toast('Progress restored'); }
+    S = clean(o); buildModels(); save(); refresh(); openParents(); toast('Progress restored'); }
   catch(e){ toast('That code does not work'); }
 };
 $('#pReset').onclick = () => {
   const b = $('#pReset');
-  if(b.dataset.sure){ S = structuredClone(DEF); save(); refresh(); openParents(); toast('Reset done'); delete b.dataset.sure; b.textContent='Reset all progress'; }
+  if(b.dataset.sure){ S = structuredClone(DEF); buildModels(); save(); refresh(); openParents(); toast('Reset done'); delete b.dataset.sure; b.textContent='Reset all progress'; }
   else { b.dataset.sure='1'; b.textContent='Tap again to reset everything'; setTimeout(()=>{delete b.dataset.sure;b.textContent='Reset all progress'},4000); }
 };
 
-/* ---------- tooth map ---------- */
-function mapSVG(svg){
-  const cx=150, R=100, uy=82, ly=112;
-  const pt = (a,cy,up) => { const r=a*Math.PI/180; return [cx+R*Math.cos(r), up? cy-R*0.62*Math.sin(r) : cy+R*0.62*Math.sin(r)]; };
-  const arc = (a1,a2,up) => { let d=''; for(let a=a1; up?a>=a2-0.01:a>=a2-0.01; a-=3){ const [x,y]=pt(a,up?uy:ly,up); d+=(d?'L':'M')+x.toFixed(1)+' '+y.toFixed(1); } return d; };
-  const segs = {ul:arc(176,124,true),uf:arc(116,64,true),ur:arc(56,4,true),ll:arc(176,124,false),lf:arc(116,64,false),lr:arc(56,4,false)};
-  const yo = {ul:0,uf:0,ur:0,ll:0,lf:0,lr:0};
-  svg.innerHTML = ZONES.map(z => `<g transform="translate(0 ${yo[z]})"><path class="seg target" data-t="${z}" d="${segs[z]}" pathLength="100"/><path class="seg now" data-n="${z}" d="${segs[z]}" pathLength="100" style="display:none"/><path class="seg base" d="${segs[z]}" pathLength="100"/><path class="seg fill" data-f="${z}" d="${segs[z]}" pathLength="100" stroke-dasharray="0 100"/></g>`).join('')
-   + `<text x="10" y="102" fill="#a9b6ff" font-size="14" font-weight="700">your left</text><text x="290" y="102" fill="#a9b6ff" font-size="14" font-weight="700" text-anchor="end">your right</text>`;
-}
-mapSVG($('#tmap')); mapSVG($('#rmap'));
-function paintMap(svg, prog, target, now){
-  ZONES.forEach(z => {
-    const p = Math.min(100, prog[z]/T*100), f = svg.querySelector(`[data-f="${z}"]`);
-    f.setAttribute('stroke-dasharray', `${p.toFixed(1)} 100`); f.style.display = p>0.5 ? '' : 'none'; f.classList.toggle('done', p>=100);
-    const t = svg.querySelector(`[data-t="${z}"]`); if(t) t.style.display = z===target ? '' : 'none';
-    const n = svg.querySelector(`[data-n="${z}"]`); if(n) n.style.display = z===now ? '' : 'none';
-  });
-}
+const ORDER = ['ul','uf','ur','lr','lf','ll'];
+/* ---------- sections: 6 zones, each with outside / chewing tops / inside ---------- */
+const SURF = {o:'outside', c:'chewing tops', i:'inside'};
+const ZSURF = z => z[1]==='f' ? ['o','i'] : ['o','c','i'];
+const SECS = ORDER.flatMap(z => ZSURF(z).map(s => z+'-'+s));   // 16 sections, in brushing order
+const secName = id => `${ZNAME[id.slice(0,2)]} · ${SURF[id[3]]}`;
 
 /* ---------- sound ---------- */
 let AC=null;
 function beep(freqs, len=.12){ if(!AC) return; let t=AC.currentTime; freqs.forEach(f => { const o=AC.createOscillator(), g=AC.createGain(); o.type='triangle'; o.frequency.value=f; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.25,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+len); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+len+.02); t+=len*.8; }); }
+
+/* ---------- 3D mouth (three.js, local copy) ---------- */
+let THREE=null;
+const threeReady = import('./three.module.min.js').then(m => { THREE=m; }).catch(e => console.warn('3D library did not load', e));
+const M3 = {ok:false};
+function spriteTex(draw, size=128){ const c=document.createElement('canvas'); c.width=c.height=size; draw(c.getContext('2d'), size); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
+function buildMouth(){
+  if(M3.ok || !THREE) return M3.ok;
+  const R = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
+  R.setPixelRatio(Math.min(2, devicePixelRatio||1)); R.setClearColor(0x060820);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(44, 1, .1, 120);
+  scene.add(new THREE.AmbientLight(0x9aa4ff, .7));
+  const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(2,4,6); scene.add(key);
+  const fill = new THREE.DirectionalLight(0x7fd8ff, .7); fill.position.set(-4,-3,-4); scene.add(fill);
+  // star field
+  const sg = new THREE.BufferGeometry(), sp = [];
+  for(let i=0;i<500;i++){ const v=new THREE.Vector3().randomDirection().multiplyScalar(30+Math.random()*30); sp.push(v.x,v.y,v.z); }
+  sg.setAttribute('position', new THREE.Float32BufferAttribute(sp,3));
+  scene.add(new THREE.Points(sg, new THREE.PointsMaterial({color:0xffffff, size:.25, sizeAttenuation:true, transparent:true, opacity:.8})));
+  // textures
+  const holeTex = spriteTex((g,s) => { const c=s/2;
+    let gr=g.createRadialGradient(c,c,s*.08,c,c,s*.5); gr.addColorStop(0,'rgba(0,0,0,1)'); gr.addColorStop(.32,'rgba(0,0,0,1)'); gr.addColorStop(.42,'rgba(255,140,60,.95)'); gr.addColorStop(.55,'rgba(170,60,255,.7)'); gr.addColorStop(1,'rgba(40,0,80,0)');
+    g.fillStyle=gr; g.fillRect(0,0,s,s);
+    g.strokeStyle='rgba(255,220,160,.9)'; g.lineWidth=s*.03; for(let i=0;i<3;i++){ g.beginPath(); g.arc(c,c,s*(.36+i*.04),i*2,i*2+2.2); g.stroke(); } });
+  const starTex = spriteTex((g,s) => { const c=s/2; const gr=g.createRadialGradient(c,c,0,c,c,s*.5); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.25,'rgba(255,230,140,.9)'); gr.addColorStop(1,'rgba(255,200,80,0)'); g.fillStyle=gr; g.fillRect(0,0,s,s);
+    g.fillStyle='#fff'; g.beginPath(); for(let i=0;i<8;i++){ const a=i*Math.PI/4, r=i%2? s*.08 : s*.48; g.lineTo(c+Math.cos(a)*r, c+Math.sin(a)*r); } g.closePath(); g.fill(); });
+  // section materials
+  const mats = {}, side = {};
+  SECS.forEach(id => mats[id] = new THREE.MeshStandardMaterial({color:0x1a1033, roughness:.35, metalness:.05, transparent:true}));
+  ZONES.forEach(z => side[z] = new THREE.MeshStandardMaterial({color:0x1a1033, roughness:.45, metalness:.05, transparent:true}));
+  // arch geometry: kid's left at x<0 (like a mirror), front of the mouth toward +z
+  const A=2.1, B=2.4, ANG=[8,23,38,55,71,87], SIZE=[[.44,.6,.24],[.38,.55,.24],[.38,.6,.32],[.4,.48,.44],[.42,.48,.46],[.56,.46,.56]];
+  const roundBox = (w,h,d) => { const g=new THREE.BoxGeometry(w,h,d,4,4,4), p=g.attributes.position, r=Math.min(w,h,d)*.42, v=new THREE.Vector3(), q=new THREE.Vector3();
+    const hx=w/2-r, hy=h/2-r, hz=d/2-r;
+    for(let i=0;i<p.count;i++){ v.fromBufferAttribute(p,i); q.set(Math.max(-hx,Math.min(hx,v.x)),Math.max(-hy,Math.min(hy,v.y)),Math.max(-hz,Math.min(hz,v.z))); v.sub(q).normalize().multiplyScalar(r).add(q); p.setXYZ(i,v.x,v.y,v.z); }
+    g.computeVertexNormals(); return g; };
+  const zoneInfo = {}; const arches = {u:new THREE.Group(), l:new THREE.Group()}; scene.add(arches.u, arches.l);
+  ['u','l'].forEach(ar => {
+    const y = ar==='u' ? .36 : -.36, gumPts=[];
+    [-1,1].forEach(sd => ANG.forEach((deg,k) => {
+      const t=deg*Math.PI/180, x=sd*A*Math.sin(t), zz=B*Math.cos(t)-1.2;
+      const n=new THREE.Vector3(x/(A*A),0,(zz+1.2)/(B*B)).normalize();
+      const z = ar + (k<3 ? 'f' : sd<0 ? 'l' : 'r');
+      const [w,h,d]=SIZE[k]; const geo=roundBox(w,h,d);
+      const chew = ar==='u' ? 3 : 2, other = ar==='u' ? 2 : 3;
+      const ml=[side[z],side[z],side[z],side[z],side[z],side[z]];
+      ml[4]=mats[z+'-o']; ml[5]=mats[z+'-i']; if(z[1]!=='f') ml[chew]=mats[z+'-c'];
+      const m=new THREE.Mesh(geo, ml); m.position.set(x, y + (ar==='u'?(.6-h)/2:-(.6-h)/2), zz); m.rotation.y=Math.atan2(n.x,n.z); arches[ar].add(m);
+      const zi = zoneInfo[z] = zoneInfo[z] || {c:new THREE.Vector3(), n:new THREE.Vector3(), k:0, y};
+      zi.c.add(new THREE.Vector3(x,y,zz)); zi.n.add(n); zi.k++;
+      gumPts.push([sd*deg, new THREE.Vector3(x*1.02, ar==='u'? .86 : -.86, zz)]);
+    }));
+    gumPts.sort((a,b)=>a[0]-b[0]);
+    const curve = new THREE.CatmullRomCurve3(gumPts.map(p=>p[1]));
+    const gum = new THREE.Mesh(new THREE.TubeGeometry(curve, 60, .22, 12, false), new THREE.MeshStandardMaterial({color:0xc2457e, roughness:.6, emissive:0x3a0820, transparent:true}));
+    arches[ar].add(gum); arches[ar].userData.gum = gum;
+  });
+  Object.values(zoneInfo).forEach(zi => { zi.c.divideScalar(zi.k); zi.n.normalize(); });
+  arches.u.position.y=.42; arches.u.rotation.x=-.24; arches.l.position.y=-.36; arches.l.rotation.x=.14;
+  // a black hole floats over each section until it is clean
+  const holes = {};
+  SECS.forEach(id => {
+    const zi = zoneInfo[id.slice(0,2)], up = id[0]==='u';
+    const p = zi.c.clone();
+    if(id[3]==='o') p.addScaledVector(zi.n, .55);
+    else if(id[3]==='i') p.addScaledVector(zi.n, -.6);
+    else p.y += up ? -.55 : .55;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({map:holeTex, transparent:true, depthWrite:false}));
+    s.position.copy(p); s.scale.setScalar(.5); arches[id[0]].add(s); holes[id]={s, p};
+  });
+  Object.assign(M3, {ok:true, R, scene, cam, mats, side, zoneInfo, holes, arches, starTex, bursts:[], twinkles:[],
+    pos:new THREE.Vector3(0,.9,7.3), look:new THREE.Vector3(0,0,0), done:{}, last:0});
+  return true;
+}
+function mountMouth(el){
+  if(!buildMouth()) return;
+  el.appendChild(M3.R.domElement);
+  const fit = () => { const w=el.clientWidth||300, h=el.clientHeight||200; M3.R.setSize(w,h,false); M3.R.domElement.style.width='100%'; M3.R.domElement.style.height='100%'; M3.cam.aspect=w/h; M3.cam.updateProjectionMatrix(); };
+  fit(); M3.ro?.disconnect(); M3.ro = new ResizeObserver(fit); M3.ro.observe(el);
+}
+const C_DARK=[.10,.06,.2], C_WHITE=[.93,.95,1], C_GOLD=[1,.96,.82];
+function paintMouth(prog, T, focus, now, idle){
+  if(!M3.ok) return;
+  const {mats, side, holes, cam, zoneInfo} = M3, t=now/1000, dt=Math.min(.1,(now-(M3.last||now))/1000); M3.last=now;
+  SECS.forEach(id => {
+    const f = Math.min(1, (prog[id]||0)/T), m=mats[id];
+    let c = f<.5 ? C_DARK.map((a,i)=>a+(C_WHITE[i]-a)*f/.5) : C_WHITE.map((a,i)=>a+(C_GOLD[i]-a)*(f-.5)/.5);
+    m.color.setRGB(c[0],c[1],c[2]);
+    let e = f>=.5 ? (f-.5)/.5*.55 : 0; if(f>=1) e = .7+.25*Math.sin(t*4+id.length);
+    m.emissive.setRGB(e, e*.78, e*.3);
+    if(id===focus && f<1){ const p=.25+.25*Math.sin(t*6); m.emissive.r+=p*.2; m.emissive.g+=p*.8; m.emissive.b+=p; }
+    const h = holes[id]; const vis = f<1; h.s.visible = vis;
+    if(vis){ h.s.scale.setScalar(id===focus ? (.25+.5*(1-f))*(1+.08*Math.sin(t*5)) : .16+.14*(1-f)); h.s.material.opacity = id===focus ? 1 : .75; h.s.material.rotation = -t*(1.5+f*4); }
+    if(f>=1 && !M3.done[id]){ M3.done[id]=true; burst(h.s.getWorldPosition(new THREE.Vector3())); }
+    if(f<1) M3.done[id]=false;
+  });
+  ZONES.forEach(z => { const ids=ZSURF(z).map(s=>z+'-'+s), f=ids.reduce((a,id)=>a+Math.min(1,(prog[id]||0)/T),0)/ids.length;
+    const c = f<.5 ? C_DARK.map((a,i)=>a+(C_WHITE[i]-a)*f/.5) : C_WHITE.map((a,i)=>a+(C_GOLD[i]-a)*(f-.5)/.5); side[z].color.setRGB(c[0],c[1],c[2]); });
+  // camera: look at the surface that needs brushing
+  let az=0, el=.12, look=new THREE.Vector3(0,0,-.3), dist=7.4;
+  if(idle || !focus){ az=Math.sin(t*.4)*.35; el=.15; }
+  else {
+    const z=focus.slice(0,2), up=focus[0]==='u', sf=focus[3], sd = z[1]==='l' ? -1 : z[1]==='r' ? 1 : 0;
+    const zc = M3.arches[focus[0]].localToWorld(zoneInfo[z].c.clone());
+    look.set(zc.x*.45, zc.y*.6, -.3);
+    if(sf==='o'){ az = sd*.55; el = up ? .05 : .18; }
+    else if(sf==='c'){ az = sd*.3; el = up ? -.22 : .42; }
+    else { az = -sd*.45; el = up ? -.18 : .4; if(!sd) dist=6.6; }
+  }
+  const pos = new THREE.Vector3(Math.sin(az)*Math.cos(el)*dist, Math.sin(el)*dist, Math.cos(az)*Math.cos(el)*dist-.3);
+  const k = 1-Math.exp(-dt*2); M3.pos.lerp(pos,k); M3.look.lerp(look,k);
+  cam.position.copy(M3.pos); cam.lookAt(M3.look);
+  // fade the other jaw so it does not block the view
+  const fadeU = !idle && focus && focus[0]==='l' && focus[3]!=='o', fadeL = !idle && focus && focus[0]==='u' && focus[3]!=='o';
+  M3.scene.updateMatrixWorld();
+  [['u',fadeU],['l',fadeL]].forEach(([ar,fade]) => { const o=fade?.45:1; M3.arches[ar].traverse(n => { if(n.material){ (Array.isArray(n.material)?n.material:[n.material]).forEach(mm => mm.opacity = mm.opacity+(o-mm.opacity)*k); } }); });
+  // star bursts
+  M3.bursts = M3.bursts.filter(b => { b.life-=dt; b.s.position.addScaledVector(b.v,dt); b.s.material.opacity=Math.max(0,b.life/1.2); if(b.life<=0){ M3.scene.remove(b.s); b.s.material.dispose(); return false; } return true; });
+  M3.R.render(M3.scene, cam);
+}
+function burst(p){
+  for(let i=0;i<18;i++){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:M3.starTex, transparent:true, depthWrite:false})); s.position.copy(p); s.scale.setScalar(.25+Math.random()*.2); M3.scene.add(s);
+    M3.bursts.push({s, v:new THREE.Vector3().randomDirection().multiplyScalar(1.2+Math.random()*1.5), life:1.2}); }
+  beep([784,988,1319],.1);
+}
 
 /* ---------- vision ---------- */
 const VER = '0.10.14'; // MediaPipe Tasks Vision, copied from the npm package into this folder
 let vision=null, faceLM=null, handLM=null, stream=null;
 async function fetchProgress(url, onBytes){
   const r = await fetch(url); if(!r.ok) throw new Error('model '+r.status);
-  const total = +r.headers.get('content-length')||0, rd = r.body.getReader(), parts=[]; let got=0;
-  for(;;){ const {done,value} = await rd.read(); if(done) break; parts.push(value); got+=value.length; onBytes(value.length,total); }
+  const rd = r.body.getReader(), parts=[]; let got=0;
+  for(;;){ const {done,value} = await rd.read(); if(done) break; parts.push(value); got+=value.length; onBytes(value.length); }
   const out = new Uint8Array(got); let o=0; parts.forEach(p => { out.set(p,o); o+=p.length; }); return out;
 }
 async function loadVision(){
   if(faceLM && handLM) return;
   const mod = await import('./vision_bundle.mjs');
   vision = vision || await mod.FilesetResolver.forVisionTasks(new URL('.', location.href).href.replace(/\/$/, ''));
-  let got=0; const est = 11.4e6;
-  const tick = n => { got+=n; $('#loadB').style.width = Math.min(100, got/est*100)+'%'; $('#loadN').textContent = `${(got/1e6).toFixed(1)} MB downloaded`; };
-  const [fb, hb2] = await Promise.all([
-    fetchProgress('./face_landmarker.task', tick),
-    fetchProgress('./hand_landmarker.task', tick)]);
+  let got=0; const est = 11.6e6;
+  const tick = n => { got+=n; $('#loadB').style.width = Math.min(100, got/est*100)+'%'; $('#loadN').textContent = `${(got/1e6).toFixed(1)} MB loaded`; };
+  const [fb, hb2] = await Promise.all([fetchProgress('./face_landmarker.task', tick), fetchProgress('./hand_landmarker.task', tick)]);
   const mk = async (Cls, buf, extra, dev) => Cls.createFromOptions(vision, Object.assign({baseOptions:{modelAssetBuffer:buf, delegate:dev}, runningMode:'VIDEO'}, extra));
   for(const dev of ['GPU','CPU']){
     try{ faceLM = await mk(mod.FaceLandmarker, fb, {numFaces:1}, dev); handLM = await mk(mod.HandLandmarker, hb2, {numHands:2}, dev); break; }
@@ -448,10 +562,10 @@ async function loadVision(){
 
 /* ---------- session ---------- */
 const cv = $('#cv'), ctx = cv.getContext('2d'), vid = $('#vid');
-let dbgM=null, dbgH=null, axis=null;
-let T=20, prog={}, run=false, timerOnly=false, left=120, lastTick=0, lastDet=0, zoneNow=null, side='f', vert='u', hist=[], lastActive=0, face=null, headPt=null, wake=null, doneAt=0;
-const ORDER = ['ul','uf','ur','lr','lf','ll'];
-const target = () => ORDER.find(z => prog[z] < T) || null;
+let dbg = {}, axis=null;
+let T=7.5, prog={}, run=false, timerOnly=false, left=120, lastTick=0, lastDet=0, zoneNow=null, side='f', vert='u', hist=[], lastActive=0, face=null, headPt=null, wake=null, doneAt=0, speedNow=0;
+const target = () => SECS.find(id => (prog[id]||0) < T) || null;
+const secFor = z => z ? (ZSURF(z).map(s=>z+'-'+s).find(id => (prog[id]||0) < T) || null) : null;
 
 $('#go').onclick = async () => {
   try{ AC = AC || new (window.AudioContext||window.webkitAudioContext)(); AC.resume(); }catch(e){}
@@ -459,7 +573,7 @@ $('#go').onclick = async () => {
   $('#load').classList.add('on'); $('#loadT').textContent='Warming up the rockets…'; $('#timerOnly').style.display='none'; $('#loadN').textContent='';
   try{
     await camOn();
-    await loadVision();
+    await Promise.all([loadVision(), threeReady]);
     begin();
   }catch(e){
     console.warn(e);
@@ -473,12 +587,12 @@ async function camOn(){
   stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
   vid.srcObject = stream; await vid.play();
 }
-$('#timerOnly').onclick = () => { timerOnly=true; begin(); };
+$('#timerOnly').onclick = async () => { timerOnly=true; await threeReady; begin(); };
 $('#quit').onclick = () => { stop(); show('home'); };
 
 async function begin(){
-  T = S.set.len/6; left = S.set.len; ZONES.forEach(z => prog[z]=0); zoneNow=null; hist=[]; doneAt=0; face=null; headPt=null; axis=null; dbgM=null; dbgH=null;
-  $('#load').classList.remove('on'); resize();
+  T = S.set.len/SECS.length; left = S.set.len; prog={}; SECS.forEach(id => prog[id]=0); zoneNow=null; hist=[]; doneAt=0; face=null; headPt=null; axis=null; dbg={};
+  $('#load').classList.remove('on'); resize(); mountMouth($('#m3')); if(M3.ok){ M3.done={}; }
   try{ wake = await navigator.wakeLock?.request('screen'); }catch(e){}
   run = true; lastTick = 0; requestAnimationFrame(loop);
   for(const n of [3,2,1]){ $('#cd').classList.add('on'); $('#cdN').textContent=n; beep([440]); await new Promise(r=>setTimeout(r,800)); if(!run) return; }
@@ -489,8 +603,8 @@ function stop(){
   if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
   try{ wake?.release(); }catch(e){} wake=null;
 }
-function resize(){ const d=Math.min(2,devicePixelRatio||1); cv.width=innerWidth*d; cv.height=innerHeight*d; }
-addEventListener('resize', resize);
+function resize(){ const d=Math.min(2,devicePixelRatio||1); cv.width=(cv.clientWidth||innerWidth)*d; cv.height=(cv.clientHeight||innerHeight*.56)*d; }
+addEventListener('resize', () => { if(run) resize(); });
 document.addEventListener('visibilitychange', () => { if(document.hidden && run) lastTick = 0; else if(run) lastTick = performance.now(); });
 
 function geom(c=cv){ // cover-fit mapping from normalized video coords to mirrored screen coords
@@ -500,59 +614,86 @@ function geom(c=cv){ // cover-fit mapping from normalized video coords to mirror
 }
 
 /* ---------- colored ball tracking ---------- */
-const GW=160, GH=120, SC=document.createElement('canvas'); SC.width=GW; SC.height=GH;
+const GW=240, GH=180, SC=document.createElement('canvas'); SC.width=GW; SC.height=GH;
 const sx = SC.getContext('2d',{willReadFrequently:true});
+const LAB = new Uint8Array(GW*GH), SEEN = new Uint8Array(GW*GH), QUEUE = new Int32Array(GW*GH);
+const SHOW = ['#ff3b3b','#3b8bff','#b04bff','#2fe07a'];
 function hsv(r,g,b){ r/=255; g/=255; b/=255; const mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn; let h=0;
   if(d){ h = mx===r ? ((g-b)/d)%6 : mx===g ? (b-r)/d+2 : (r-g)/d+4; h*=60; if(h<0) h+=360; } return [h, mx?d/mx:0, mx]; }
-const isBall = (h,s,v) => S.colors.some(c => { const dh=Math.abs(h-c[0]), hd=Math.min(dh,360-dh); return hd<14 && s>Math.max(.3,c[1]-.3) && v>Math.max(.18,c[2]-.45); });
-function grab(){ sx.drawImage(vid,0,0,GW,GH); return sx.getImageData(0,0,GW,GH).data; }
-// returns the median position (normalized) of ball-colored pixels near `near`, skipping the lips
-function findBalls(near, rad, lips, lipR, keep){
-  const d=grab(), xs=[], ys=[];
-  for(let y=0;y<GH;y++) for(let x=0;x<GW;x++){
+let MODELS = [];
+function buildModels(){
+  MODELS = S.balls.map((b,k) => {
+    if(!b.s.length) return null;
+    let cx=0, cy=0; b.s.forEach(([h]) => { cx+=Math.cos(h*Math.PI/180); cy+=Math.sin(h*Math.PI/180); });
+    let hm = Math.atan2(cy,cx)*180/Math.PI; if(hm<0) hm+=360;
+    let dev=0; b.s.forEach(([h]) => { const d=Math.abs(h-hm); dev=Math.max(dev, Math.min(d,360-d)); });
+    const ss=b.s.map(c=>c[1]), vv=b.s.map(c=>c[2]);
+    return {k, h:hm, tol:Math.min(24,Math.max(11,dev+8)), smin:Math.max(.15,Math.min(...ss)-.15), vmin:Math.max(.1,Math.min(...vv)-.3)};
+  }).filter(Boolean);
+}
+buildModels();
+function classify(h,s,v){ let best=0, bd=99; for(const m of MODELS){ if(s<m.smin||v<m.vmin) continue; const d=Math.abs(h-m.h), hd=Math.min(d,360-d); if(hd<m.tol && hd<bd){ bd=hd; best=m.k+1; } } return best; }
+// Finds each ball as the largest patch of its color. Returns [{k,x,y,n}] in normalized video coordinates.
+function findBalls(near, rad, lips, lipR){
+  sx.drawImage(vid,0,0,GW,GH); const d=sx.getImageData(0,0,GW,GH).data;
+  LAB.fill(0); SEEN.fill(0);
+  let x0=0,x1=GW,y0=0,y1=GH;
+  if(near){ x0=Math.max(0,Math.floor((near.x-rad)*GW)); x1=Math.min(GW,Math.ceil((near.x+rad)*GW)); y0=Math.max(0,Math.floor((near.y-rad/.75)*GH)); y1=Math.min(GH,Math.ceil((near.y+rad/.75)*GH)); }
+  for(let y=y0;y<y1;y++) for(let x=x0;x<x1;x++){
     const nx=(x+.5)/GW, ny=(y+.5)/GH;
     if(near && Math.hypot(nx-near.x,(ny-near.y)*.75)>rad) continue;
     if(lips && Math.hypot(nx-lips.x,(ny-lips.y)*.75)<lipR) continue;
-    const i=(y*GW+x)*4, [h,s,v]=hsv(d[i],d[i+1],d[i+2]);
-    if(isBall(h,s,v)){ xs.push(x); ys.push(y); if(keep) keep.push(nx,ny); }
+    const i=(y*GW+x)*4, [h,s,v]=hsv(d[i],d[i+1],d[i+2]); LAB[y*GW+x]=classify(h,s,v);
   }
-  if(xs.length<4) return null;
-  xs.sort((a,b)=>a-b); ys.sort((a,b)=>a-b);
-  return {x:(xs[xs.length>>1]+.5)/GW, y:(ys[ys.length>>1]+.5)/GH, n:xs.length};
+  const best = [];
+  for(let y=y0;y<y1;y++) for(let x=x0;x<x1;x++){
+    const i0=y*GW+x, lab=LAB[i0]; if(!lab || SEEN[i0]) continue;
+    let qh=0, qt=0, n=0, sxx=0, syy=0; QUEUE[qt++]=i0; SEEN[i0]=1;
+    while(qh<qt){ const i=QUEUE[qh++], px=i%GW, py=(i/GW)|0; n++; sxx+=px; syy+=py;
+      for(const j of [i-1,i+1,i-GW,i+GW]){ if(j<0||j>=GW*GH||SEEN[j]||LAB[j]!==lab) continue; if((j===i-1&&px===0)||(j===i+1&&px===GW-1)) continue; SEEN[j]=1; QUEUE[qt++]=j; } }
+    const k=lab-1; if(n>=3 && (!best[k] || n>best[k].n)) best[k]={k, x:(sxx/n+.5)/GW, y:(syy/n+.5)/GH, n};
+  }
+  return best.filter(Boolean);
 }
 
 /* ---------- brush ball setup screen ---------- */
-const ccv=$('#ccv'), cctx=ccv.getContext('2d'); let calOn=false;
+const ccv=$('#ccv'), cctx=ccv.getContext('2d'); let calOn=false, slot=0;
 async function calibStart(){
-  const d=Math.min(2,devicePixelRatio||1); ccv.width=innerWidth*d; ccv.height=innerHeight*d; drawSw();
+  const d=Math.min(2,devicePixelRatio||1); ccv.width=innerWidth*d; ccv.height=innerHeight*d; drawSlots();
   try{ await camOn(); calOn=true; requestAnimationFrame(calLoop); }
   catch(e){ $('#cNote').textContent='The camera is blocked. Allow the camera in Settings › Safari › Camera.'; }
 }
 function calEnd(){ calOn=false; if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } show.keep=true; show('parents'); show.keep=false; openParents(); }
 $('#cBack').onclick = calEnd; $('#cDone').onclick = () => { save(); calEnd(); };
-$('#cClear').onclick = () => { S.colors=[]; save(); drawSw(); };
-function drawSw(){ $('#cSw').innerHTML = S.colors.map(c=>`<i style="display:block;width:34px;height:34px;border-radius:50%;border:3px solid #fff;background:${esc(c[3])}"></i>`).join('') || '<span class="note">No colors yet</span>'; }
+$('#cClear').onclick = () => { S.balls[slot].s=[]; buildModels(); save(); drawSlots(); };
+$('#cSlots').addEventListener('click', e => { const b=e.target.closest('[data-slot]'); if(!b) return; slot=+b.dataset.slot; drawSlots(); });
+function drawSlots(){
+  $('#cSlots').innerHTML = S.balls.map((b,i) => { const c=b.s[b.s.length-1];
+    return `<button class="slot${i===slot?' sel':''}" data-slot="${i}"><i style="background:${c?esc(swatch(c[0],c[1],c[2])):'transparent'};border-color:${SHOW[i]}"></i>${esc(b.n)}<small>${b.s.length? b.s.length+' tap'+(b.s.length>1?'s':'') : 'not set'}</small></button>`; }).join('');
+  $('#cNote').textContent = `Tap the ${S.balls[slot].n.toLowerCase()} ball on the screen. Tap it 2 or 3 times in different spots.`;
+}
 function calLoop(){
   if(!calOn) return; requestAnimationFrame(calLoop);
   if(vid.readyState<2) return;
   const g=geom(ccv), W=ccv.width, H=ccv.height;
   cctx.save(); cctx.translate(W,0); cctx.scale(-1,1); cctx.drawImage(vid,g.ox,g.oy,g.dw,g.dh); cctx.restore();
-  if(!S.colors.length) return;
-  const pts=[], m=findBalls(null,0,null,0,pts);
-  cctx.fillStyle='#ff2fd0'; const r=Math.max(3,g.dw/GW*.35);
-  for(let i=0;i<pts.length;i+=2){ const p=g.toS({x:pts[i],y:pts[i+1]}); cctx.fillRect(p.x-r,p.y-r,r*2,r*2); }
-  if(m){ const p=g.toS(m); cctx.strokeStyle='#fff'; cctx.lineWidth=5; cctx.beginPath(); cctx.arc(p.x,p.y,30,0,7); cctx.stroke(); }
+  if(!MODELS.length) return;
+  const balls=findBalls(null,0,null,0), r=Math.max(2,g.dw/GW*.4);
+  for(let y=0;y<GH;y++) for(let x=0;x<GW;x++){ const l=LAB[y*GW+x]; if(!l) continue; const p=g.toS({x:(x+.5)/GW,y:(y+.5)/GH}); cctx.fillStyle=SHOW[l-1]; cctx.fillRect(p.x-r,p.y-r,r*2,r*2); }
+  balls.forEach(b => { const p=g.toS(b); cctx.strokeStyle='#fff'; cctx.lineWidth=5; cctx.beginPath(); cctx.arc(p.x,p.y,28,0,7); cctx.stroke(); });
 }
 ccv.addEventListener('pointerdown', e => {
   if(vid.readyState<2) return;
-  if(S.colors.length>=4){ toast('Four colors is the limit. Tap Clear to start again.'); return; }
   const rc=ccv.getBoundingClientRect(), k=ccv.width/rc.width, p=geom(ccv).toV((e.clientX-rc.left)*k, (e.clientY-rc.top)*k);
   if(p.x<0||p.x>1||p.y<0||p.y>1) return;
-  const d=grab(), cx=Math.round(p.x*GW-.5), cy=Math.round(p.y*GH-.5); let R=0,G=0,B=0,n=0;
+  sx.drawImage(vid,0,0,GW,GH); const d=sx.getImageData(0,0,GW,GH).data, cx=Math.round(p.x*GW-.5), cy=Math.round(p.y*GH-.5); let R=0,G=0,B=0,n=0;
   for(let y=cy-1;y<=cy+1;y++) for(let x=cx-1;x<=cx+1;x++){ if(x<0||y<0||x>=GW||y>=GH) continue; const i=(y*GW+x)*4; R+=d[i]; G+=d[i+1]; B+=d[i+2]; n++; }
   R/=n; G/=n; B/=n; const [h,s,v]=hsv(R,G,B);
-  if(s<.4||v<.2||(h>5&&h<50&&s<.6)){ toast('That looks like skin, or it is too pale or dark. Tap the middle of a ball.'); return; }
-  S.colors.push([Math.round(h),+s.toFixed(2),+v.toFixed(2),swatch(h,s,v)]); save(); drawSw(); toast('Color added');
+  if(s<.15||v<.12){ toast('That spot is too gray or dark. Tap the middle of the ball.'); return; }
+  const bs=S.balls[slot].s; bs.push([Math.round(h),+s.toFixed(2),+v.toFixed(2)]); if(bs.length>8) bs.shift();
+  buildModels(); save(); drawSlots();
+  const warm = (h<45||h>330) && s<.45;
+  toast(warm ? 'Added. This color is close to skin: check that the face does not light up.' : 'Added');
 });
 const sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y}), len=v=>Math.hypot(v.x,v.y), dot=(a,b)=>a.x*b.x+a.y*b.y, nrm=v=>{const l=len(v)||1;return{x:v.x/l,y:v.y/l}};
 
@@ -560,7 +701,7 @@ function detect(now){
   const vw=vid.videoWidth||640, vh=vid.videoHeight||480, px = p => ({x:p.x*vw, y:p.y*vh});
   const fr = faceLM.detectForVideo(vid, now), hr = handLM.detectForVideo(vid, now);
   face = fr.faceLandmarks?.[0] || null;
-  headPt = null;
+  headPt = null; dbg = {face:!!face, hand:false, balls:[], zone:null, speed:0};
   if(!face) return false;
   const L = i => px(face[i]);
   const c = {x:(L(13).x+L(14).x)/2, y:(L(13).y+L(14).y)/2}, mw = len(sub(L(291),L(61)))||1;
@@ -571,109 +712,134 @@ function detect(now){
   (hr.landmarks||[]).forEach(H => {
     const p5=px(H[5]), p17=px(H[17]), d=sub(p5,p17), hl=len(d), dn=nrm(d);
     const head = {x:p5.x+dn.x*hl*1.5, y:p5.y+dn.y*hl*1.5};
-    const hc = px(H[9]); const dist = len(sub(hc,c))/mw;
+    const hc = {x:(px(H[0]).x+px(H[5]).x+px(H[9]).x+px(H[17]).x)/4, y:(px(H[0]).y+px(H[5]).y+px(H[9]).y+px(H[17]).y)/4};
+    const dist = len(sub(hc,c))/fw;
     if(dist<bd){ bd=dist; best={head, hc}; }
   });
-  if(best && bd>6) best=null;
-  let M=null; dbgM=null; dbgH=best?{x:best.hc.x/vw,y:best.hc.y/vh}:null;
-  if(S.colors.length){
+  if(best && bd>2.2) best=null;
+  dbg.hand = !!best; dbg.H = best ? {x:best.hc.x/vw, y:best.hc.y/vh} : null;
+  // balls: search around the hand (or the mouth), skip the lips
+  let M=null;
+  if(MODELS.length){
     const near = best ? best.hc : c;
-    const b = findBalls({x:near.x/vw,y:near.y/vh}, fw/vw*(best?1.7:3), {x:c.x/vw,y:c.y/vh}, mw/vw*.7);
-    if(b){ M={x:b.x*vw,y:b.y*vh}; dbgM=b; }
+    const bl = findBalls({x:near.x/vw,y:near.y/vh}, fw/vw*(best?1.4:2.4), {x:c.x/vw,y:c.y/vh}, mw/vw*.65);
+    dbg.balls = bl;
+    if(bl.length){ M={x:bl.reduce((a,b)=>a+b.x,0)/bl.length*vw, y:bl.reduce((a,b)=>a+b.y,0)/bl.length*vh}; }
   }
-  let h;
+  let h, mover;
   if(M && best){ // the balls sit at the handle end: the brush runs from the balls through the hand to the head
     const v=sub(best.hc,M);
-    if(len(v)>fw*.12){ h={x:M.x+v.x*S.set.blen, y:M.y+v.y*S.set.blen}; axis={x:h.x-M.x,y:h.y-M.y,t:now}; }
+    if(len(v)>fw*.1){ h={x:M.x+v.x*S.set.blen, y:M.y+v.y*S.set.blen}; axis={x:h.x-M.x,y:h.y-M.y,t:now}; }
     else h={x:best.hc.x, y:best.hc.y}; // brush points at the camera
-  } else if(M && axis && now-axis.t<1500){ h={x:M.x+axis.x, y:M.y+axis.y}; }
-  else if(best){ h={x:best.head.x*0.75+best.hc.x*0.25, y:best.head.y*0.75+best.hc.y*0.25}; }
+    mover = M;
+  } else if(M && axis && now-axis.t<1500){ h={x:M.x+axis.x, y:M.y+axis.y}; mover=M; }
+  else if(best){ h={x:best.head.x*0.75+best.hc.x*0.25, y:best.head.y*0.75+best.hc.y*0.25}; mover=best.hc; }
   else return false;
   const v = sub(h,c), lx = dot(v,r)/mw, ly = dot(v,u)/mw;
   headPt = {x:h.x/vw, y:h.y/vh};
-  if(Math.abs(lx)>3.2 || ly>2.2 || ly<-2.6) return false;
+  // motion: how fast the hand or the balls move, in face widths per second
+  hist.push({t:now, x:mover.x/fw, y:mover.y/fw}); while(hist.length && now-hist[0].t>700) hist.shift();
+  let path=0; for(let i=1;i<hist.length;i++) path += Math.hypot(hist[i].x-hist[i-1].x, hist[i].y-hist[i-1].y);
+  const span = hist.length>1 ? (hist[hist.length-1].t-hist[0].t)/1000 : 1;
+  speedNow = dbg.speed = path/Math.max(span,.25);
+  if(Math.abs(lx)>3.5 || ly>2.4 || ly<-2.8) return false;
   if(side==='f'){ if(lx>0.55) side='l'; else if(lx<-0.55) side='r'; }
   else if(side==='l'){ if(lx<0.3) side = lx<-0.55?'r':'f'; }
   else { if(lx>-0.3) side = lx>0.55?'l':'f'; }
   if(vert==='u'){ if(ly<-0.15) vert='l'; } else { if(ly>0.15) vert='u'; }
-  hist.push({t:now, x:h.x/mw, y:h.y/mw}); while(hist.length && now-hist[0].t>700) hist.shift();
-  let path=0; for(let i=1;i<hist.length;i++) path += Math.hypot(hist[i].x-hist[i-1].x, hist[i].y-hist[i-1].y);
-  const span = hist.length>1 ? (hist[hist.length-1].t-hist[0].t)/1000 : 1;
-  const speed = path/Math.max(span,.2), need = [0, .35, .6, 1][S.set.sens];
-  zoneNow = (vert==='u'?'u':'l') + side;
-  return speed > need;
+  zoneNow = dbg.zone = (vert==='u'?'u':'l') + side;
+  return speedNow > NEED[S.set.sens];
 }
+const NEED = [0, .12, .22, .35];
 
 function loop(now){
   if(!run) return;
   requestAnimationFrame(loop);
-  let active=false;
   if(!timerOnly && faceLM && vid.readyState>=2 && now-lastDet>=66){
     lastDet=now;
     try{ if(detect(now)) lastActive=now; }catch(e){ console.warn(e); }
   }
-  active = timerOnly ? true : now-lastActive < 600;
+  const active = timerOnly ? true : now-lastActive < 600;
+  let cur=null;
   if(lastTick){
     const dt = Math.min(.25,(now-lastTick)/1000); lastTick = now;
     left -= dt;
-    const z = timerOnly ? target() : zoneNow;
-    if(active && z){ const before=prog[z]; prog[z]+=dt; if(before<T && prog[z]>=T) beep([784,988,1319],.1); }
-    if(timerOnly) zoneNow = z;
-    const all = ZONES.every(k => prog[k]>=T);
+    cur = timerOnly ? target() : (active ? secFor(zoneNow) : null);
+    if(cur) prog[cur]+=dt;
+    const all = SECS.every(id => prog[id]>=T);
     if(all && !doneAt) doneAt = now;
-    if(left<=0 || (doneAt && now-doneAt>1500)){ finish(); return; }
+    if(left<=0 || (doneAt && now-doneAt>2000)){ finish(); return; }
   }
-  draw(now, active);
+  draw(now, active, cur);
 }
 
-function draw(now, active){
+function draw(now, active, cur){
   const W=cv.width, H=cv.height, g=geom();
   ctx.save(); ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
   if(!timerOnly && vid.readyState>=2){ ctx.translate(W,0); ctx.scale(-1,1); ctx.drawImage(vid,g.ox,g.oy,g.dw,g.dh); }
   ctx.restore();
   if(timerOnly){ ctx.fillStyle='#0b1340'; ctx.fillRect(0,0,W,H); }
-  const tgt = target();
+  const tgt = target(), tz = tgt && tgt.slice(0,2);
   if(face){
     const P = i => g.toS(face[i]);
     const lc=P(454), rc=P(234), ex=nrm(sub(rc,lc)), ang=Math.atan2(ex.y,ex.x);
     const c={x:(P(13).x+P(14).x)/2,y:(P(13).y+P(14).y)/2}, mw=len(sub(P(291),P(61))), fw=len(sub(rc,lc)), top=P(10), chin=P(152);
     drawMask(top, chin, fw, ang, now, P);
-    // mouth grid
     ctx.save(); ctx.translate(c.x,c.y); ctx.rotate(ang);
     const cw=mw*.62, ch=mw*.42;
     [['ul',-1,-1],['uf',0,-1],['ur',1,-1],['ll',-1,1],['lf',0,1],['lr',1,1]].forEach(([z,i,j]) => {
-      const x=i*cw-cw/2, y=j>0?2:-ch-2, done=prog[z]>=T;
-      ctx.lineWidth=Math.max(2,mw*.03); ctx.strokeStyle = z===zoneNow&&active ? '#39d0ff' : z===tgt ? `rgba(255,255,255,${.4+.4*Math.sin(now/160)})` : 'rgba(255,255,255,.25)';
-      ctx.fillStyle = done ? 'rgba(75,227,155,.35)' : z===zoneNow&&active ? 'rgba(57,208,255,.3)' : 'rgba(0,0,0,0)';
+      const x=i*cw-cw/2, y=j>0?2:-ch-2, done=ZSURF(z).every(s=>prog[z+'-'+s]>=T);
+      ctx.lineWidth=Math.max(2,mw*.03); ctx.strokeStyle = z===zoneNow&&active ? '#39d0ff' : z===tz ? `rgba(255,255,255,${.4+.4*Math.sin(now/160)})` : 'rgba(255,255,255,.25)';
+      ctx.fillStyle = done ? 'rgba(255,214,90,.4)' : z===zoneNow&&active ? 'rgba(57,208,255,.3)' : 'rgba(0,0,0,0)';
       ctx.beginPath(); ctx.roundRect(x+2,y,cw-4,ch,ch*.3); ctx.fill(); ctx.stroke();
     });
     ctx.restore();
   }
-  if(S.set.dbg && !timerOnly){ [[dbgM,'#ff2fd0'],[dbgH,'#39d0ff'],[headPt,'#ffc93c']].forEach(([p,col]) => { if(!p) return; const q=g.toS(p); ctx.fillStyle=col; ctx.beginPath(); ctx.arc(q.x,q.y,12,0,7); ctx.fill(); }); }
-  // ui
+  if(S.set.dbg && !timerOnly){
+    (dbg.balls||[]).forEach(b => { const q=g.toS(b); ctx.fillStyle=SHOW[b.k]; ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(q.x,q.y,11,0,7); ctx.fill(); ctx.stroke(); });
+    [[dbg.H,'#39d0ff'],[headPt,'#ffc93c']].forEach(([p,col]) => { if(!p) return; const q=g.toS(p); ctx.fillStyle=col; ctx.beginPath(); ctx.arc(q.x,q.y,12,0,7); ctx.fill(); });
+    const yes=b=>b?'✓':'✗', found=new Set((dbg.balls||[]).map(b=>b.k));
+    $('#dbg').style.display='';
+    $('#dbg').textContent = `Face ${yes(dbg.face)}  Hand ${yes(dbg.hand)}  Balls ${S.balls.map((b,i)=>b.s.length? b.n[0]+yes(found.has(i)) : '').filter(Boolean).join(' ')||'not set up'}\n`
+      + `Zone ${dbg.zone? ZNAME[dbg.zone] : '–'}  Motion ${(dbg.speed||0).toFixed(2)} / need ${NEED[S.set.sens]}  ${active?'BRUSHING':''}`;
+  } else $('#dbg').style.display='none';
   const s = Math.max(0,Math.ceil(left)); $('#clock').textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
-  paintMap($('#tmap'), prog, tgt, active?zoneNow:null);
+  paintMouth(prog, T, cur || tgt, now, false);
   let say;
-  if(ZONES.every(z=>prog[z]>=T)) say='All clean! 🎉';
-  else if(timerOnly) say = 'Brush: '+ZNAME[tgt];
+  if(!tgt) say='All clean! Your mouth is full of stars ✨';
+  else if(timerOnly) say = secName(tgt);
   else if(!face) say='Show me your face 🙂';
-  else if(!active) say = `Brush: ${ZNAME[tgt]}`;
-  else say = zoneNow===tgt || prog[zoneNow]<T ? 'Great brushing! ✨' : `Now: ${ZNAME[tgt]}`;
+  else if(cur) say = (cur===tgt ? '✨ ' : '✨ Nice! ') + secName(cur);
+  else if(zoneNow && !secFor(zoneNow)) say = 'That part shines! Next: '+secName(tgt);
+  else say = 'Brush: '+secName(tgt);
   $('#say').textContent = say;
 }
 
 function drawMask(top, chin, fw, ang, now, P){
   const m = S.mask; if(m==='none') return;
-  const up = nrm(sub(top,chin)), fh = len(sub(top,chin));
+  const fh = len(sub(top,chin));
   ctx.save(); ctx.translate(top.x, top.y); ctx.rotate(ang);
   if(m==='helmet'){
-    const cx=0, cy=fh*.55, R=fw*.95;
-    ctx.lineWidth=fw*.07; ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.fillStyle='rgba(120,200,255,.13)';
-    ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle='#ffc93c'; ctx.lineWidth=fw*.05; ctx.beginPath(); ctx.arc(cx,cy,R*1.04,Math.PI*.2,Math.PI*.8); ctx.stroke();
-    ctx.fillStyle='rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(-R*.55,cy-R*.55,R*.12,R*.25,-.7,0,7); ctx.fill();
-    ctx.strokeStyle='#fff'; ctx.lineWidth=fw*.03; ctx.beginPath(); ctx.moveTo(R*.5,cy-R*.86); ctx.lineTo(R*.62,cy-R*1.25); ctx.stroke();
-    ctx.fillStyle='#ff5fa2'; ctx.beginPath(); ctx.arc(R*.62,cy-R*1.25,fw*.06,0,7); ctx.fill();
+    const cy=fh*.5, R=Math.max(fh*.86, fw*.95), lw=R*.16;
+    // suit collar under the chin
+    ctx.fillStyle='#eef1ff'; ctx.strokeStyle='#8e9bd0'; ctx.lineWidth=R*.03;
+    ctx.beginPath(); ctx.roundRect(-R*.95, cy+R*.82, R*1.9, R*.5, R*.2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#3b6dff'; ctx.fillRect(-R*.95, cy+R*.98, R*1.9, R*.1);
+    [['#ff4d5e',-R*.35],['#ffc93c',0],['#39d0ff',R*.35]].forEach(([col,x]) => { ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x, cy+R*1.18, R*.06, 0, 7); ctx.fill(); });
+    // side pods
+    [-1,1].forEach(sd => { ctx.fillStyle='#cfd6f5'; ctx.strokeStyle='#8e9bd0'; ctx.beginPath(); ctx.roundRect(sd*(R+lw*.2)-R*.11, cy-R*.25, R*.22, R*.5, R*.08); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = Math.sin(now/300+sd)>0 ? '#4be39b' : '#1f7a52'; ctx.beginPath(); ctx.arc(sd*(R+lw*.2), cy-R*.08, R*.04, 0, 7); ctx.fill(); });
+    // glass
+    ctx.fillStyle='rgba(150,215,255,.14)'; ctx.beginPath(); ctx.arc(0,cy,R,0,7); ctx.fill();
+    // shell ring
+    ctx.lineWidth=lw; ctx.strokeStyle='#f4f6ff'; ctx.beginPath(); ctx.arc(0,cy,R+lw/2,0,7); ctx.stroke();
+    ctx.lineWidth=R*.025; ctx.strokeStyle='#8e9bd0'; ctx.beginPath(); ctx.arc(0,cy,R,0,7); ctx.stroke(); ctx.beginPath(); ctx.arc(0,cy,R+lw,0,7); ctx.stroke();
+    // reflections on the glass
+    ctx.strokeStyle='rgba(255,255,255,.75)'; ctx.lineCap='round'; ctx.lineWidth=R*.06; ctx.beginPath(); ctx.arc(0,cy,R*.85,Math.PI*1.12,Math.PI*1.38); ctx.stroke();
+    ctx.lineWidth=R*.035; ctx.beginPath(); ctx.arc(0,cy,R*.85,Math.PI*1.43,Math.PI*1.5); ctx.stroke();
+    // antenna with a blinking light
+    ctx.strokeStyle='#cfd6f5'; ctx.lineWidth=R*.04; ctx.beginPath(); ctx.moveTo(R*.62, cy-R*.95); ctx.lineTo(R*.8, cy-R*1.32); ctx.stroke();
+    ctx.fillStyle = Math.sin(now/250)>0 ? '#ff4d5e' : '#7a1d26'; ctx.beginPath(); ctx.arc(R*.8, cy-R*1.32, R*.07, 0, 7); ctx.fill();
   } else if(m==='alien'){
     [-1,1].forEach(sd => { const wob=Math.sin(now/300+sd)*fw*.06;
       ctx.strokeStyle='#4be39b'; ctx.lineWidth=fw*.05; ctx.beginPath(); ctx.moveTo(sd*fw*.18,-fh*.02); ctx.quadraticCurveTo(sd*fw*.3,-fh*.35,sd*fw*.38+wob,-fh*.55); ctx.stroke();
@@ -692,7 +858,7 @@ function drawMask(top, chin, fw, ang, now, P){
     const eyeY = len(sub(P(168),top));
     ctx.fillStyle='rgba(57,208,255,.55)'; ctx.strokeStyle='#e0e6ff'; ctx.lineWidth=fw*.04;
     ctx.beginPath(); ctx.roundRect(-fw*.55,eyeY-fw*.09,fw*1.1,fw*.22,fw*.1); ctx.fill(); ctx.stroke();
-    const sx=((now/8)%(fw*1.0))-fw*.5; ctx.fillStyle='rgba(255,255,255,.8)'; ctx.fillRect(sx,eyeY-fw*.07,fw*.06,fw*.18);
+    const sx2=((now/8)%(fw*1.0))-fw*.5; ctx.fillStyle='rgba(255,255,255,.8)'; ctx.fillRect(sx2,eyeY-fw*.07,fw*.06,fw*.18);
   } else if(m==='orbit'){
     for(let i=0;i<5;i++){ const a=now/700+i*1.2566, x=Math.cos(a)*fw*.75, y=-fh*.1+Math.sin(a)*fw*.18;
       ctx.fillStyle=['#ffc93c','#39d0ff','#ff5fa2','#4be39b','#fff'][i]; star(x,y,fw*.07); }
@@ -702,9 +868,10 @@ function drawMask(top, chin, fw, ang, now, P){
 function star(x,y,r){ ctx.beginPath(); for(let i=0;i<10;i++){ const a=i*Math.PI/5-Math.PI/2, rr=i%2?r*.45:r; ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr); } ctx.closePath(); ctx.fill(); }
 
 /* ---------- results ---------- */
+let resOn=false;
 function finish(){
   stop();
-  const cov = ZONES.reduce((a,z)=>a+Math.min(prog[z],T),0)/(6*T);
+  const cov = SECS.reduce((a,id)=>a+Math.min(prog[id],T),0)/(SECS.length*T);
   const stars = cov>=.95?3:cov>=.7?2:cov>=.4?1:0;
   if(cov>=.4){
     const today=day();
@@ -719,7 +886,7 @@ function finish(){
   show('result');
   $('#resT').textContent = stars===3 ? 'Perfect mission!' : stars ? 'Mission complete!' : 'Mission too short';
   $('#resG').textContent = '+'+gems.toLocaleString(); $('#resSt').textContent='+'+stars; $('#resK').textContent = k+(k===1?' day':' days');
-  paintMap($('#rmap'), prog, null, null);
+  mountMouth($('#rm3')); resOn=true; const res = now => { if(!resOn || !$('#result').classList.contains('on')){ resOn=false; return; } paintMouth(prog, T, null, now, true); requestAnimationFrame(res); }; requestAnimationFrame(res);
   const sp = [...$('#resS').children]; sp.forEach(s=>s.classList.remove('on'));
   sp.forEach((s,i) => { if(i<stars) setTimeout(()=>{ s.classList.add('on'); beep([660+i*220],.15); }, 400+i*450); });
   $('#resM').style.display = got.length ? '' : 'none';
