@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- If you edit the main script, update its sha256 hash in this policy. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-0Cn3U7Yc2+nj5NDWctCp19Wc3tnhSt8ieWWvQliDOJY=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Unkfwd/9wxsEJ/dDKaymljM8HgXw8gN8kt9FLEwiiZU=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -47,7 +47,7 @@ h2{font-size:28px;line-height:1.1;margin:18px 0 8px}
 .m3{position:absolute;left:0;right:0;bottom:0;height:44%;background:#060820;overflow:hidden}
 .m3 canvas,.m3r canvas{display:block}
 .m3r{height:min(42vh,300px);border-radius:22px;overflow:hidden;max-width:440px;width:100%;margin:0 auto;background:#060820}
-.dbg{position:absolute;left:10px;right:10px;top:calc(var(--sat) + 66px);white-space:pre-wrap;font:600 13px/1.35 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.6);border-radius:10px;padding:6px 8px}
+.trackline{position:absolute;left:10px;right:10px;top:calc(var(--sat) + 66px);white-space:pre-wrap;font:600 13px/1.35 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.6);border-radius:10px;padding:6px 8px}
 .slot{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--panel);border-radius:16px;padding:8px 10px;border:3px solid transparent;font-size:15px;min-width:74px}
 .slot.sel{border-color:var(--gold)}
 .slot i{width:30px;height:30px;border-radius:50%;border:4px solid}
@@ -149,7 +149,7 @@ textarea{width:100%;min-height:90px;font-size:13px}
     <button class="tile" data-go="masks"><b>🎭</b>Masks</button>
     <button class="tile" data-go="parents"><b>⚙️</b>Parents</button>
   </div>
-  <p class="note" style="text-align:center;margin:10px 0 0">Version 3 · 3D mouth</p>
+  <p class="note" style="text-align:center;margin:10px 0 0">Version 3.1 · 3D mouth</p>
 </section>
 
 <!-- BRUSH -->
@@ -157,9 +157,9 @@ textarea{width:100%;min-height:90px;font-size:13px}
   <canvas id="cv"></canvas>
   <div class="m3" id="m3"></div>
   <div class="top"><button class="back" id="quit" aria-label="Stop">✕</button><span style="flex:1"></span><div class="timer" id="clock">2:00</div></div>
-  <div class="dbg" id="dbg" style="display:none"></div>
+  <div class="trackline" id="trackline" style="display:none"></div>
   <div class="say" id="say"></div>
-  <div class="cover on" id="load"><div><h2 id="loadT">Warming up the rockets…</h2><div class="bar"><i id="loadB"></i></div><p class="note" id="loadN"></p><button class="btn" id="timerOnly" style="display:none;margin-top:12px">Use timer mode (no camera)</button></div></div>
+  <div class="cover on" id="load"><div><h2 id="loadT">Warming up the rockets…</h2><div class="bar"><i id="loadB"></i></div><p class="note" id="loadN"></p><p class="note" id="loadE" style="display:none;font:500 12px/1.35 ui-monospace,Menlo,monospace;text-align:left;background:rgba(0,0,0,.4);border-radius:10px;padding:8px;white-space:pre-wrap;user-select:text;-webkit-user-select:text"></p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button class="btn" id="retry" style="display:none">Try again</button><button class="btn" id="timerOnly" style="display:none">Use timer mode (no camera)</button></div></div></div>
   <div class="cover" id="cd"><div class="count" id="cdN">3</div></div>
 </section>
 
@@ -545,19 +545,27 @@ async function fetchProgress(url, onBytes){
   for(;;){ const {done,value} = await rd.read(); if(done) break; parts.push(value); got+=value.length; onBytes(value.length); }
   const out = new Uint8Array(got); let o=0; parts.forEach(p => { out.set(p,o); o+=p.length; }); return out;
 }
+const errMsg = e => String(e && (e.message || e.name) || e).slice(0,200);
+let step = '';
 async function loadVision(){
   if(faceLM && handLM) return;
+  step = 'loading the tracking library';
   const mod = await import('./vision_bundle.mjs');
+  step = 'starting the tracking library';
   vision = vision || await mod.FilesetResolver.forVisionTasks(new URL('.', location.href).href.replace(/\/$/, ''));
+  step = 'downloading the models';
   let got=0; const est = 11.6e6;
   const tick = n => { got+=n; $('#loadB').style.width = Math.min(100, got/est*100)+'%'; $('#loadN').textContent = `${(got/1e6).toFixed(1)} MB loaded`; };
   const [fb, hb2] = await Promise.all([fetchProgress('./face_landmarker.task', tick), fetchProgress('./hand_landmarker.task', tick)]);
   const mk = async (Cls, buf, extra, dev) => Cls.createFromOptions(vision, Object.assign({baseOptions:{modelAssetBuffer:buf, delegate:dev}, runningMode:'VIDEO'}, extra));
+  const fails = [];
   for(const dev of ['GPU','CPU']){
-    try{ faceLM = await mk(mod.FaceLandmarker, fb, {numFaces:1}, dev); handLM = await mk(mod.HandLandmarker, hb2, {numHands:2}, dev); break; }
-    catch(e){ console.warn('delegate failed', dev, e); faceLM=handLM=null; }
+    let part = 'face';
+    try{ step='starting the face model ('+dev+')'; faceLM = await mk(mod.FaceLandmarker, fb, {numFaces:1}, dev);
+      part='hand'; step='starting the hand model ('+dev+')'; handLM = await mk(mod.HandLandmarker, hb2, {numHands:2}, dev); break; }
+    catch(e){ console.warn('delegate failed', dev, e); fails.push(`${part} model on ${dev}: ${errMsg(e)}`); try{ faceLM?.close(); }catch(_){} faceLM=handLM=null; }
   }
-  if(!faceLM) throw new Error('vision init failed');
+  if(!faceLM || !handLM) throw new Error(fails.join('\n'));
 }
 
 /* ---------- session ---------- */
@@ -570,18 +578,26 @@ const secFor = z => z ? (ZSURF(z).map(s=>z+'-'+s).find(id => (prog[id]||0) < T) 
 $('#go').onclick = async () => {
   try{ AC = AC || new (window.AudioContext||window.webkitAudioContext)(); AC.resume(); }catch(e){}
   show('brush'); timerOnly=false;
-  $('#load').classList.add('on'); $('#loadT').textContent='Warming up the rockets…'; $('#timerOnly').style.display='none'; $('#loadN').textContent='';
+  $('#load').classList.add('on'); $('#loadT').textContent='Warming up the rockets…'; $('#loadB').style.width='0';
+  ['#timerOnly','#retry','#loadE'].forEach(k => $(k).style.display='none'); $('#loadN').textContent='';
   try{
+    step = 'starting the camera';
     await camOn();
-    await Promise.all([loadVision(), threeReady]);
-    begin();
+    await loadVision();
+    step = 'loading the 3D mouth'; await threeReady;
+    step = 'starting the mission'; await begin();
   }catch(e){
     console.warn(e);
-    $('#loadT').textContent = String(e&&e.name)==='NotAllowedError' ? 'The camera is blocked' : 'The camera tracking did not start';
-    $('#loadN').textContent = 'Allow the camera in Settings › Safari › Camera, then try again. You can also brush with timer mode now.';
-    $('#timerOnly').style.display='';
+    if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
+    const blocked = String(e&&e.name)==='NotAllowedError';
+    $('#loadT').textContent = blocked ? 'The camera is blocked' : 'The camera tracking did not start';
+    $('#loadN').textContent = blocked ? 'Allow the camera in Settings › Safari › Camera, then try again. You can also brush with timer mode now.'
+      : 'Take a screenshot of this screen for the helper. You can try again, or brush with timer mode now.';
+    $('#loadE').textContent = `Failed while ${step}:\n${errMsg(e)}\n${navigator.userAgent.replace(/^Mozilla\/5.0 /,'')}`;
+    ['#timerOnly','#retry','#loadE'].forEach(k => $(k).style.display='');
   }
 };
+$('#retry').onclick = () => $('#go').onclick();
 async function camOn(){
   if(stream) return;
   stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
@@ -799,10 +815,10 @@ function draw(now, active, cur){
     (dbg.balls||[]).forEach(b => { const q=g.toS(b); ctx.fillStyle=SHOW[b.k]; ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(q.x,q.y,11,0,7); ctx.fill(); ctx.stroke(); });
     [[dbg.H,'#39d0ff'],[headPt,'#ffc93c']].forEach(([p,col]) => { if(!p) return; const q=g.toS(p); ctx.fillStyle=col; ctx.beginPath(); ctx.arc(q.x,q.y,12,0,7); ctx.fill(); });
     const yes=b=>b?'✓':'✗', found=new Set((dbg.balls||[]).map(b=>b.k));
-    $('#dbg').style.display='';
-    $('#dbg').textContent = `Face ${yes(dbg.face)}  Hand ${yes(dbg.hand)}  Balls ${S.balls.map((b,i)=>b.s.length? b.n[0]+yes(found.has(i)) : '').filter(Boolean).join(' ')||'not set up'}\n`
+    $('#trackline').style.display='';
+    $('#trackline').textContent = `Face ${yes(dbg.face)}  Hand ${yes(dbg.hand)}  Balls ${S.balls.map((b,i)=>b.s.length? b.n[0]+yes(found.has(i)) : '').filter(Boolean).join(' ')||'not set up'}\n`
       + `Zone ${dbg.zone? ZNAME[dbg.zone] : '–'}  Motion ${(dbg.speed||0).toFixed(2)} / need ${NEED[S.set.sens]}  ${active?'BRUSHING':''}`;
-  } else $('#dbg').style.display='none';
+  } else $('#trackline').style.display='none';
   const s = Math.max(0,Math.ceil(left)); $('#clock').textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
   paintMouth(prog, T, cur || tgt, now, false);
   let say;
@@ -820,7 +836,7 @@ function drawMask(top, chin, fw, ang, now, P){
   const fh = len(sub(top,chin));
   ctx.save(); ctx.translate(top.x, top.y); ctx.rotate(ang);
   if(m==='helmet'){
-    const cy=fh*.5, R=Math.max(fh*.86, fw*.95), lw=R*.16;
+    const cy=fh*.52, R=Math.max(fh*.7, fw*.78), lw=R*.15;
     // suit collar under the chin
     ctx.fillStyle='#eef1ff'; ctx.strokeStyle='#8e9bd0'; ctx.lineWidth=R*.03;
     ctx.beginPath(); ctx.roundRect(-R*.95, cy+R*.82, R*1.9, R*.5, R*.2); ctx.fill(); ctx.stroke();
