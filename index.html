@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- If you edit the main script, update its sha256 hash in this policy. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CKxr6ENzJHgt6RtZbDfWFZbsCEPHsn2HoXFZ1qRA2ro=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-gVcZJrsznI6jRv83XG4TfR5k01ZxPK8jCbS8ZfpFp1c=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -151,7 +151,7 @@ textarea{width:100%;min-height:90px;font-size:13px}
     <button class="tile" data-go="masks"><b>🎭</b>Masks</button>
     <button class="tile" data-go="parents"><b>⚙️</b>Parents</button>
   </div>
-  <p class="note" style="text-align:center;margin:10px 0 0">Version 3.2 · 3D mouth</p>
+  <p class="note" style="text-align:center;margin:10px 0 0">Version 3.3 · Star cannon</p>
 </section>
 
 <!-- BRUSH -->
@@ -242,7 +242,7 @@ textarea{width:100%;min-height:90px;font-size:13px}
     </div>
     <div class="card">
       <h2 style="margin-top:0">How tracking works</h2>
-      <p class="note">The camera finds the face, the mouth, the hand and the brush balls. The line from the balls through the hand points to the brush head. That gives the zone: top or bottom, and left, front or right. Each zone has an outside, a chewing top (not for the front teeth) and an inside: 16 sections in all. The guide moves to the next section every few seconds, so the child learns to cover the whole mouth in 2 minutes. Only brushing in the guided zone counts. A section turns white, then gold, when the child brushes it for most of its time. The camera cannot yet tell the surfaces apart. The video stays on this phone.</p>
+      <p class="note">The camera finds the face, the mouth, the hand and the brush balls. The line from the balls through the hand points to the brush head. That gives the zone: top or bottom, and left, front or right. Each zone has an outside, a chewing top (not for the front teeth) and an inside: 16 sections in all. The guide moves to the next section every few seconds, so the child learns to cover the whole mouth in 2 minutes. Only brushing in the guided zone counts. A ring on the 3D mouth marks the teeth to brush. The star cannon fires stars at the ring only while the child brushes in that zone. A section turns white, then gold, when the child brushes it for most of its time. The camera cannot yet tell the surfaces apart. The video stays on this phone.</p>
       <p class="note">If the zones are wrong, turn on “Show tracking dots”. The dots show each ball in its color, the hand in light blue and the estimated brush head in yellow. A status line shows what the camera finds and how much motion it sees. If the yellow dot stops short of the mouth or goes past it, change “Brush length”.</p>
     </div>
     <div class="card"><button class="btn red" id="pReset">Reset all progress</button></div>
@@ -483,6 +483,25 @@ function buildMouth(){
     const s = new THREE.Sprite(new THREE.SpriteMaterial({map:holeTex, transparent:true, depthWrite:false}));
     s.position.copy(p); s.scale.setScalar(.5); arches[id[0]].add(s); holes[id]={s, p};
   });
+  // a bright ring marks the teeth to brush now
+  const ringTex = spriteTex((g,s) => { const c=s/2; g.shadowColor='#fff'; g.shadowBlur=s*.1; g.strokeStyle='rgba(255,255,255,.85)'; g.lineWidth=s*.08; g.beginPath(); g.arc(c,c,s*.36,0,7); g.stroke();
+    g.shadowBlur=0; g.strokeStyle='#fff'; g.lineWidth=s*.03; g.setLineDash([s*.09,s*.05]); g.beginPath(); g.arc(c,c,s*.36,0,7); g.stroke(); });
+  const ring = new THREE.Sprite(new THREE.SpriteMaterial({map:ringTex, transparent:true, depthWrite:false, depthTest:false}));
+  ring.renderOrder = 5; ring.visible = false; scene.add(ring);
+  // star cannon: rides with the camera in the lower right and aims at the ring
+  const cannon = new THREE.Group(), barrel = new THREE.Group();
+  const purple = new THREE.MeshStandardMaterial({color:0x7a4dff, roughness:.35, metalness:.25, emissive:0x24105c});
+  const gold = new THREE.MeshStandardMaterial({color:0xffc93c, roughness:.3, metalness:.5, emissive:0x4a3000});
+  const base = new THREE.Mesh(new THREE.SphereGeometry(.42,24,12,0,Math.PI*2,0,Math.PI/2), purple); base.position.y=-.2; cannon.add(base);
+  const baseRim = new THREE.Mesh(new THREE.TorusGeometry(.42,.06,10,32), gold); baseRim.rotation.x=Math.PI/2; baseRim.position.y=-.2; cannon.add(baseRim);
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(.2,.15,1.1,24), purple); tube.rotation.x=Math.PI/2; tube.position.z=.4; barrel.add(tube);
+  [[0,.19],[.5,.2],[.93,.23]].forEach(([z,r]) => { const b=new THREE.Mesh(new THREE.TorusGeometry(r,.05,10,28), gold); b.position.z=z; barrel.add(b); });
+  const tip = new THREE.Sprite(new THREE.SpriteMaterial({map:starTex, transparent:true, depthWrite:false, opacity:0})); tip.position.z=1.05; tip.scale.setScalar(.7); barrel.add(tip);
+  barrel.position.y=.1; cannon.add(barrel);
+  cannon.position.set(1.4,-1.2,-4); cannon.scale.setScalar(.62); cannon.visible=false;
+  cam.add(cannon); scene.add(cam);
+  const stuckMat = {u:new THREE.SpriteMaterial({map:starTex, transparent:true, depthWrite:false}), l:new THREE.SpriteMaterial({map:starTex, transparent:true, depthWrite:false})};
+  Object.assign(M3, {ring, cannon, barrel, tip, stuckMat, stuck:{}, shots:[], cool:0, kick:0, nShot:0});
   Object.assign(M3, {ok:true, R, scene, cam, mats, side, zoneInfo, holes, arches, starTex, bursts:[], twinkles:[],
     pos:new THREE.Vector3(0,.9,7.3), look:new THREE.Vector3(0,0,0), done:{}, last:0});
   return true;
@@ -494,7 +513,28 @@ function mountMouth(el){
   fit(); M3.ro?.disconnect(); M3.ro = new ResizeObserver(fit); M3.ro.observe(el);
 }
 const C_DARK=[.10,.06,.2], C_WHITE=[.93,.95,1], C_GOLD=[1,.96,.82];
-function paintMouth(prog, T, focus, now, idle){
+function resetStars(){
+  if(!M3.ok) return;
+  Object.values(M3.stuck).flat().forEach(s => s.parent?.remove(s)); M3.stuck={};
+  M3.shots.forEach(b => { M3.scene.remove(b.s); b.s.material.dispose(); }); M3.shots=[]; M3.done={};
+}
+function stickPos(id){ // a random point on one surface of a section, in jaw coordinates
+  const zi=M3.zoneInfo[id.slice(0,2)], up=id[0]==='u', sf=id[3], n=zi.n, tg=new THREE.Vector3(n.z,0,-n.x);
+  const p=zi.c.clone().addScaledVector(tg,(Math.random()-.5)*1.1), vy=(up?.07:-.07)+(Math.random()-.5)*.3;
+  if(sf==='o'){ p.addScaledVector(n,.3); p.y+=vy; }
+  else if(sf==='i'){ p.addScaledVector(n,-.3); p.y+=vy; }
+  else { p.y += up ? -.2 : .2; p.addScaledVector(n,(Math.random()-.5)*.3); }
+  return p;
+}
+function stick(id, f){ // the star lands and stays on the tooth
+  const list = M3.stuck[id] = M3.stuck[id] || [];
+  if(list.length >= Math.ceil(f*14)) return;
+  const s = new THREE.Sprite(M3.stuckMat[id[0]]); s.position.copy(stickPos(id)); s.userData.r=.14+Math.random()*.1; s.userData.ph=Math.random()*7;
+  s.scale.setScalar(s.userData.r); M3.arches[id[0]].add(s); list.push(s);
+}
+function pew(){ if(!AC) return; const t=AC.currentTime, o=AC.createOscillator(), g=AC.createGain(); o.type='sine'; o.frequency.setValueAtTime(1500,t); o.frequency.exponentialRampToValueAtTime(520,t+.09);
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.07,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+.1); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+.12); }
+function paintMouth(prog, T, focus, now, idle, shoot=false){
   if(!M3.ok) return;
   const {mats, side, holes, cam, zoneInfo} = M3, t=now/1000, dt=Math.min(.1,(now-(M3.last||now))/1000); M3.last=now;
   SECS.forEach(id => {
@@ -503,7 +543,7 @@ function paintMouth(prog, T, focus, now, idle){
     m.color.setRGB(c[0],c[1],c[2]);
     let e = f>=.5 ? (f-.5)/.5*.55 : 0; if(f>=1) e = .7+.25*Math.sin(t*4+id.length);
     m.emissive.setRGB(e, e*.78, e*.3);
-    if(id===focus && f<1){ const p=.25+.25*Math.sin(t*6); m.emissive.r+=p*.2; m.emissive.g+=p*.8; m.emissive.b+=p; }
+    if(id===focus && f<1 && !idle){ const p=.35+.35*Math.sin(t*6); m.emissive.r+=p*.3; m.emissive.g+=p*.9; m.emissive.b+=p*1.2; }
     const h = holes[id]; const vis = f<1; h.s.visible = vis;
     if(vis){ h.s.scale.setScalar(id===focus ? (.25+.5*(1-f))*(1+.08*Math.sin(t*5)) : .16+.14*(1-f)); h.s.material.opacity = id===focus ? 1 : .75; h.s.material.rotation = -t*(1.5+f*4); }
     if(f>=1 && !M3.done[id]){ M3.done[id]=true; burst(h.s.getWorldPosition(new THREE.Vector3())); }
@@ -529,8 +569,34 @@ function paintMouth(prog, T, focus, now, idle){
   const fadeU = !idle && focus && focus[0]==='l' && focus[3]!=='o', fadeL = !idle && focus && focus[0]==='u' && focus[3]!=='o';
   M3.scene.updateMatrixWorld();
   [['u',fadeU],['l',fadeL]].forEach(([ar,fade]) => { const o=fade?.45:1; M3.arches[ar].traverse(n => { if(n.material){ (Array.isArray(n.material)?n.material:[n.material]).forEach(mm => mm.opacity = mm.opacity+(o-mm.opacity)*k); } }); });
+  // target ring and star cannon
+  const {ring, cannon, barrel, tip} = M3, tgtOn = !idle && focus;
+  ring.visible = !!tgtOn; cannon.visible = !idle;
+  M3.kick = Math.max(0, M3.kick-dt*6); M3.cool -= dt;
+  if(tgtOn){
+    const tw = holes[focus].s.getWorldPosition(new THREE.Vector3()), f=Math.min(1,(prog[focus]||0)/T);
+    ring.position.copy(tw); ring.scale.setScalar(1.3*(1+.12*Math.sin(t*6))); ring.material.rotation = t*.7;
+    ring.material.color.set(f>=1 ? 0xffd040 : 0x7fe8ff);
+    cam.updateMatrixWorld(); barrel.position.set(0,.1,0); barrel.lookAt(tw); barrel.translateZ(-M3.kick*.18);
+    if(shoot && M3.cool<=0){
+      M3.cool=.12; M3.kick=1; if(M3.nShot++ % 2 === 0) pew();
+      const from = tip.getWorldPosition(new THREE.Vector3()), to = tw.clone().add(new THREE.Vector3().randomDirection().multiplyScalar(.2));
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({map:M3.starTex, transparent:true, depthWrite:false, depthTest:false})); s.renderOrder=6; s.scale.setScalar(.38); s.position.copy(from); M3.scene.add(s);
+      M3.shots.push({s, from, to, u:0, id:focus});
+    }
+  }
+  tip.material.opacity = M3.kick;
+  M3.shots = M3.shots.filter(b => { b.u += dt/.3; const u=Math.min(1,b.u);
+    b.s.position.lerpVectors(b.from,b.to,u); b.s.position.y += Math.sin(u*Math.PI)*.45; b.s.material.rotation = u*8;
+    if(u<1) return true;
+    M3.scene.remove(b.s); b.s.material.dispose(); stick(b.id, Math.min(1,(prog[b.id]||0)/T));
+    for(let i=0;i<3;i++){ const p=new THREE.Sprite(new THREE.SpriteMaterial({map:M3.starTex, transparent:true, depthWrite:false})); p.position.copy(b.to); p.scale.setScalar(.15); M3.scene.add(p);
+      M3.bursts.push({s:p, v:new THREE.Vector3().randomDirection().multiplyScalar(1.2), life:.35, l0:.35}); }
+    return false; });
+  // stars that stuck to the teeth twinkle
+  Object.values(M3.stuck).forEach(list => list.forEach(s => s.scale.setScalar(s.userData.r*(.8+.3*Math.sin(t*5+s.userData.ph)))));
   // star bursts
-  M3.bursts = M3.bursts.filter(b => { b.life-=dt; b.s.position.addScaledVector(b.v,dt); b.s.material.opacity=Math.max(0,b.life/1.2); if(b.life<=0){ M3.scene.remove(b.s); b.s.material.dispose(); return false; } return true; });
+  M3.bursts = M3.bursts.filter(b => { b.life-=dt; b.s.position.addScaledVector(b.v,dt); b.s.material.opacity=Math.max(0,b.life/(b.l0||1.2)); if(b.life<=0){ M3.scene.remove(b.s); b.s.material.dispose(); return false; } return true; });
   M3.R.render(M3.scene, cam);
 }
 function burst(p){
@@ -613,7 +679,7 @@ $('#quit').onclick = () => { stop(); show('home'); };
 
 async function begin(){
   WIN = S.set.len/SECS.length; T = WIN*.7; lastSec=null; left = S.set.len; prog={}; SECS.forEach(id => prog[id]=0); zoneNow=null; hist=[]; doneAt=0; face=null; headPt=null; axis=null; dbg={};
-  $('#load').classList.remove('on'); resize(); mountMouth($('#m3')); if(M3.ok){ M3.done={}; }
+  $('#load').classList.remove('on'); resize(); mountMouth($('#m3')); if(M3.ok) resetStars();
   try{ wake = await navigator.wakeLock?.request('screen'); }catch(e){}
   run = true; lastTick = 0; requestAnimationFrame(loop);
   for(const n of [3,2,1]){ $('#cd').classList.add('on'); $('#cdN').textContent=n; beep([440]); await new Promise(r=>setTimeout(r,800)); if(!run) return; }
@@ -784,7 +850,6 @@ function loop(now){
   let cur=null;
   if(lastTick){
     const dt = Math.min(.25,(now-lastTick)/1000); lastTick = now;
-    left -= dt;
     const tg = target();
     // only brushing in the guided zone counts; the surface is guided, not detected
     if(active && (timerOnly || zoneNow===tg.slice(0,2))){ prog[tg]+=dt; cur=tg; }
@@ -826,17 +891,16 @@ function draw(now, active, cur){
       + `Zone ${dbg.zone? ZNAME[dbg.zone] : '–'}  Motion ${(dbg.speed||0).toFixed(2)} / need ${NEED[S.set.sens]}  ${active?'BRUSHING':''}`;
   } else $('#trackline').style.display='none';
   const s = Math.max(0,Math.ceil(left)); $('#clock').textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
-  paintMouth(prog, T, cur || tgt, now, false);
+  paintMouth(prog, T, cur || tgt, now, false, !!cur);
   let say;
   const rem = WIN - (elapsed() % WIN), nextSec = SECS[SECS.indexOf(tgt)+1];
   $('#secB').style.width = (lastTick ? (1-rem/WIN)*100 : 0)+'%';
-  if(!lastTick) say = 'Get ready: '+secName(tgt);
-  else if(nextSec && rem<1.6) say = 'Next: '+secName(nextSec)+' →';
-  else if(timerOnly) say = secName(tgt);
-  else if(!face) say='Show me your face 🙂';
-  else if(cur) say = '✨ '+secName(tgt);
-  else if(active && zoneNow) say = 'Move to: '+secName(tgt);
-  else say = 'Brush: '+secName(tgt);
+  if(!lastTick) say = 'Get ready! 🚀';
+  else if(nextSec && rem<1.6) say = 'Next! ➜';
+  else if(!timerOnly && !face) say='Show me your face 🙂';
+  else if(cur) say = 'Star power! ⭐';
+  else if(active && zoneNow) say = 'Move to the ring! ✨';
+  else say = 'Brush the ring ✨';
   $('#say').textContent = say;
 }
 
