@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- If you edit the main script, update its sha256 hash in this policy. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-67GpG8RvVlh6RVZbjdL8soyRW5GQ3JxIFc/thfZro2o=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/AGDrgHadyyPmr6gk9cv5Jctm0pBLU21fqdomLpBVrw=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -64,6 +64,7 @@ h2{font-size:28px;line-height:1.1;margin:18px 0 8px}
 .cover{position:absolute;inset:0;display:none;place-items:center;text-align:center;background:rgba(11,19,64,.88);padding:24px}
 .cover.on{display:grid}
 .count{font-size:140px;font-weight:800;color:var(--gold)}
+#fSkip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 18px)}
 .bar{width:min(80vw,320px);height:18px;border-radius:9px;background:#2a3a99;overflow:hidden;margin:14px auto}
 .bar i{display:block;height:100%;width:0;background:var(--cyan)}
 /* results */
@@ -118,6 +119,24 @@ textarea{width:100%;min-height:90px;font-size:13px}
 .hold i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.35)}
 .note{color:var(--mute);font-size:14px}
 .toast{position:fixed;left:50%;top:calc(var(--sat) + 70px);transform:translateX(-50%);background:var(--gold);color:#4a2c00;font-weight:800;padding:10px 20px;border-radius:99px;z-index:9;display:none;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+
+/* equip */
+#equip h1{margin-bottom:6px}
+.eq{padding:8px 14px}
+.eqrow{display:grid;grid-template-columns:48px 96px 48px 1fr;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.15)}
+.eqrow:last-child{border-bottom:0}
+.eqlab{grid-column:1/-1;color:var(--cyan);font-size:16px;font-weight:800;letter-spacing:.06em}
+.eqa{height:60px;background:#0e1757;border-radius:16px;font-size:24px;font-weight:800;color:var(--gold);box-shadow:0 4px 0 #070c3a}
+.eqa:active{transform:translateY(3px);box-shadow:0 1px 0 #070c3a}
+.eqpic{width:96px;height:96px;border-radius:20px;background:radial-gradient(circle,#2a3aa8,#121c63 70%);display:grid;place-items:center;overflow:hidden}
+.eqpic img{width:96px;height:96px}
+.eqname{display:flex;flex-direction:column;gap:4px;padding-left:2px}
+.eqname b{font-size:17px;line-height:1.15}
+.eqname small{color:var(--mute);font-size:13px;line-height:1.25}
+.eqname .btn{font-size:14px;padding:4px 10px;min-height:38px;background:var(--gold);color:#4a2c00}
+.eqname .btn.sure{background:var(--pink);color:#3a0018}
+.eqrow.lock .eqpic img{opacity:.85}
+#eqGo{margin-top:12px}
 </style>
 </head>
 <body>
@@ -156,7 +175,15 @@ textarea{width:100%;min-height:90px;font-size:13px}
     <button class="tile" data-go="map"><b>🗺️</b>Map</button>
     <button class="tile" data-go="parents"><b>⚙️</b>Parents</button>
   </div>
-  <p class="note" style="text-align:center;margin:10px 0 0">Version 4.1 · Star map</p>
+  <p class="note" style="text-align:center;margin:10px 0 0">Version 5.1 · Equip</p>
+</section>
+
+<!-- EQUIP -->
+<section class="view" id="equip">
+  <div class="hud"><button class="back" data-go="home" aria-label="Back">‹</button><span class="sp"></span><span class="pill g">💎 <span data-k="gems">0</span></span></div>
+  <h1>EQUIP</h1>
+  <div class="card eq" id="eqList"></div>
+  <button class="big" id="eqGo">START ▶</button>
 </section>
 
 <!-- BRUSH -->
@@ -169,6 +196,7 @@ textarea{width:100%;min-height:90px;font-size:13px}
   <div class="secbar"><i id="secB"></i></div>
   <div class="cover on" id="load"><div><h2 id="loadT">Warming up the rockets…</h2><div class="bar"><i id="loadB"></i></div><p class="note" id="loadN"></p><p class="note" id="loadE" style="display:none;font:500 12px/1.35 ui-monospace,Menlo,monospace;text-align:left;background:rgba(0,0,0,.4);border-radius:10px;padding:8px;white-space:pre-wrap;user-select:text;-webkit-user-select:text"></p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button class="btn" id="retry" style="display:none">Try again</button><button class="btn" id="timerOnly" style="display:none">Use timer mode (no camera)</button></div></div></div>
   <div class="cover" id="cd"><div class="count" id="cdN">3</div></div>
+  <button class="btn" id="fSkip" style="display:none">Start anyway</button>
 </section>
 
 <!-- BRUSH BALL SETUP -->
@@ -251,11 +279,18 @@ textarea{width:100%;min-height:90px;font-size:13px}
       <label class="f">Stars <input id="pStars" type="number" min="0"></label>
       <label class="f">Streak (days) <input id="pStreak" type="number" min="0"></label>
       <label class="f">Brushing time <select id="pLen"><option value="120">2 minutes</option><option value="150">2½ minutes</option><option value="180">3 minutes</option></select></label>
+      <label class="f">Tooth credit <select id="pCredit"><option value="auto">Automatic: teeth fill as the guide moves</option><option value="camera">Camera checks the zone</option></select></label>
+      <label class="f">Game <select id="pPlay"><option value="guided">Guided (follow the ring)</option><option value="free">Free play (any order)</option></select></label>
       <label class="f">Motion needed <select id="pSens"><option value="1">Less (easy)</option><option value="2">Normal</option><option value="3">More (strict)</option></select></label>
       <label class="f">Show tracking dots and status <input id="pDbg" type="checkbox"></label>
       <label class="f">Show Magik hall of fame <input id="pMagik" type="checkbox"></label>
       <label class="f">Brush length <select id="pBlen"><option value="2.2">Short</option><option value="2.6">Normal</option><option value="3">Long</option></select></label>
       <button class="btn" id="pSave">Save</button>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">Teach the camera</h2>
+      <p class="note">Each child holds the brush in their own way. In this 1-minute lesson the child brushes each part of the mouth that the ring shows. The app learns how that child's hand looks at each part. Do it with the child's own brush, in the bathroom light. Then use “Check tracking” to test it. <b id="pTeachS"></b></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="pTeach">Start the lesson</button><button class="btn" id="pCheck">Check tracking</button></div>
     </div>
     <div class="card">
       <h2 style="margin-top:0">Brush balls</h2>
@@ -271,6 +306,7 @@ textarea{width:100%;min-height:90px;font-size:13px}
     <div class="card">
       <h2 style="margin-top:0">How tracking works</h2>
       <p class="note">The camera finds the face, the mouth, the hand and the brush balls. The line from the balls through the hand points to the brush head. That gives the zone: top or bottom, and left, front or right. Each zone has an outside, a chewing top (not for the front teeth) and an inside: 16 sections in all. The guide moves to the next section every few seconds, so the child learns to cover the whole mouth in 2 minutes. Only brushing in the guided zone counts. A ring on the 3D mouth marks the teeth to brush. The star cannon fires stars at the ring only while the child brushes in that zone. A section turns white, then gold, when the child brushes it for most of its time. The camera cannot yet tell the surfaces apart. The video stays on this phone.</p>
+      <p class="note">Without balls and without a lesson, the app guesses the brush head from the angle of the knuckles. That guess finds left, front and right, but top and bottom are often wrong. After “Teach the camera”, the app compares each moment with the lesson, so it also uses the turn of the hand. In “Free play” the child brushes in any order. Each zone lights up after enough brushing there.</p>
       <p class="note">If the zones are wrong, turn on “Show tracking dots”. The dots show each ball in its color, the hand in light blue and the estimated brush head in yellow. A status line shows what the camera finds and how much motion it sees. If the yellow dot stops short of the mouth or goes past it, change “Brush length”.</p>
     </div>
     <div class="card"><button class="btn red" id="pReset">Reset <span class="pWho"></span>'s progress</button></div>
@@ -289,7 +325,8 @@ const ZONES = ['ul','uf','ur','ll','lf','lr'];
 const ZNAME = {ul:'Top, your left',uf:'Top front',ur:'Top, your right',ll:'Bottom, your left',lf:'Bottom front',lr:'Bottom, your right'};
 
 /* ---------- saved state ---------- */
-const DEF = {v:1,lvl:0,name:'Cadet',gems:0,stars:0,setup:false,magik:false,streak:0,lastDay:null,sessions:[],earned:{},mask:'helmet',owned:['none','helmet'],balls:BALL_NAMES.map(n=>({n,s:[]})),set:{len:120,sens:2,dbg:false,blen:2.6,music:true}};
+const DEF = {v:1,lvl:0,name:'Cadet',gems:0,stars:0,setup:false,magik:false,streak:0,lastDay:null,sessions:[],earned:{},mask:'none',owned:['none','helmet'],teeth:'classic',cannon:'star',ownT:['classic'],ownC:['star'],balls:BALL_NAMES.map(n=>({n,s:[]})),set:{len:120,sens:2,dbg:false,blen:2.6,music:true,play:'guided',credit:'auto'},teach:[]};
+const NF = 13; // numbers in one hand sample (see feat)
 let S;
 // Every value that comes from storage or a backup code is checked and rebuilt here.
 // [id, name, gems, group, picture top, medal or flag needed for rare masks]
@@ -303,6 +340,33 @@ const MASKS = [
  ['party','Party hat',800,'Silly',1.45], ['shades','Star shades',1500,'Silly',.8], ['pirate','Space pirate',4000,'Silly',.85],
  ['legend','Hall of fame laurels',0,'Rare',1.2,'magik'], ['golden','Golden helmet',0,'Rare',1.25,'k30'], ['galaxy','Galaxy crown',0,'Rare',1.0,'p10'], ['phoenix','Phoenix wings',0,'Rare',.9,'n100'],
 ];
+// [id, name, gems, dark color, clean color, gold color, gum color, metal, roughness, shape, extras]
+const TEETH = [
+ ['classic','Pearly whites',0,[.10,.06,.2],[.93,.95,1],[1,.96,.82],0xc2457e,.05,.35,'',''],
+ ['candy','Candy teeth',1000,[.18,.05,.15],[1,.82,.93],[1,.5,.78],0xff7ab8,.05,.3,'','sprinkles'],
+ ['dracula','Dracula teeth',1500,[.15,.03,.06],[.97,.95,.9],[1,.9,.9],0x6a0c1e,.05,.3,'fangs','cape'],
+ ['ice','Ice crystal teeth',2000,[.04,.08,.22],[.75,.93,1],[.6,1,1],0x3a6ad8,.35,.1,'','icicles'],
+ ['jungle','Jungle vine teeth',2500,[.06,.12,.03],[.9,.96,.78],[.75,1,.45],0x7a5230,.05,.5,'','vines'],
+ ['robot','Metal robot teeth',3500,[.06,.07,.1],[.78,.84,.9],[.4,1,.9],0x4a5060,.5,.25,'','rivets'],
+ ['shark','Shark teeth',5000,[.08,.1,.15],[.92,.96,.96],[.65,.9,1],0x6a7fa0,.05,.3,'pointy',''],
+ ['monster','Monster teeth',6000,[.08,.12,.02],[.9,1,.7],[.7,1,.3],0x3f8a2a,.05,.45,'jagged','spots'],
+ ['gold','Solid gold teeth',9000,[.15,.1,.02],[1,.88,.45],[1,.72,.18],0xb8862a,.4,.3,'',''],
+ ['galaxy','Galaxy teeth',12000,[.08,.03,.2],[.74,.62,1],[.95,.72,1],0x2a1a5a,.3,.2,'','stars'],
+ ['rainbow','Rainbow teeth',15000,[.10,.06,.2],[.95,.95,1],[1,1,1],0xff5fa2,.1,.3,'','rainbow'],
+];
+// [id, name, gems, main color, trim color, shot, seconds between shots, model, arc of the shot]
+const CANNONS = [
+ ['star','Star shooter',0,0x7a4dff,0xffc93c,'star',.12,'std',.45],
+ ['cannon','Cannon',1000,0x2c2c34,0x9a9aa8,'ball',.24,'iron',.7],
+ ['hose','Fire hose',2000,0xd8261c,0xffc93c,'water',.035,'hose',.12],
+ ['bubble','Bubble blaster',2500,0x39d0ff,0xe8fbff,'bubble',.11,'std',.3],
+ ['heart','Heart launcher',3000,0xff5fa2,0xffffff,'heart',.14,'std',.45],
+ ['snow','Snowball launcher',4000,0xbfe8ff,0x3a6ad8,'snow',.18,'iron',.6],
+ ['laser','Laser blaster',6000,0x2b2f6b,0x39f0ff,'laser',.06,'laser',0],
+ ['rainbow','Rainbow ray',10000,0xf4f4ff,0xff5fa2,'rainbow',.06,'laser',.1],
+];
+const OLD_IDS = {lava:'monster', dino:'jungle', fire:'cannon', note:'snow', bolt:'laser'}; // items from version 5
+const TEETH_IDS = TEETH.map(t=>t[0]), CANNON_IDS = CANNONS.map(c=>c[0]);
 const MASK_META = Object.fromEntries(MASKS.map(([id,name,cost,grp,top,need]) => [id,{id,name,cost,grp,top,need}]));
 const NEED_TEXT = {magik:'Turn on the Magik hall of fame in Parents', k30:'Earn the 30-day streak medal', p10:'Earn 10 three-star missions', n100:'Do 100 missions'};
 const MASK_IDS = MASKS.map(m => m[0]), DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -314,15 +378,21 @@ function clean(o){
   d.name = typeof o.name==='string' && o.name.trim() ? o.name.trim().slice(0,20) : 'Cadet';
   d.gems = Math.round(num(o.gems,0,1e9,0)); d.stars = Math.round(num(o.stars,0,1e9,0)); d.streak = Math.round(num(o.streak,0,1e5,0));
   d.lastDay = DAY_RE.test(o.lastDay) ? o.lastDay : null; d.lvl = Math.round(num(o.lvl,0,1e5,0)); d.setup = !!o.setup; d.magik = !!o.magik;
-  d.sessions = Array.isArray(o.sessions) ? o.sessions.filter(x => x && DAY_RE.test(x.d)).slice(-2000).map(x => ({d:x.d, h:Math.round(num(x.h,0,23,0)), s:Math.round(num(x.s,0,3,0)), c:Math.round(num(x.c,0,100,0))})) : [];
+  d.sessions = Array.isArray(o.sessions) ? o.sessions.filter(x => x && DAY_RE.test(x.d)).slice(-2000).map(x => ({d:x.d, h:Math.round(num(x.h,0,23,0)), s:Math.round(num(x.s,0,3,0)), c:Math.round(num(x.c,0,100,0)), ...(x.f?{f:1}:{})})) : [];
   if(o.earned && typeof o.earned==='object') for(const [k,v] of Object.entries(o.earned)) if(/^[a-z0-9]{1,8}$/.test(k) && DAY_RE.test(v)) d.earned[k]=v;
   if(Array.isArray(o.owned)) d.owned = [...new Set(['none','helmet', ...o.owned.filter(x => MASK_IDS.includes(x))])];
-  d.mask = MASK_IDS.includes(o.mask) ? o.mask : 'helmet';
+  d.mask = MASK_IDS.includes(o.mask) ? o.mask : 'none';
+  const up = x => OLD_IDS[x] || x;
+  if(Array.isArray(o.ownT)) d.ownT = [...new Set(['classic', ...o.ownT.map(up).filter(x => TEETH_IDS.includes(x))])];
+  if(Array.isArray(o.ownC)) d.ownC = [...new Set(['star', ...o.ownC.map(up).filter(x => CANNON_IDS.includes(x))])];
+  d.teeth = d.ownT.includes(up(o.teeth)) ? up(o.teeth) : 'classic'; d.cannon = d.ownC.includes(up(o.cannon)) ? up(o.cannon) : 'star';
   const smp = c => [Math.round(num(c[0],0,360,0)), num(c[1],0,1,0), num(c[2],0,1,0)];
   if(Array.isArray(o.balls)) d.balls.forEach((b,i) => { const ob=o.balls[i]; if(ob && Array.isArray(ob.s)) b.s = ob.s.filter(Array.isArray).slice(-8).map(smp); });
   else if(Array.isArray(o.colors)) o.colors.filter(Array.isArray).slice(0,4).forEach((c,i) => d.balls[i].s = [smp(c)]);
   const t = o.set && typeof o.set==='object' ? o.set : {};
-  d.set = {len:[120,150,180].includes(+t.len)?+t.len:120, sens:[1,2,3].includes(+t.sens)?+t.sens:2, dbg:!!t.dbg, blen:[2.2,2.6,3].includes(+t.blen)?+t.blen:2.6, music:t.music!==false};
+  d.set = {len:[120,150,180].includes(+t.len)?+t.len:120, sens:[1,2,3].includes(+t.sens)?+t.sens:2, dbg:!!t.dbg, blen:[2.2,2.6,3].includes(+t.blen)?+t.blen:2.6, music:t.music!==false, play:t.play==='free'?'free':'guided', credit:t.credit==='camera'?'camera':'auto'};
+  if(Array.isArray(o.teach)) d.teach = o.teach.filter(a => Array.isArray(a) && a.length===NF+1 && a.every(x => typeof x==='number' && isFinite(x)) && Number.isInteger(a[0]) && a[0]>=0 && a[0]<16)
+    .slice(0,400).map(a => a.map((x,i) => i ? Math.round(Math.max(-9,Math.min(9,x))*100)/100 : x));
   return d;
 }
 // Version 2 keeps one profile per child. The version 1 data (one child) becomes the first profile.
@@ -356,14 +426,25 @@ const MAGIK = [
 
 /* ---------- new medals ---------- */
 const st = () => ({w:Math.floor(S.lvl/6), n:S.sessions.length, p:S.sessions.filter(x=>x.s===3).length, k:Math.max(S.streak,0), g:S.gems, s:S.stars,
+  mk:MASK_IDS.filter(owns).length-1, tk:S.ownT.length, ck:S.ownC.length,
+  eb:S.sessions.filter(x=>x.h<8).length, no:S.sessions.filter(x=>x.h>=19).length, fp:S.sessions.filter(x=>x.f).length,
+  we:(()=>{const ds=new Set(S.sessions.map(x=>x.d));let n=0;ds.forEach(d=>{const t=new Date(d+'T12:00');if(t.getDay()===6){t.setDate(t.getDate()+1);if(ds.has(day(t)))n++;}});return n})(),
   tw:(()=>{const by={};S.sessions.forEach(x=>{(by[x.d]=by[x.d]||[]).push(x.h)});return Object.values(by).filter(h=>Math.max(...h)-Math.min(...h)>=6).length})()});
 const NEW = [
- ['Brushing streak',[['k3','🔥','3-day streak','k',3],['k7','🔥','7-day streak','k',7],['k14','🔥','14-day streak','k',14],['k30','🔥','30-day streak','k',30],['k60','🔥','60-day streak','k',60]]],
- ['Space travel',[['w1','🌙','Reach Moon Base','w',1],['w3','🌿','Reach 3 planets','w',3],['w5','🌋','Reach 5 planets','w',5],['w8','🌈','Visit all 8 planets','w',8]]],
- ['Missions',[['n1','🛰️','First Starbrush mission','n',1],['n10','🪐','10 missions','n',10],['n50','☄️','50 missions','n',50],['n100','🌌','100 missions','n',100],['n365','🌟','365 missions','n',365]]],
- ['3 stars',[['p1','⭐','First 3-star mission','p',1],['p10','🌠','10 three-star missions','p',10],['p50','💫','50 three-star missions','p',50]]],
- ['Morning and night',[['t1','🌗','Brush morning and night','tw',1],['t7','🌓','Morning and night, 7 days','tw',7]]],
- ['Treasure',[['g70','💎','70,000 gems','g',70000],['g80','💎','80,000 gems','g',80000],['g100','👑','100,000 gems','g',100000],['s800','⭐','800 stars','s',800],['s1000','🏆','1,000 stars','s',1000]]]
+ ['Brushing streak',[['k3','🔥','3-day streak','k',3],['k7','🔥','7-day streak','k',7],['k14','🔥','14-day streak','k',14],['k30','🔥','30-day streak','k',30],['k60','🔥','60-day streak','k',60],['k100','🌋','100-day streak','k',100]]],
+ ['Space travel',[['w1','🌙','Reach Moon Base','w',1],['w2','🍬','Reach Candy Comet','w',2],['w3','🌿','Reach Jungle Planet','w',3],['w4','🌊','Reach Ocean World','w',4],['w5','🌋','Reach Lava Land','w',5],
+   ['w6','❄️','Reach Ice Planet','w',6],['w7','💎','Reach Crystal Cave','w',7],['w8','🌈','Visit all 8 planets','w',8],['w9','🚀','Start galaxy lap 2','w',9],['w16','🌌','Finish galaxy lap 2','w',16]]],
+ ['Missions',[['n1','🛰️','First Starbrush mission','n',1],['n5','🧑‍🚀','5 missions','n',5],['n10','🪐','10 missions','n',10],['n25','🛸','25 missions','n',25],['n50','☄️','50 missions','n',50],
+   ['n100','🌌','100 missions','n',100],['n200','🌠','200 missions','n',200],['n365','🌟','365 missions','n',365]]],
+ ['3 stars',[['p1','⭐','First 3-star mission','p',1],['p5','✨','5 three-star missions','p',5],['p10','🌠','10 three-star missions','p',10],['p25','🎖️','25 three-star missions','p',25],
+   ['p50','💫','50 three-star missions','p',50],['p100','🏅','100 three-star missions','p',100]]],
+ ['Morning and night',[['t1','🌗','Brush morning and night','tw',1],['t7','🌓','Morning and night, 7 days','tw',7],['t30','🌕','Morning and night, 30 days','tw',30],
+   ['eb','🐓','Early bird: brush before 8','eb',1],['no','🦉','Night owl: brush after 7 pm','no',1],['we','🎉','Brush Saturday and Sunday','we',1]]],
+ ['Collector',[['c3','🎭','Own 3 masks','mk',3],['c8','🎭','Own 8 masks','mk',8],['c15','👑','Own 15 masks','mk',15],['c25','🦄','Own every mask','mk',25],
+   ['tk2','🦷','Get new teeth','tk',2],['tk11','🧛','Own all 11 teeth','tk',11],['ck2','💥','Get a new cannon','ck',2],['ck8','🚒','Own all 8 cannons','ck',8]]],
+ ['Free play',[['fp1','🕹️','First free play mission','fp',1],['fp10','🎮','10 free play missions','fp',10]]],
+ ['Treasure',[['g70','💎','70,000 gems','g',70000],['g80','💎','80,000 gems','g',80000],['g100','👑','100,000 gems','g',100000],['g150','🏰','150,000 gems','g',150000],
+   ['s800','⭐','800 stars','s',800],['s1000','🏆','1,000 stars','s',1000]]]
 ];
 function checkMedals(){
   const v = st(), got = [];
@@ -380,6 +461,7 @@ function show(id){
   if(id==='medals') drawMedals();
   if(id==='masks'){ mSel = S.mask; drawMasks(); }
   if(id==='who') drawWho();
+  if(id==='equip') drawEquip();
   if(id==='map') drawMap();
   if(id==='home') requestAnimationFrame(drawHero);
   if(id==='parents' && !show.keep){ $('#gate').style.display=''; $('#pset').style.display='none'; }
@@ -392,6 +474,8 @@ $('#mus').onclick = () => { S.set.music = !S.set.music; save(); refresh(); audio
 function refresh(){
   $('#mus').textContent = S.set.music ? '🔊' : '🔇';
   const m = {gems:S.gems.toLocaleString(), stars:S.stars.toLocaleString(), streak:liveStreak(), name:S.name};
+  $('#go').textContent = S.set.play==='free' ? 'Start free play' : 'Start brushing';
+  $('#eqGo').textContent = S.set.play==='free' ? 'FREE PLAY ▶' : 'START ▶';
   $('#homeAv').src = maskImg(S.mask); $('#cadetSw').textContent = ROOT.kids.length>1 ? 'Switch cadet' : 'Change mask';
   document.querySelectorAll('[data-k]').forEach(el => el.textContent = m[el.dataset.k]);
 }
@@ -453,6 +537,54 @@ $('#mBuy').onclick = () => {
   S.mask = mSel; save(); refresh(); drawMasks();
 };
 
+/* ---------- equip: pick a mask, teeth and a star cannon before the mission ---------- */
+const SLOTS = {
+  mask:{lab:'MASK', ids:()=>MASK_IDS, name:id=>MASK_META[id].name, cost:id=>MASK_META[id].cost, need:id=>MASK_META[id].need, own:owns, pic:id=>maskImg(id),
+    get:()=>S.mask, set:id=>{S.mask=id}, buy:id=>S.owned.push(id)},
+  teeth:{lab:'TEETH', ids:()=>TEETH_IDS, name:id=>TEETH[TEETH_IDS.indexOf(id)][1], cost:id=>TEETH[TEETH_IDS.indexOf(id)][2], need:()=>null, own:id=>S.ownT.includes(id), pic:id=>thumb('t',id),
+    get:()=>S.teeth, set:id=>{S.teeth=id}, buy:id=>S.ownT.push(id)},
+  cannon:{lab:'STAR CANNON', ids:()=>CANNON_IDS, name:id=>CANNONS[CANNON_IDS.indexOf(id)][1], cost:id=>CANNONS[CANNON_IDS.indexOf(id)][2], need:()=>null, own:id=>S.ownC.includes(id), pic:id=>thumb('c',id),
+    get:()=>S.cannon, set:id=>{S.cannon=id}, buy:id=>S.ownC.push(id)},
+};
+const eqSel = {};
+function drawEquip(){
+  if(!M3.ok && THREE===null) threeReady.then(() => { if($('#equip').classList.contains('on')) drawEquip(); });
+  $('#eqList').innerHTML = Object.entries(SLOTS).map(([k,sl]) => {
+    const id = eqSel[k] = eqSel[k] && sl.ids().includes(eqSel[k]) ? eqSel[k] : sl.get(), own = sl.own(id), need = sl.need(id), cost = sl.cost(id);
+    const info = own ? (sl.get()===id ? '<small>Equipped ✓</small>' : '<small>Yours</small>')
+      : need ? `<small>🔒 ${esc(NEED_TEXT[need])}</small>`
+      : S.gems>=cost ? `<button class="btn" data-buy="${k}">Buy 💎${cost.toLocaleString()}</button>` : `<small>🔒 💎${cost.toLocaleString()}</small>`;
+    return `<div class="eqrow${own?'':' lock'}"><span class="eqlab">${sl.lab}</span><button class="eqa" data-slot="${k}" data-d="-1" aria-label="Back">◀</button>`
+      + `<div class="eqpic"><img src="${sl.pic(id)}" alt=""></div><button class="eqa" data-slot="${k}" data-d="1" aria-label="Next">▶</button>`
+      + `<div class="eqname"><b>${esc(sl.name(id))}</b>${info}</div></div>`;
+  }).join('');
+}
+$('#eqList').addEventListener('click', e => {
+  const a = e.target.closest('[data-d]'), b = e.target.closest('[data-buy]');
+  if(a){ const sl=SLOTS[a.dataset.slot], ids=sl.ids(), i=ids.indexOf(eqSel[a.dataset.slot]); const id = ids[(i + +a.dataset.d + ids.length) % ids.length];
+    eqSel[a.dataset.slot]=id; if(sl.own(id)){ sl.set(id); save(); refresh(); } beep([660],.05); drawEquip(); }
+  else if(b){ const k=b.dataset.buy, sl=SLOTS[k], id=eqSel[k];
+    if(!b.classList.contains('sure')){ b.classList.add('sure'); b.textContent='Tap again to buy'; return; }
+    if(sl.own(id) || S.gems < sl.cost(id)) return;
+    S.gems -= sl.cost(id); sl.buy(id); sl.set(id); checkMedals(); save(); refresh(); toast(`${sl.name(id)} unlocked!`); beep([784,988,1319],.1); drawEquip(); }
+});
+// what each star cannon fires
+function shotArt(g, s, type){
+  const c=s/2, glow = col => { const gr=g.createRadialGradient(c,c,0,c,c,c); gr.addColorStop(0,col); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(0,0,s,s); };
+  const poly = (pts,col) => { g.fillStyle=col; g.beginPath(); pts.forEach(([x,y]) => g.lineTo(x*s,y*s)); g.closePath(); g.fill(); };
+  if(type==='star' || type==='rainbow'){ glow(type==='star' ? 'rgba(255,220,120,.95)' : 'rgba(255,255,255,.9)');
+    g.fillStyle='#fff'; g.beginPath(); for(let i=0;i<8;i++){ const a=i*Math.PI/4, r=i%2? s*.1 : s*.48; g.lineTo(c+Math.cos(a)*r, c+Math.sin(a)*r); } g.closePath(); g.fill(); }
+  else if(type==='heart'){ glow('rgba(255,120,180,.7)'); g.fillStyle='#ff4f9a'; g.beginPath(); g.moveTo(c,s*.82); g.bezierCurveTo(s*.05,s*.5,s*.2,s*.08,c,s*.32); g.bezierCurveTo(s*.8,s*.08,s*.95,s*.5,c,s*.82); g.fill();
+    g.fillStyle='#fff'; g.fillRect(s*.28,s*.3,s*.12,s*.12); }
+  else if(type==='bubble'){ g.fillStyle='rgba(140,230,255,.35)'; g.beginPath(); g.arc(c,c,s*.4,0,7); g.fill(); g.strokeStyle='#d8f8ff'; g.lineWidth=Math.max(1,s*.08); g.stroke(); g.fillStyle='#fff'; g.fillRect(s*.3,s*.28,s*.14,s*.14); }
+  else if(type==='fire'){ glow('rgba(255,120,30,.9)'); g.fillStyle='#ff7a1a'; g.beginPath(); g.arc(c,c,s*.3,0,7); g.fill(); g.fillStyle='#ffe14a'; g.beginPath(); g.arc(c,c,s*.17,0,7); g.fill(); }
+  else if(type==='ball'){ glow('rgba(255,170,60,.55)'); g.fillStyle='#22222a'; g.beginPath(); g.arc(c,c,s*.27,0,7); g.fill(); g.fillStyle='rgba(255,255,255,.7)'; g.beginPath(); g.arc(s*.42,s*.4,s*.07,0,7); g.fill(); }
+  else if(type==='water'){ glow('rgba(80,180,255,.55)'); g.fillStyle='#5ec8ff'; g.beginPath(); g.moveTo(c,s*.12); g.bezierCurveTo(s*.78,s*.5,s*.75,s*.82,c,s*.84); g.bezierCurveTo(s*.25,s*.82,s*.22,s*.5,c,s*.12); g.fill();
+    g.fillStyle='rgba(255,255,255,.8)'; g.beginPath(); g.arc(s*.43,s*.6,s*.06,0,7); g.fill(); }
+  else if(type==='snow'){ glow('rgba(200,235,255,.6)'); g.fillStyle='#fff'; g.beginPath(); g.arc(c,c,s*.28,0,7); g.fill(); g.fillStyle='#cfe6ff'; g.beginPath(); g.arc(s*.58,s*.58,s*.12,0,7); g.fill(); }
+  else if(type==='laser'){ const gr=g.createRadialGradient(c,c,0,c,c,c); gr.addColorStop(0,'#fff'); gr.addColorStop(.25,'rgba(80,240,255,.95)'); gr.addColorStop(1,'rgba(0,120,255,0)'); g.fillStyle=gr; g.fillRect(0,0,s,s); }
+}
+
 /* ---------- cadets (one profile per child) ---------- */
 function drawWho(){
   $('#whoList').innerHTML = ROOT.kids.map((k,i) => `<button class="mk" data-kid="${i}"><img src="${maskImg(k.mask)}" alt="">${esc(k.name)}<small>💎 ${k.gems.toLocaleString()}</small></button>`).join('');
@@ -472,13 +604,13 @@ function openParents(){
   document.querySelectorAll('.pWho').forEach(el => el.textContent = S.name);
   $('#pDel').style.display = ROOT.kids.length>1 ? '' : 'none'; $('#pAdd').style.display = ROOT.kids.length<MAX_KIDS ? '' : 'none';
   $('#pName').value=S.name; $('#pGems').value=S.gems; $('#pStars').value=S.stars; $('#pStreak').value=liveStreak();
-  $('#pLen').value=S.set.len; $('#pSens').value=S.set.sens; $('#pDbg').checked=S.set.dbg; $('#pMagik').checked=!!S.magik; $('#pBlen').value=String(S.set.blen); { const n=S.balls.filter(b=>b.s.length).length; $('#pBalls').textContent = n ? `Set up: ${n} of 4 balls.` : 'Not set up.'; } $('#pCode').value='';
+  $('#pLen').value=S.set.len; $('#pSens').value=S.set.sens; $('#pDbg').checked=S.set.dbg; $('#pMagik').checked=!!S.magik; $('#pBlen').value=String(S.set.blen); $('#pPlay').value=S.set.play; $('#pCredit').value=S.set.credit; $('#pTeachS').textContent = S.teach.length ? `Lesson done (${S.teach.length} hand samples).` : 'No lesson yet.'; { const n=S.balls.filter(b=>b.s.length).length; $('#pBalls').textContent = n ? `Set up: ${n} of 4 balls.` : 'Not set up.'; } $('#pCode').value='';
 }
 $('#pSave').onclick = () => {
   S.name = $('#pName').value.trim()||'Cadet';
   S.gems = Math.max(0, parseInt($('#pGems').value)||0); S.stars = Math.max(0, parseInt($('#pStars').value)||0);
   const k = Math.max(0, parseInt($('#pStreak').value)||0); if(k!==liveStreak()){ S.streak=k; S.lastDay = k? yday() : null; }
-  S.set.len=+$('#pLen').value; S.set.sens=+$('#pSens').value; S.set.dbg=$('#pDbg').checked; S.magik=$('#pMagik').checked; S.set.blen=+$('#pBlen').value;
+  S.set.len=+$('#pLen').value; S.set.sens=+$('#pSens').value; S.set.dbg=$('#pDbg').checked; S.magik=$('#pMagik').checked; S.set.blen=+$('#pBlen').value; S.set.play=$('#pPlay').value==='free'?'free':'guided'; S.set.credit=$('#pCredit').value==='camera'?'camera':'auto';
   save(); refresh(); toast('Saved');
 };
 $('#pCopy').onclick = async () => {
@@ -512,6 +644,7 @@ const ORDER = ['ul','uf','ur','lr','lf','ll'];
 const SURF = {o:'outside', c:'chewing tops', i:'inside'};
 const ZSURF = z => z[1]==='f' ? ['o','i'] : ['o','c','i'];
 const SECS = ORDER.flatMap(z => ZSURF(z).map(s => z+'-'+s));   // 16 sections, in brushing order
+const SID = ZONES.flatMap(z => ZSURF(z).map(s => z+'-'+s)); // fixed list: lesson samples store an index into it
 const secName = id => `${ZNAME[id.slice(0,2)]} · ${SURF[id[3]]}`;
 
 /* ---------- sound ---------- */
@@ -597,7 +730,7 @@ function buildMouth(){
   const R = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
   R.setPixelRatio(Math.min(2, devicePixelRatio||1)); R.setClearColor(0x060820);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(44, 1, .1, 120);
-  scene.add(new THREE.AmbientLight(0x9aa4ff, .7));
+  scene.add(new THREE.AmbientLight(0x9aa4ff, .7)); scene.add(new THREE.HemisphereLight(0xffffff, 0x404880, .6));
   const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(2,4,6); scene.add(key);
   const fill = new THREE.DirectionalLight(0x7fd8ff, .7); fill.position.set(-4,-3,-4); scene.add(fill);
   // star field
@@ -616,6 +749,7 @@ function buildMouth(){
   const mats = {}, side = {};
   SECS.forEach(id => mats[id] = new THREE.MeshStandardMaterial({color:0x1a1033, roughness:.35, metalness:.05, transparent:true}));
   ZONES.forEach(z => side[z] = new THREE.MeshStandardMaterial({color:0x1a1033, roughness:.45, metalness:.05, transparent:true}));
+  const teethList = [];
   // arch geometry: kid's left at x<0 (like a mirror), front of the mouth toward +z
   const A=2.1, B=2.4, ANG=[8,23,38,55,71,87], SIZE=[[.44,.6,.24],[.38,.55,.24],[.38,.6,.32],[.4,.48,.44],[.42,.48,.46],[.56,.46,.56]];
   const roundBox = (w,h,d) => { const g=new THREE.BoxGeometry(w,h,d,4,4,4), p=g.attributes.position, r=Math.min(w,h,d)*.42, v=new THREE.Vector3(), q=new THREE.Vector3();
@@ -633,7 +767,7 @@ function buildMouth(){
       const chew = ar==='u' ? 3 : 2, other = ar==='u' ? 2 : 3;
       const ml=[side[z],side[z],side[z],side[z],side[z],side[z]];
       ml[4]=mats[z+'-o']; ml[5]=mats[z+'-i']; if(z[1]!=='f') ml[chew]=mats[z+'-c'];
-      const m=new THREE.Mesh(geo, ml); m.position.set(x, y + (ar==='u'?(.6-h)/2:-(.6-h)/2), zz); m.rotation.y=Math.atan2(n.x,n.z); arches[ar].add(m);
+      const m=new THREE.Mesh(geo, ml); m.position.set(x, y + (ar==='u'?(.6-h)/2:-(.6-h)/2), zz); m.rotation.y=Math.atan2(n.x,n.z); arches[ar].add(m); geo.userData.base = geo.attributes.position.array.slice(); teethList.push({geo, ar, h, w, d, k, sd, m});
       const zi = zoneInfo[z] = zoneInfo[z] || {c:new THREE.Vector3(), n:new THREE.Vector3(), k:0, y};
       zi.c.add(new THREE.Vector3(x,y,zz)); zi.n.add(n); zi.k++;
       gumPts.push([sd*deg, new THREE.Vector3(x*1.02, ar==='u'? .86 : -.86, zz)]);
@@ -665,16 +799,38 @@ function buildMouth(){
   const cannon = new THREE.Group(), barrel = new THREE.Group();
   const purple = new THREE.MeshStandardMaterial({color:0x7a4dff, roughness:.35, metalness:.25, emissive:0x24105c});
   const gold = new THREE.MeshStandardMaterial({color:0xffc93c, roughness:.3, metalness:.5, emissive:0x4a3000});
-  const base = new THREE.Mesh(new THREE.SphereGeometry(.42,24,12,0,Math.PI*2,0,Math.PI/2), purple); base.position.y=-.2; cannon.add(base);
-  const baseRim = new THREE.Mesh(new THREE.TorusGeometry(.42,.06,10,32), gold); baseRim.rotation.x=Math.PI/2; baseRim.position.y=-.2; cannon.add(baseRim);
-  const tube = new THREE.Mesh(new THREE.CylinderGeometry(.2,.15,1.1,24), purple); tube.rotation.x=Math.PI/2; tube.position.z=.4; barrel.add(tube);
-  [[0,.19],[.5,.2],[.93,.23]].forEach(([z,r]) => { const b=new THREE.Mesh(new THREE.TorusGeometry(r,.05,10,28), gold); b.position.z=z; barrel.add(b); });
+  // cannon models: each has a base and a barrel; only the equipped one shows
+  const wood = new THREE.MeshStandardMaterial({color:0x7a4a22, roughness:.8}), glow = new THREE.MeshStandardMaterial({color:0x39f0ff, emissive:0x39f0ff, emissiveIntensity:.9});
+  const mesh = (geo, mat, f) => { const m=new THREE.Mesh(geo, mat); f && f(m); return m; };
+  const along = m => { m.rotation.x=Math.PI/2; };
+  const bases = {std:new THREE.Group(), iron:new THREE.Group(), hose:new THREE.Group(), laser:new THREE.Group()}, barrels = {std:new THREE.Group(), iron:new THREE.Group(), hose:new THREE.Group(), laser:new THREE.Group()};
+  const dome = g => { g.add(mesh(new THREE.SphereGeometry(.42,24,12,0,Math.PI*2,0,Math.PI/2), purple, m=>m.position.y=-.2)); g.add(mesh(new THREE.TorusGeometry(.42,.06,10,32), gold, m=>{m.rotation.x=Math.PI/2; m.position.y=-.2;})); };
+  dome(bases.std); dome(bases.laser);
+  barrels.std.add(mesh(new THREE.CylinderGeometry(.2,.15,1.1,24), purple, m=>{along(m); m.position.z=.4;}));
+  [[0,.19],[.5,.2],[.93,.23]].forEach(([z,r]) => barrels.std.add(mesh(new THREE.TorusGeometry(r,.05,10,28), gold, m=>m.position.z=z)));
+  // old pirate cannon on a wooden cart
+  bases.iron.add(mesh(new THREE.BoxGeometry(.72,.24,.62), wood, m=>m.position.y=-.32));
+  [[-.38,.2],[.38,.2],[-.38,-.2],[.38,-.2]].forEach(([x,z]) => bases.iron.add(mesh(new THREE.TorusGeometry(.17,.07,8,20), wood, m=>{m.rotation.y=Math.PI/2; m.position.set(x,-.4,z);})));
+  barrels.iron.add(mesh(new THREE.CylinderGeometry(.21,.27,1.0,24), purple, m=>{along(m); m.position.z=.35;}));
+  barrels.iron.add(mesh(new THREE.TorusGeometry(.23,.07,10,28), gold, m=>m.position.z=.86));
+  barrels.iron.add(mesh(new THREE.TorusGeometry(.27,.05,10,28), gold, m=>m.position.z=.05));
+  barrels.iron.add(mesh(new THREE.SphereGeometry(.2,16,12), purple, m=>m.position.z=-.18));
+  // fire hose on a reel
+  [-.12,0,.12].forEach(x => bases.hose.add(mesh(new THREE.TorusGeometry(.3,.08,10,28), purple, m=>{m.rotation.y=Math.PI/2; m.position.set(x,-.22,0);})));
+  bases.hose.add(mesh(new THREE.CylinderGeometry(.1,.1,.5,16), gold, m=>{m.rotation.z=Math.PI/2; m.position.y=-.22;}));
+  barrels.hose.add(mesh(new THREE.CylinderGeometry(.08,.08,1.4,16), purple, m=>{along(m); m.position.z=.55;}));
+  barrels.hose.add(mesh(new THREE.CylinderGeometry(.07,.14,.36,16), gold, m=>{along(m); m.position.z=1.36;}));
+  // laser blaster with glowing rings
+  barrels.laser.add(mesh(new THREE.CylinderGeometry(.13,.19,1.25,24), purple, m=>{along(m); m.position.z=.45;}));
+  [.15,.5,.85].forEach(z => barrels.laser.add(mesh(new THREE.TorusGeometry(.17,.035,8,24), glow, m=>m.position.z=z)));
+  barrels.laser.add(mesh(new THREE.SphereGeometry(.1,16,12), glow, m=>m.position.z=1.1));
+  Object.values(bases).forEach(g => cannon.add(g)); Object.values(barrels).forEach(g => barrel.add(g));
   const tip = new THREE.Sprite(new THREE.SpriteMaterial({map:starTex, transparent:true, depthWrite:false, opacity:0})); tip.position.z=1.05; tip.scale.setScalar(.7); barrel.add(tip);
   barrel.position.y=.1; cannon.add(barrel);
   cannon.position.set(1.4,-1.2,-4); cannon.scale.setScalar(.62); cannon.visible=false;
-  cam.add(cannon); scene.add(cam);
+  scene.add(cannon); scene.add(cam);
   const stuckMat = {u:new THREE.SpriteMaterial({map:starTex, transparent:true, depthWrite:false}), l:new THREE.SpriteMaterial({map:starTex, transparent:true, depthWrite:false})};
-  Object.assign(M3, {ring, cannon, barrel, tip, stuckMat, stuck:{}, shots:[], cool:0, kick:0, nShot:0});
+  Object.assign(M3, {ring, cannon, barrel, tip, stuckMat, stuck:{}, shots:[], cool:0, kick:0, nShot:0, teeth:teethList, purple, gold, glow, bases, barrels, shotTex:starTex, deco:{}});
   Object.assign(M3, {ok:true, R, scene, cam, mats, side, zoneInfo, holes, arches, starTex, bursts:[], twinkles:[],
     pos:new THREE.Vector3(0,.9,7.3), look:new THREE.Vector3(0,0,0), done:{}, last:0});
   return true;
@@ -682,14 +838,105 @@ function buildMouth(){
 function mountMouth(el){
   if(!buildMouth()) return;
   el.appendChild(M3.R.domElement);
-  const fit = () => { const w=el.clientWidth||300, h=el.clientHeight||200; M3.R.setSize(w,h,false); M3.R.domElement.style.width='100%'; M3.R.domElement.style.height='100%'; M3.cam.aspect=w/h; M3.cam.updateProjectionMatrix(); };
+  const fit = () => { const w=el.clientWidth||300, h=el.clientHeight||200; M3.R.setPixelRatio(Math.min(2, devicePixelRatio||1)); M3.R.setSize(w,h,false); M3.R.domElement.style.width='100%'; M3.R.domElement.style.height='100%'; M3.cam.aspect=w/h; M3.cam.updateProjectionMatrix(); };
   fit(); M3.ro?.disconnect(); M3.ro = new ResizeObserver(fit); M3.ro.observe(el);
 }
-const C_DARK=[.10,.06,.2], C_WHITE=[.93,.95,1], C_GOLD=[1,.96,.82];
+let C_DARK=[.10,.06,.2], C_WHITE=[.93,.95,1], C_GOLD=[1,.96,.82], SKIN=TEETH[0], SHOT=CANNONS[0];
+const goldOf = id => { if(!SKIN[10]) return C_GOLD; const c=new THREE.Color().setHSL(SECS.indexOf(id)/16, .9, .62); return [c.r,c.g,c.b]; };
+// Put on the equipped teeth and star cannon
+const SHAPES = { // how far each tooth tapers to a point, and how much longer it gets
+  fangs:(k,ar) => ar==='u' && k===2 ? [.9,.75] : [0,0],
+  pointy:() => [.8,.3],
+  jagged:(k,ar,sd) => (k+(sd>0?1:0)+(ar==='u'?0:1))%2 ? [.75,.35] : [.25,.05],
+};
+function equipMouth(){
+  if(!M3.ok) return;
+  SKIN = TEETH[Math.max(0,TEETH_IDS.indexOf(S.teeth))]; SHOT = CANNONS[Math.max(0,CANNON_IDS.indexOf(S.cannon))];
+  [C_DARK, C_WHITE, C_GOLD] = [SKIN[3], SKIN[4], SKIN[5]];
+  Object.values(M3.mats).concat(Object.values(M3.side)).forEach(m => { m.metalness=SKIN[7]; m.roughness=SKIN[8]; });
+  ['u','l'].forEach(ar => { const gm=M3.arches[ar].userData.gum.material; gm.color.setHex(SKIN[6]); gm.emissive.setHex(SKIN[6]).multiplyScalar(.25); gm.metalness = SKIN[10]==='rivets' ? .4 : 0; });
+  const shape = SHAPES[SKIN[9]] || (() => [0,0]);
+  M3.teeth.forEach(({geo,ar,h,k,sd}) => { const p=geo.attributes.position, b=geo.userData.base, [tp,ln]=shape(k,ar,sd);
+    for(let i=0;i<p.count;i++){ const x=b[i*3], y=b[i*3+1], z=b[i*3+2]; let u=(ar==='u'?-y:y)/(h/2); u=Math.max(0,Math.min(1,(u+.3)/1.3)); const q=1-tp*Math.pow(u,1.5);
+      p.setXYZ(i, x*q, y + (ar==='u'?-1:1)*ln*h*.5*Math.pow(u,2), z*(1-tp*.5*Math.pow(u,1.5))); }
+    p.needsUpdate=true; geo.computeVertexNormals(); });
+  buildDeco(SKIN[10]);
+  const md = SHOT[7];
+  Object.entries(M3.bases).forEach(([k,g]) => g.visible = k===md); Object.entries(M3.barrels).forEach(([k,g]) => g.visible = k===md);
+  M3.tip.position.z = {std:1.05, iron:1.0, hose:1.6, laser:1.2}[md];
+  M3.purple.color.setHex(SHOT[3]); M3.purple.emissive.setHex(SHOT[3]).multiplyScalar(md==='iron'?.05:.25); M3.gold.color.setHex(SHOT[4]);
+  M3.purple.metalness = md==='iron' ? .35 : .25; M3.glow.color.setHex(SHOT[4]); M3.glow.emissive.setHex(SHOT[4]);
+  if(M3.shotTex !== M3.starTex) M3.shotTex.dispose();
+  M3.shotTex = spriteTex((g,s) => shotArt(g,s,SHOT[5]), 64);
+  const stuckTex = ['heart','bubble','snow'].includes(SHOT[5]) ? M3.shotTex : M3.starTex;
+  ['u','l'].forEach(ar => { M3.stuckMat[ar].map = stuckTex; M3.stuckMat[ar].needsUpdate = true; });
+  M3.tip.material.map = M3.shotTex; M3.tip.material.needsUpdate = true;
+}
+// Extra parts on the teeth: vines, rivets, sprinkles and more
+function buildDeco(kind){
+  ['u','l'].forEach(ar => { const old=M3.deco[ar]; if(old){ old.parent.remove(old); old.traverse(n => { n.geometry?.dispose(); }); } M3.deco[ar] = new THREE.Group(); M3.arches[ar].add(M3.deco[ar]); });
+  if(!kind || kind==='rainbow') return;
+  let seed=11; const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+  const mat = c => new THREE.MeshStandardMaterial({color:c, roughness:.5});
+  const out = m => new THREE.Vector3(Math.sin(m.rotation.y),0,Math.cos(m.rotation.y));
+  ['u','l'].forEach(ar => {
+    const G = M3.deco[ar], list = M3.teeth.filter(t => t.ar===ar).sort((a,b) => a.sd*(a.k+.5) - b.sd*(b.k+.5));
+    const gum = M3.arches[ar].userData.gum.geometry.parameters.path;
+    const face = (t, lift, push=0) => t.m.position.clone().addScaledVector(out(t.m), t.d/2+push).add(new THREE.Vector3(0,lift,0));
+    if(kind==='vines'){ // a vine weaves along the front of the teeth, with leaves
+      const pts = list.map((t,i) => face(t, (i%2?.12:-.12)*(ar==='u'?1:-1), .05));
+      const vine = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 90, .045, 8, false), mat(0x2f8a2a)); G.add(vine);
+      const leaf = mat(0x4fcf4a);
+      pts.forEach((p,i) => { if(i%2) return; const l=new THREE.Mesh(new THREE.SphereGeometry(.13,10,6), leaf); l.scale.set(1,.35,.6); l.position.copy(p).add(new THREE.Vector3(0,.06,.04)); l.rotation.set(rnd()*2,rnd()*3,rnd()*2); G.add(l); });
+      for(let i=0;i<14;i++){ const p=gum.getPointAt(rnd()), l=new THREE.Mesh(new THREE.SphereGeometry(.12,10,6), leaf); l.scale.set(1,.3,.55); l.position.copy(p).add(new THREE.Vector3(0,0,.18)); l.rotation.set(rnd()*3,rnd()*3,rnd()*3); G.add(l); }
+    }
+    if(kind==='rivets'){ // two bolts on the front of every tooth, and a metal band on the gum
+      const steel = new THREE.MeshStandardMaterial({color:0xd0d8e8, metalness:.5, roughness:.3});
+      list.forEach(t => { const o=out(t.m), tg=new THREE.Vector3(o.z,0,-o.x); [-1,1].forEach(sg => { const r=new THREE.Mesh(new THREE.SphereGeometry(.04,10,8), steel); r.position.copy(face(t,0,.01)).addScaledVector(tg, sg*t.w*.27); G.add(r); }); });
+      for(let i=0;i<=16;i++){ const r=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.04,10), steel); const p=gum.getPointAt(i/16); r.position.copy(p).add(new THREE.Vector3(0,0,.2)); r.rotation.x=Math.PI/2; G.add(r); }
+    }
+    if(kind==='sprinkles'){
+      const cols=[0xffffff,0x39d0ff,0xffe14a,0x4be39b,0xb04bff];
+      for(let i=0;i<46;i++){ const p=gum.getPointAt(rnd()), d=new THREE.Vector3(rnd()-.5,(rnd()-.5)*.8,.9).normalize(); const sp=new THREE.Mesh(new THREE.CapsuleGeometry(.018,.07,3,6), mat(cols[i%5]));
+        sp.position.copy(p).addScaledVector(d,.22); sp.rotation.set(rnd()*3,rnd()*3,rnd()*3); G.add(sp); }
+    }
+    if(kind==='icicles' && ar==='u'){ const ice=new THREE.MeshStandardMaterial({color:0xcff4ff, roughness:.05, metalness:.2, transparent:true, opacity:.8});
+      for(let i=0;i<18;i++){ const p=gum.getPointAt((i+.5)/18), c=new THREE.Mesh(new THREE.ConeGeometry(.05,.22+rnd()*.12,6), ice); c.rotation.x=Math.PI; c.position.copy(p).add(new THREE.Vector3(0,-.2,.2)); G.add(c); } }
+    if(kind==='spots'){ for(let i=0;i<20;i++){ const p=gum.getPointAt(rnd()), sp=new THREE.Mesh(new THREE.SphereGeometry(.06+rnd()*.04,8,6), mat(0x9be36a)); sp.scale.z=.4; sp.position.copy(p).add(new THREE.Vector3(0,(rnd()-.5)*.2,.2)); G.add(sp); } }
+    if(kind==='cape' && ar==='u'){ const cape=new THREE.MeshStandardMaterial({color:0x22061a, roughness:.6, side:THREE.DoubleSide});
+      [-1,1].forEach(sd => { const t=list.find(x => x.k===2 && x.sd===sd), dr=new THREE.Mesh(new THREE.SphereGeometry(.05,10,8), new THREE.MeshStandardMaterial({color:0xffffff, emissive:0x553344}));
+        dr.position.copy(t.m.position).add(new THREE.Vector3(0,-t.h*.9,0)); G.add(dr); });
+      for(let i=0;i<6;i++){ const p=gum.getPointAt((i+.5)/6), b=new THREE.Mesh(new THREE.ConeGeometry(.12,.28,3), cape); b.position.copy(p).add(new THREE.Vector3(0,.18,.08)); b.rotation.z=(i%2?.3:-.3); G.add(b); } }
+    if(kind==='stars'){ for(let i=0;i<12;i++){ const st=new THREE.Sprite(new THREE.SpriteMaterial({map:M3.starTex, transparent:true, depthWrite:false})); st.position.copy(gum.getPointAt(rnd())).add(new THREE.Vector3(0,0,.3)); st.scale.setScalar(.18+rnd()*.12); G.add(st); } }
+  });
+}
+// A small 3D picture of one set of teeth or one cannon, for the equip screen
+const thumbCache = {};
+function thumb(kind, id){
+  const key = kind+id; if(thumbCache[key]) return thumbCache[key];
+  if(!buildMouth()) return 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+  const keep = {teeth:S.teeth, cannon:S.cannon}; if(kind==='t') S.teeth=id; else S.cannon=id; equipMouth();
+  const {R, scene, cam, arches, cannon, barrel, holes, ring, mats, side} = M3;
+  const saved = {pos:cam.position.clone(), q:cam.quaternion.clone(), cp:cannon.position.clone(), cs:cannon.scale.x, cv:cannon.visible, aspect:cam.aspect, bg:M3.bgPlanet?.visible, w:R.domElement.width, h:R.domElement.height, pr:R.getPixelRatio()};
+  const clear = new THREE.Color(); R.getClearColor(clear);
+  Object.values(holes).forEach(h => h.s.visible=false); ring.visible=false; if(M3.bgPlanet) M3.bgPlanet.visible=false;
+  Object.entries(mats).forEach(([sid,m]) => { const g=goldOf(sid); m.color.setRGB(...(SKIN[10]==='rainbow'?g:C_WHITE)); m.emissive.setRGB(0,0,0); m.opacity=1; });
+  Object.values(side).forEach(m => { m.color.setRGB(...C_WHITE); m.opacity=1; });
+  arches.u.traverse(n => { if(n.material && !Array.isArray(n.material)) n.material.opacity=1; }); arches.l.traverse(n => { if(n.material && !Array.isArray(n.material)) n.material.opacity=1; });
+  R.setPixelRatio(1); R.setSize(192,192,false); cam.aspect=1; cam.updateProjectionMatrix(); R.setClearColor(0x1e2c8f);
+  if(kind==='t'){ cannon.visible=false; arches.u.visible=arches.l.visible=true; cam.position.set(1.7,1.0,4.4); cam.lookAt(0,-.05,-.3); }
+  else { arches.u.visible=arches.l.visible=false; cannon.visible=true; cannon.position.set(0,0,0); cannon.scale.setScalar(1); scene.updateMatrixWorld(); barrel.position.set(0,.1,0); barrel.lookAt(3,1.6,-2); cam.position.set(2.5,1.3,3.1); cam.lookAt(.15,.05,.4); }
+  R.render(scene, cam); const url = R.domElement.toDataURL();
+  arches.u.visible=arches.l.visible=true; cannon.visible=saved.cv; cannon.position.copy(saved.cp); cannon.scale.setScalar(saved.cs); cam.position.copy(saved.pos); cam.quaternion.copy(saved.q);
+  cam.aspect=saved.aspect; cam.updateProjectionMatrix(); R.setPixelRatio(saved.pr); R.setSize(saved.w/saved.pr, saved.h/saved.pr, false); R.setClearColor(clear);
+  Object.values(holes).forEach(h => h.s.visible=true); if(M3.bgPlanet) M3.bgPlanet.visible=saved.bg; M3.cSet=false;
+  S.teeth=keep.teeth; S.cannon=keep.cannon; equipMouth();
+  return thumbCache[key] = url;
+}
 function resetStars(){
   if(!M3.ok) return;
   Object.values(M3.stuck).flat().forEach(s => s.parent?.remove(s)); M3.stuck={};
-  M3.shots.forEach(b => { M3.scene.remove(b.s); b.s.material.dispose(); }); M3.shots=[]; M3.done={};
+  M3.shots.forEach(b => { M3.scene.remove(b.s); b.s.material.dispose(); }); M3.shots=[]; M3.done={}; M3.cSet=false;
 }
 function stickPos(id){ // a random point on one surface of a section, in jaw coordinates
   const zi=M3.zoneInfo[id.slice(0,2)], up=id[0]==='u', sf=id[3], n=zi.n, tg=new THREE.Vector3(n.z,0,-n.x);
@@ -712,7 +959,7 @@ function paintMouth(prog, T, focus, now, idle, shoot=false){
   const {mats, side, holes, cam, zoneInfo} = M3, t=now/1000, dt=Math.min(.1,(now-(M3.last||now))/1000); M3.last=now;
   SECS.forEach(id => {
     const f = Math.min(1, (prog[id]||0)/T), m=mats[id];
-    let c = f<.5 ? C_DARK.map((a,i)=>a+(C_WHITE[i]-a)*f/.5) : C_WHITE.map((a,i)=>a+(C_GOLD[i]-a)*(f-.5)/.5);
+    const G = goldOf(id); let c = f<.5 ? C_DARK.map((a,i)=>a+(C_WHITE[i]-a)*f/.5) : C_WHITE.map((a,i)=>a+(G[i]-a)*(f-.5)/.5);
     m.color.setRGB(c[0],c[1],c[2]);
     let e = f>=.5 ? (f-.5)/.5*.55 : 0; if(f>=1) e = .7+.25*Math.sin(t*4+id.length);
     m.emissive.setRGB(e, e*.78, e*.3);
@@ -723,7 +970,7 @@ function paintMouth(prog, T, focus, now, idle, shoot=false){
     if(f<1) M3.done[id]=false;
   });
   ZONES.forEach(z => { const ids=ZSURF(z).map(s=>z+'-'+s), f=ids.reduce((a,id)=>a+Math.min(1,(prog[id]||0)/T),0)/ids.length;
-    const c = f<.5 ? C_DARK.map((a,i)=>a+(C_WHITE[i]-a)*f/.5) : C_WHITE.map((a,i)=>a+(C_GOLD[i]-a)*(f-.5)/.5); side[z].color.setRGB(c[0],c[1],c[2]); });
+    const G = goldOf(z+'-o'), c = f<.5 ? C_DARK.map((a,i)=>a+(C_WHITE[i]-a)*f/.5) : C_WHITE.map((a,i)=>a+(G[i]-a)*(f-.5)/.5); side[z].color.setRGB(c[0],c[1],c[2]); });
   // camera: look at the surface that needs brushing
   let az=0, el=.12, look=new THREE.Vector3(0,0,-.3), dist=7.4;
   if(idle || !focus){ az=Math.sin(t*.4)*.35; el=.15; }
@@ -746,21 +993,30 @@ function paintMouth(prog, T, focus, now, idle, shoot=false){
   const {ring, cannon, barrel, tip} = M3, tgtOn = !idle && focus;
   ring.visible = !!tgtOn; cannon.visible = !idle;
   M3.kick = Math.max(0, M3.kick-dt*6); M3.cool -= dt;
+  cam.updateMatrixWorld();
+  const cf=new THREE.Vector3(); cam.getWorldDirection(cf); const cr=new THREE.Vector3().crossVectors(cf, cam.up).normalize(), cu=new THREE.Vector3().crossVectors(cr, cf);
+  let want;
+  if(tgtOn){ // fly in between the camera and the target, a little to the right and below
+    const tw = holes[focus].s.getWorldPosition(new THREE.Vector3());
+    want = tw.clone().lerp(cam.position, .42).addScaledVector(cr, .95).addScaledVector(cu, -.6);
+  } else want = cam.position.clone().addScaledVector(cf, 4).addScaledVector(cr, 1.4).addScaledVector(cu, -1.2);
+  if(!M3.cSet){ cannon.position.copy(want); M3.cSet=true; } else cannon.position.lerp(want, 1-Math.exp(-dt*3.5));
+  cannon.scale.setScalar(.62);
   if(tgtOn){
     const tw = holes[focus].s.getWorldPosition(new THREE.Vector3()), f=Math.min(1,(prog[focus]||0)/T);
     ring.position.copy(tw); ring.scale.setScalar(1.3*(1+.12*Math.sin(t*6))); ring.material.rotation = t*.7;
     ring.material.color.set(f>=1 ? 0xffd040 : 0x7fe8ff);
-    cam.updateMatrixWorld(); barrel.position.set(0,.1,0); barrel.lookAt(tw); barrel.translateZ(-M3.kick*.18);
+    cannon.updateMatrixWorld(); barrel.position.set(0,.1,0); barrel.lookAt(tw); barrel.translateZ(-M3.kick*.18);
     if(shoot && M3.cool<=0){
-      M3.cool=.12; M3.kick=1; if(M3.nShot++ % 2 === 0) pew();
+      M3.cool=SHOT[6]; M3.kick=1; if(M3.nShot++ % 2 === 0) pew();
       const from = tip.getWorldPosition(new THREE.Vector3()), to = tw.clone().add(new THREE.Vector3().randomDirection().multiplyScalar(.2));
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({map:M3.starTex, transparent:true, depthWrite:false, depthTest:false})); s.renderOrder=6; s.scale.setScalar(.38); s.position.copy(from); M3.scene.add(s);
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({map:M3.shotTex, transparent:true, depthWrite:false, depthTest:false})); if(SHOT[5]==='rainbow') s.material.color.setHSL(Math.random(),1,.65); s.renderOrder=6; s.scale.setScalar(.38); s.position.copy(from); M3.scene.add(s);
       M3.shots.push({s, from, to, u:0, id:focus});
     }
   }
   tip.material.opacity = M3.kick;
   M3.shots = M3.shots.filter(b => { b.u += dt/.3; const u=Math.min(1,b.u);
-    b.s.position.lerpVectors(b.from,b.to,u); b.s.position.y += Math.sin(u*Math.PI)*.45; b.s.material.rotation = u*8;
+    b.s.position.lerpVectors(b.from,b.to,u); b.s.position.y += Math.sin(u*Math.PI)*SHOT[8]; b.s.material.rotation = u*8;
     if(u<1) return true;
     M3.scene.remove(b.s); b.s.material.dispose(); stick(b.id, Math.min(1,(prog[b.id]||0)/T));
     for(let i=0;i<3;i++){ const p=new THREE.Sprite(new THREE.SpriteMaterial({map:M3.starTex, transparent:true, depthWrite:false})); p.position.copy(b.to); p.scale.setScalar(.15); M3.scene.add(p);
@@ -814,12 +1070,14 @@ async function loadVision(){
 const cv = $('#cv'), ctx = cv.getContext('2d'), vid = $('#vid');
 let dbg = {}, axis=null;
 let T=7.5, prog={}, run=false, timerOnly=false, left=120, lastTick=0, lastDet=0, zoneNow=null, side='f', vert='u', hist=[], lastActive=0, face=null, headPt=null, wake=null, doneAt=0, speedNow=0;
-let WIN=7.5, lastSec=null;
+let WIN=7.5, lastSec=null, mode='guided', framing=false, featNow=null, handAt=0, teachBuf=[], secNow=null, zsc={};
 // The guide moves on a fixed schedule: every section gets an equal time window, in order.
 const elapsed = () => Math.max(0, S.set.len-left);
 const target = () => SECS[Math.min(SECS.length-1, Math.floor(elapsed()/WIN))];
+const guided = () => timerOnly || mode==='guided' || mode==='teach';
 
-$('#go').onclick = async () => {
+async function startSession(m){
+  mode = m;
   try{ AC = AC || new (window.AudioContext||window.webkitAudioContext)(); AC.resume(); }catch(e){}
   show('brush'); timerOnly=false;
   $('#load').classList.add('on'); $('#loadT').textContent='Warming up the rockets…'; $('#loadB').style.width='0';
@@ -839,24 +1097,53 @@ $('#go').onclick = async () => {
       : 'Take a screenshot of this screen for the helper. You can try again, or brush with timer mode now.';
     $('#loadE').textContent = `Failed while ${step}:\n${errMsg(e)}\n${navigator.userAgent.replace(/^Mozilla\/5.0 /,'')}`;
     ['#timerOnly','#retry','#loadE'].forEach(k => $(k).style.display='');
+    if(mode==='teach'||mode==='test') $('#timerOnly').style.display='none';
   }
-};
-$('#retry').onclick = () => $('#go').onclick();
+}
+$('#go').onclick = () => show('equip');
+$('#eqGo').onclick = () => startSession(S.set.play);
+$('#pTeach').onclick = () => startSession('teach');
+$('#pCheck').onclick = () => startSession('test');
+$('#retry').onclick = () => startSession(mode);
 async function camOn(){
   if(stream) return;
   stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
   vid.srcObject = stream; await vid.play();
 }
 $('#timerOnly').onclick = async () => { timerOnly=true; await threeReady; begin(); };
-$('#quit').onclick = () => { stop(); show('home'); };
+$('#quit').onclick = () => { stop(); if(mode==='teach'||mode==='test') toParents(); else show('home'); };
+$('#fSkip').onclick = () => { framing = false; };
+function toParents(){ show.keep=true; show('parents'); show.keep=false; openParents(); }
 
 async function begin(){
-  WIN = S.set.len/SECS.length; T = WIN*.7; lastSec=null; left = S.set.len; prog={}; SECS.forEach(id => prog[id]=0); zoneNow=null; hist=[]; doneAt=0; face=null; headPt=null; axis=null; dbg={};
-  $('#load').classList.remove('on'); resize(); mountMouth($('#m3')); if(M3.ok){ resetStars(); setTheme(trip().p); } musKey = Math.pow(2, PLANETS[trip().p].key/12);
+  const len = mode==='teach' ? SECS.length*3.5 : S.set.len;
+  WIN = len/SECS.length; T = WIN*(mode==='guided' && S.set.credit==='auto' ? .7 : .6); lastSec=null; left = len; teachBuf=[]; featNow=null; secNow=null; zsc={}; handAt=0; prog={}; SECS.forEach(id => prog[id]=0); zoneNow=null; hist=[]; doneAt=0; face=null; headPt=null; axis=null; dbg={};
+  $('#load').classList.remove('on'); resize(); mountMouth($('#m3')); if(M3.ok){ resetStars(); setTheme(trip().p); equipMouth(); } musKey = Math.pow(2, PLANETS[trip().p].key/12);
   try{ wake = await navigator.wakeLock?.request('screen'); }catch(e){}
   run = true; lastTick = 0; requestAnimationFrame(loop);
+  if(!timerOnly){ await frameUp(); if(!run) return; }
+  if(mode==='test'){ lastTick = performance.now(); return; }
   for(const n of [3,2,1]){ $('#cd').classList.add('on'); $('#cdN').textContent=n; beep([440]); await new Promise(r=>setTimeout(r,800)); if(!run) return; }
   $('#cd').classList.remove('on'); beep([660,880]); lastTick = performance.now(); music('brush');
+}
+// Before the countdown: the face must be in the middle, at a size that leaves room for the hand.
+function faceFit(){
+  if(!face) return 'none';
+  const vw=vid.videoWidth||640, vh=vid.videoHeight||480, a=face[454], b=face[234];
+  const fw = Math.hypot((a.x-b.x)*vw, (a.y-b.y)*vh)/vw, cx=(a.x+b.x)/2, my=face[13].y;
+  if(fw<.2) return 'far'; if(fw>.46) return 'near';
+  if(cx<.3 || cx>.7 || my<.32 || my>.72) return 'move';
+  return 'ok';
+}
+const FIT = {none:'Show me your face 🙂', far:'Come closer 🔍', near:'Move back a little 👋', move:'Move to the middle 🎯', ok:'Perfect! Hold still ✨'};
+async function frameUp(){
+  framing = true; $('#fSkip').style.display='';
+  let okAt = 0;
+  while(run && framing){
+    if(faceFit()==='ok'){ okAt = okAt || performance.now(); if(performance.now()-okAt > 900) break; } else okAt = 0;
+    await new Promise(r => setTimeout(r,100));
+  }
+  framing = false; $('#fSkip').style.display='none';
 }
 function stop(){
   run=false; $('#cd').classList.remove('on');
@@ -969,14 +1256,18 @@ function detect(now){
   const u = nrm(sub(L(10),L(152)));    // up the face
   const fw = len(sub(L(454),L(234)))||mw*2.5;
   let best=null, bd=1e9;
-  (hr.landmarks||[]).forEach(H => {
+  // In a fist grip the handle lies along the knuckles (pinky to index) and the head sticks out past the index finger.
+  // The 2D knuckle line shortens when the brush points at the camera, so the head estimate shortens with it.
+  const kx = {2.2:1.25, 2.6:1.55, 3:1.85}[S.set.blen] || 1.55;
+  (hr.landmarks||[]).forEach((H,hi) => {
     const p5=px(H[5]), p17=px(H[17]), d=sub(p5,p17), hl=len(d), dn=nrm(d);
-    const head = {x:p5.x+dn.x*hl*1.5, y:p5.y+dn.y*hl*1.5};
+    const head = {x:p5.x+dn.x*hl*kx, y:p5.y+dn.y*hl*kx};
     const hc = {x:(px(H[0]).x+px(H[5]).x+px(H[9]).x+px(H[17]).x)/4, y:(px(H[0]).y+px(H[5]).y+px(H[9]).y+px(H[17]).y)/4};
     const dist = len(sub(hc,c))/fw;
-    if(dist<bd){ bd=dist; best={head, hc}; }
+    if(dist<bd){ bd=dist; best={head, hc, W:hr.worldLandmarks?.[hi]}; }
   });
   if(best && bd>2.2) best=null;
+  if(best) handAt = now;
   dbg.hand = !!best; dbg.H = best ? {x:best.hc.x/vw, y:best.hc.y/vh} : null;
   // balls: search around the hand (or the mouth), skip the lips
   let M=null;
@@ -993,7 +1284,7 @@ function detect(now){
     else h={x:best.hc.x, y:best.hc.y}; // brush points at the camera
     mover = M;
   } else if(M && axis && now-axis.t<1500){ h={x:M.x+axis.x, y:M.y+axis.y}; mover=M; }
-  else if(best){ h={x:best.head.x*0.75+best.hc.x*0.25, y:best.head.y*0.75+best.hc.y*0.25}; mover=best.hc; }
+  else if(best){ h=best.head; mover=best.hc; }
   else return false;
   const v = sub(h,c), lx = dot(v,r)/mw, ly = dot(v,u)/mw;
   headPt = {x:h.x/vw, y:h.y/vh};
@@ -1002,7 +1293,13 @@ function detect(now){
   let path=0; for(let i=1;i<hist.length;i++) path += Math.hypot(hist[i].x-hist[i-1].x, hist[i].y-hist[i-1].y);
   const span = hist.length>1 ? (hist[hist.length-1].t-hist[0].t)/1000 : 1;
   speedNow = dbg.speed = path/Math.max(span,.25);
+  featNow = best && best.W ? feat(best, h, c, r, u, fw) : null;
   if(Math.abs(lx)>3.5 || ly>2.4 || ly<-2.8) return false;
+  if(S.teach.length>=48 && mode!=='teach'){
+    if(!featNow) return speedNow > NEED[S.set.sens];  // no hand: keep the last zone
+    zoneNow = dbg.zone = knnZone(featNow);
+    return speedNow > NEED[S.set.sens];
+  }
   if(side==='f'){ if(lx>0.55) side='l'; else if(lx<-0.55) side='r'; }
   else if(side==='l'){ if(lx<0.3) side = lx<-0.55?'r':'f'; }
   else { if(lx>-0.3) side = lx>0.55?'l':'f'; }
@@ -1011,6 +1308,31 @@ function detect(now){
   return speedNow > NEED[S.set.sens];
 }
 const NEED = [0, .12, .22, .35];
+// One hand sample: where the hand and the head estimate are (face widths from the mouth, in the face's own axes),
+// and how the hand is turned (3D directions of the knuckles, the fingers and the palm, from the hand model).
+function feat(b, h, c, r, u, fw){
+  const rel = p => { const v=sub(p,c); return [dot(v,r)/fw, dot(v,u)/fw]; }, W=b.W;
+  const d3 = (a,o) => { const x=a.x-o.x, y=a.y-o.y, z=a.z-o.z, l=Math.hypot(x,y,z)||1; return [x/l,y/l,z/l]; };
+  const kn=d3(W[5],W[17]), fg=d3(W[9],W[0]);
+  const nm=[kn[1]*fg[2]-kn[2]*fg[1], kn[2]*fg[0]-kn[0]*fg[2], kn[0]*fg[1]-kn[1]*fg[0]], nl=Math.hypot(...nm)||1;
+  return [...rel(b.hc).map(x=>x*2), ...rel(h), ...kn, ...fg, ...nm.map(x=>x/nl)];
+}
+// Compare a sample with the lesson: the 7 closest lesson samples vote. Votes fade over about half a second.
+function knnZone(f){
+  const top = S.teach.map(a => { let d=0; for(let i=0;i<NF;i++){ const e=a[i+1]-f[i]; d+=e*e; } return [d,a[0]]; }).sort((x,y)=>x[0]-y[0]).slice(0,7);
+  ZONES.forEach(z => zsc[z] = (zsc[z]||0)*.6);
+  const sv = {}; top.forEach(([,si]) => { const id=SID[si]; zsc[id.slice(0,2)] += 1/7; sv[id] = (sv[id]||0)+1; });
+  const z = ZONES.reduce((a,b) => zsc[b]>zsc[a] ? b : a, ZONES[0]);
+  secNow = Object.keys(sv).filter(id => id.startsWith(z)).sort((a,b) => sv[b]-sv[a])[0] || null;
+  return z;
+}
+function teachDone(){
+  const per = {}; teachBuf.forEach(a => (per[a[0]] = per[a[0]] || []).push(a));
+  const good = Object.values(per).filter(l => l.length>=3).length;
+  if(good < 12){ toParents(); toast('The camera did not see the hand well. Try again in brighter light.'); return; }
+  S.teach = Object.values(per).flatMap(l => { const k=Math.max(1,l.length/12); return Array.from({length:Math.min(12,l.length)}, (_,i) => l[Math.floor(i*k)]); });
+  save(); toParents(); toast('Lesson saved! Try “Check tracking”.');
+}
 
 function loop(now){
   if(!run) return;
@@ -1018,14 +1340,28 @@ function loop(now){
   if(!timerOnly && faceLM && vid.readyState>=2 && now-lastDet>=66){
     lastDet=now;
     try{ if(detect(now)) lastActive=now; }catch(e){ console.warn(e); }
+    if(mode==='teach' && lastTick && featNow && elapsed()%WIN > 1.2) teachBuf.push([SID.indexOf(target()), ...featNow.map(x => Math.round(x*100)/100)]);
   }
   const active = timerOnly ? true : now-lastActive < 600;
   let cur=null;
-  if(lastTick){
+  if(lastTick && mode==='test'){ lastTick = now; }
+  else if(lastTick && mode==='teach'){
+    const dt = Math.min(.25,(now-lastTick)/1000); lastTick = now; const tg = target();
+    if(now-handAt < 300){ prog[tg]+=dt; cur=tg; }
+    left -= dt; const nx = target(); if(nx!==lastSec){ if(lastSec) beep([523,784],.09); lastSec=nx; }
+    if(left<=0){ stop(); teachDone(); return; }
+  }
+  else if(lastTick && !guided()){ // free play: any zone, in any order
+    const dt = Math.min(.25,(now-lastTick)/1000); lastTick = now;
+    if(active && zoneNow){ const id = ZSURF(zoneNow).map(s => zoneNow+'-'+s).find(i => prog[i]<T); if(id){ prog[id]+=dt; cur=id; } }
+    left -= dt;
+    if(left<=0 || SECS.every(i => prog[i]>=T)){ finish(); return; }
+  }
+  else if(lastTick){
     const dt = Math.min(.25,(now-lastTick)/1000); lastTick = now;
     const tg = target();
     // only brushing in the guided zone counts; the surface is guided, not detected
-    if(active && (timerOnly || zoneNow===tg.slice(0,2))){ prog[tg]+=dt; cur=tg; }
+    if(S.set.credit==='auto' || (active && (timerOnly || zoneNow===tg.slice(0,2)))){ prog[tg]+=dt; cur=tg; }
     left -= dt;
     const nx = target(); if(nx!==lastSec){ if(lastSec) beep([523,784],.09); lastSec=nx; }
     if(left<=0){ finish(); return; }
@@ -1039,7 +1375,7 @@ function draw(now, active, cur){
   if(!timerOnly && vid.readyState>=2){ ctx.translate(W,0); ctx.scale(-1,1); ctx.drawImage(vid,g.ox,g.oy,g.dw,g.dh); }
   ctx.restore();
   if(timerOnly){ ctx.fillStyle='#0b1340'; ctx.fillRect(0,0,W,H); }
-  const tgt = target(), tz = tgt && tgt.slice(0,2);
+  const tgt = guided() ? target() : null, tz = tgt && tgt.slice(0,2);
   if(face){
     const P = i => g.toS(face[i]);
     const lc=P(454), rc=P(234), ex=nrm(sub(rc,lc)), ang=Math.atan2(ex.y,ex.x);
@@ -1055,7 +1391,11 @@ function draw(now, active, cur){
     });
     ctx.restore();
   }
-  if(S.set.dbg && !timerOnly){
+  if(framing){ // face guide
+    const rx=.16*g.dw, ok=faceFit()==='ok'; ctx.save(); ctx.setLineDash(ok?[]:[18,12]); ctx.lineWidth=6; ctx.strokeStyle= ok ? '#4be39b' : 'rgba(255,255,255,.8)';
+    ctx.beginPath(); ctx.ellipse(W/2, g.oy+g.dh*.42, rx, rx*1.3, 0, 0, 7); ctx.stroke(); ctx.restore();
+  }
+  if((S.set.dbg || mode==='test') && !timerOnly){
     (dbg.balls||[]).forEach(b => { const q=g.toS(b); ctx.fillStyle=SHOW[b.k]; ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(q.x,q.y,11,0,7); ctx.fill(); ctx.stroke(); });
     [[dbg.H,'#39d0ff'],[headPt,'#ffc93c']].forEach(([p,col]) => { if(!p) return; const q=g.toS(p); ctx.fillStyle=col; ctx.beginPath(); ctx.arc(q.x,q.y,12,0,7); ctx.fill(); });
     const yes=b=>b?'✓':'✗', found=new Set((dbg.balls||[]).map(b=>b.k));
@@ -1063,13 +1403,21 @@ function draw(now, active, cur){
     $('#trackline').textContent = `Face ${yes(dbg.face)}  Hand ${yes(dbg.hand)}  Balls ${S.balls.map((b,i)=>b.s.length? b.n[0]+yes(found.has(i)) : '').filter(Boolean).join(' ')||'not set up'}\n`
       + `Zone ${dbg.zone? ZNAME[dbg.zone] : '–'}  Motion ${(dbg.speed||0).toFixed(2)} / need ${NEED[S.set.sens]}  ${active?'BRUSHING':''}`;
   } else $('#trackline').style.display='none';
-  const s = Math.max(0,Math.ceil(left)); $('#clock').textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
-  paintMouth(prog, T, cur || tgt, now, false, !!cur);
+  const s = Math.max(0,Math.ceil(left)); $('#clock').textContent = mode==='test' ? 'Test' : `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  const testSec = mode==='test' && zoneNow ? (secNow || ZSURF(zoneNow).map(x=>zoneNow+'-'+x)[0]) : null;
+  paintMouth(prog, T, cur || tgt || testSec, now, false, !!cur);
   let say;
-  const rem = WIN - (elapsed() % WIN), nextSec = SECS[SECS.indexOf(tgt)+1];
-  $('#secB').style.width = (lastTick ? (1-rem/WIN)*100 : 0)+'%';
-  if(!lastTick) say = 'Get ready! 🚀';
+  const rem = WIN - (elapsed() % WIN), nextSec = tgt && SECS[SECS.indexOf(tgt)+1], fit = timerOnly ? 'ok' : faceFit();
+  const zf = z => { const ids=ZSURF(z).map(x=>z+'-'+x); return ids.reduce((a,id)=>a+Math.min(1,prog[id]/T),0)/ids.length; };
+  $('#secB').style.width = (!lastTick ? 0 : tgt ? (1-rem/WIN)*100 : zoneNow && mode!=='test' ? zf(zoneNow)*100 : 0)+'%';
+  if(framing) say = FIT[fit];
+  else if(mode==='test') say = !face ? FIT.none : zoneNow && now-lastActive<600 ? ZNAME[zoneNow] + (secNow ? ' · '+SURF[secNow[3]] : '') : 'Brush anywhere';
+  else if(!lastTick) say = 'Get ready! 🚀';
   else if(nextSec && rem<1.6) say = 'Next! ➜';
+  else if(fit==='far' || fit==='near') say = FIT[fit];
+  else if(!timerOnly && !face) say = FIT.none;
+  else if(mode==='teach') say = now-handAt<300 ? 'Learning… ✨' : 'Brush the ring 🪥';
+  else if(!tgt) say = cur ? 'Star power! ⭐' : active && zoneNow && zf(zoneNow)>=1 ? 'All shiny here! Find a dark tooth 🦷' : 'Brush any teeth ✨';
   else if(!timerOnly && !face) say='Show me your face 🙂';
   else if(cur) say = 'Star power! ⭐';
   else if(active && zoneNow) say = 'Move to the ring! ✨';
@@ -1383,7 +1731,7 @@ function finish(){
   const k = liveStreak();
   const gems = Math.round(cov*S.set.len*1.2) + stars*20 + (stars? Math.min(k,10)*5 : 0);
   S.gems += gems; S.stars += stars;
-  if(cov>=.4) S.sessions.push({d:day(), h:new Date().getHours(), s:stars, c:Math.round(cov*100)});
+  if(cov>=.4) S.sessions.push({d:day(), h:new Date().getHours(), s:stars, c:Math.round(cov*100), ...(mode==='free'&&!timerOnly?{f:1}:{})});
   if(S.sessions.length>2000) S.sessions = S.sessions.slice(-2000);
   let tr = null;
   if(stars>=1){ S.lvl++; const t2=trip(S.lvl-1), reached = t2.step===LV-1; if(reached) S.gems += 500; tr = {reached, p:t2.p, step:t2.step+1}; }
