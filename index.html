@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- If you edit the main script, update its sha256 hash in this policy. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-6TCFwWIWfNNc6w9eQb8/KRBZG8O+gbiOoph51REYT7E=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-GxBhMC6qUV21i52NcgaRuvxbayttDS6/9shBd3fpvMU=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -379,7 +379,7 @@ h2{font-size:20px;line-height:1.15;margin:14px 0 6px;letter-spacing:-.01em}
 .timer-ring .tr-bg{stroke:rgba(255,255,255,.18)}
 .timer-ring .tr-fg{stroke:var(--cyan);transition:stroke-dashoffset .25s linear,stroke .25s}
 .timer-pill.urgent .tr-fg{stroke:var(--gold)}
-.timer-pill.urgent{border-color:rgba(255,208,67,.65);animation:timerPulse .8s ease-in-out infinite}
+.timer-pill.urgent{border-color:rgba(255,208,67,.65);animation:timerPulse 1.6s ease-in-out infinite}
 @keyframes timerPulse{50%{transform:scale(1.04)}}
 .timer-txt{font-size:21px;font-weight:900;font-variant-numeric:tabular-nums;min-width:46px;text-align:center;line-height:1}
 
@@ -401,6 +401,7 @@ h2{font-size:20px;line-height:1.15;margin:14px 0 6px;letter-spacing:-.01em}
   font-size:17px;line-height:1.15;font-weight:900;
   box-shadow:0 8px 22px rgba(0,0,0,.45);transition:border-color .22s,box-shadow .22s;
 }
+.say-pill.slow{border-color:rgba(255,154,60,.95);background:rgba(110,45,0,.9);box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 18px rgba(255,154,60,.4)}
 .say-pill.hot{border-color:rgba(69,232,160,.8);box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 18px rgba(69,232,160,.28)}
 .say-mouth{width:44px;height:28px;flex-shrink:0}
 .secbar{
@@ -906,7 +907,7 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
       <div class="stat-box"><span class="stat-ic f"><svg class="ico-md" viewBox="0 0 24 24"><path d="M12.5 2c1.2 4.2-2.2 6.2-2.2 9.4 0 1.7 1.3 2.8 2.8 2.8 2 0 3.2-1.8 2.8-4.5 2.7 1.9 4.1 4.6 4.1 7.2 0 4.2-3.5 7.1-8 7.1s-8-3-8-7.4c0-3.7 2.4-7.4 8.5-14.6z" fill="#ff8f3c"/></svg></span><div><small>Streak</small><b id="resK">0</b></div></div>
       <div class="stat-box"><span class="stat-ic c"><svg class="ico-md" viewBox="0 0 24 24"><path d="M12 3c4.2 0 7 2.5 7 6.5 0 4-1.8 11-4 11-1.6 0-2-3.2-3-3.2s-1.4 3.2-3 3.2c-2.2 0-4-7-4-11C5 5.5 7.8 3 12 3z" fill="#45e8a0"/></svg></span><div><small>Teeth clean</small><b id="resC">0%</b></div></div>
     </div>
-    <div class="card dbl-card" id="resDbl" style="display:none"><b style="font-size:17px;color:#ffe47a">Morning &amp; Night Bonus!</b><div class="note" style="color:#fff;margin-top:3px">Second brush today: +150 gems treasure!</div></div>
+    <div class="card dbl-card" id="resDbl" style="display:none"><b id="resDblT" style="font-size:17px;color:#ffe47a">Morning &amp; Night Bonus!</b><div class="note" id="resDblN" style="color:#fff;margin-top:3px">Second brush today: +150 gems treasure!</div></div>
     <div class="card trip" id="resL" style="display:none"></div>
     <div class="card" id="resM" style="display:none"></div>
     <div class="res-actions">
@@ -1039,6 +1040,7 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
         <label class="f">Voice coach <input id="pVoice" type="checkbox"></label>
         <label class="f">Tracking overlay <input id="pDbg" type="checkbox"></label>
         <label class="f">Magik hall of fame <input id="pMagik" type="checkbox"></label>
+        <label class="f">Slow-down warning <select id="pSlow"><option value="on">On</option><option value="sens">Sensitive</option><option value="off">Off</option></select></label>
         <label class="f">3D quality <select id="pGfx"><option value="auto">Auto</option><option value="high">High</option><option value="low">Low (battery)</option></select></label>
         <label class="f">Brush length <select id="pBlen"><option value="2.2">Short</option><option value="2.6">Normal</option><option value="3">Long</option></select></label>
       </div>
@@ -1079,7 +1081,7 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
       </div>
 
       <div style="margin-top:14px"><button class="btn red" id="pReset" style="width:100%">Reset <span class="pWho"></span>'s progress</button></div>
-      <div class="ver-foot">Starbrush · Version 7.0 · Private on-device app</div>
+      <div class="ver-foot">Starbrush · Version 7.4 · Private on-device app</div>
     </div>
   </div>
 </section>
@@ -1096,7 +1098,7 @@ const ZONES = ['ul','uf','ur','ll','lf','lr'];
 const ZNAME = {ul:'Top, your left',uf:'Top front',ur:'Top, your right',ll:'Bottom, your left',lf:'Bottom front',lr:'Bottom, your right'};
 
 /* ---------- saved state ---------- */
-const DEF = {v:1,lvl:0,name:'Cadet',gems:0,stars:0,setup:false,magik:false,streak:0,lastDay:null,dblDay:null,sessions:[],earned:{},mask:'none',owned:['none','helmet'],teeth:'classic',cannon:'star',ownT:['classic'],ownC:['star'],balls:BALL_NAMES.map(n=>({n,s:[]})),set:{len:120,sens:2,dbg:false,blen:2.6,music:true,voice:true,play:'guided',credit:'always'},teach:[]};
+const DEF = {v:1,lvl:0,name:'Cadet',gems:0,stars:0,setup:false,magik:false,streak:0,lastDay:null,dblDay:null,triDay:null,sessions:[],earned:{},mask:'none',owned:['none','helmet'],teeth:'classic',cannon:'star',ownT:['classic'],ownC:['star'],balls:BALL_NAMES.map(n=>({n,s:[]})),set:{len:120,sens:2,dbg:false,blen:2.6,music:true,voice:true,play:'guided',credit:'always'},teach:[]};
 const NF = 13; // numbers in one hand sample (see feat)
 let S;
 // Every value that comes from storage or a backup code is checked and rebuilt here.
@@ -1127,14 +1129,14 @@ const TEETH = [
 ];
 // [id, name, gems, main color, trim color, shot, seconds between shots, model, arc of the shot]
 const CANNONS = [
- ['star','Star shooter',0,0x7a4dff,0xffc93c,'star',.12,'std',.45],
- ['cannon','Cannon',300,0x2c2c34,0x9a9aa8,'ball',.24,'iron',.7],
- ['bubble','Bubble blaster',450,0x39d0ff,0xe8fbff,'bubble',.11,'std',.3],
- ['hose','Fire hose',750,0xd8261c,0xffc93c,'water',.035,'hose',.12],
- ['heart','Heart launcher',1200,0xff5fa2,0xffffff,'heart',.14,'std',.45],
- ['snow','Snowball launcher',1800,0xbfe8ff,0x3a6ad8,'snow',.18,'iron',.6],
- ['laser','Laser blaster',3000,0x2b2f6b,0x39f0ff,'laser',.06,'laser',0],
- ['rainbow','Rainbow ray',6000,0xf4f4ff,0xff5fa2,'rainbow',.06,'laser',.1],
+ ['star','Star shooter',0,0x7a4dff,0xffc93c,'star',.32,'std',.45],
+ ['cannon','Cannon',300,0x2c2c34,0x9a9aa8,'ball',.5,'iron',.7],
+ ['bubble','Bubble blaster',450,0x39d0ff,0xe8fbff,'bubble',.3,'std',.3],
+ ['hose','Fire hose',750,0xd8261c,0xffc93c,'water',.22,'hose',.12],
+ ['heart','Heart launcher',1200,0xff5fa2,0xffffff,'heart',.34,'std',.45],
+ ['snow','Snowball launcher',1800,0xbfe8ff,0x3a6ad8,'snow',.45,'iron',.6],
+ ['laser','Laser blaster',3000,0x2b2f6b,0x39f0ff,'laser',.26,'laser',0],
+ ['rainbow','Rainbow ray',6000,0xf4f4ff,0xff5fa2,'rainbow',.24,'laser',.1],
 ];
 const OLD_IDS = {lava:'monster', dino:'jungle', fire:'cannon', note:'snow', bolt:'laser'}; // items from version 5
 const TEETH_IDS = TEETH.map(t=>t[0]), CANNON_IDS = CANNONS.map(c=>c[0]);
@@ -1148,7 +1150,7 @@ function clean(o){
   if(!o || typeof o!=='object') return d;
   d.name = typeof o.name==='string' && o.name.trim() ? o.name.trim().slice(0,20) : 'Cadet';
   d.gems = Math.round(num(o.gems,0,1e9,0)); d.stars = Math.round(num(o.stars,0,1e9,0)); d.streak = Math.round(num(o.streak,0,1e5,0));
-  d.lastDay = DAY_RE.test(o.lastDay) ? o.lastDay : null; d.dblDay = DAY_RE.test(o.dblDay) ? o.dblDay : null; d.lvl = Math.round(num(o.lvl,0,1e5,0)); d.setup = !!o.setup; d.magik = !!o.magik;
+  d.lastDay = DAY_RE.test(o.lastDay) ? o.lastDay : null; d.dblDay = DAY_RE.test(o.dblDay) ? o.dblDay : null; d.triDay = DAY_RE.test(o.triDay) ? o.triDay : null; d.lvl = Math.round(num(o.lvl,0,1e5,0)); d.setup = !!o.setup; d.magik = !!o.magik;
   d.sessions = Array.isArray(o.sessions) ? o.sessions.filter(x => x && DAY_RE.test(x.d)).slice(-2000).map(x => ({d:x.d, h:Math.round(num(x.h,0,23,0)), s:Math.round(num(x.s,0,3,0)), c:Math.round(num(x.c,0,100,0)), ...(x.f?{f:1}:{})})) : [];
   if(o.earned && typeof o.earned==='object') for(const [k,v] of Object.entries(o.earned)) if(/^[a-z0-9]{1,8}$/.test(k) && DAY_RE.test(v)) d.earned[k]=v;
   if(Array.isArray(o.owned)) d.owned = [...new Set(['none','helmet', ...o.owned.filter(x => MASK_IDS.includes(x))])];
@@ -1161,7 +1163,7 @@ function clean(o){
   if(Array.isArray(o.balls)) d.balls.forEach((b,i) => { const ob=o.balls[i]; if(ob && Array.isArray(ob.s)) b.s = ob.s.filter(Array.isArray).slice(-8).map(smp); });
   else if(Array.isArray(o.colors)) o.colors.filter(Array.isArray).slice(0,4).forEach((c,i) => d.balls[i].s = [smp(c)]);
   const t = o.set && typeof o.set==='object' ? o.set : {};
-  d.set = {len:[120,150,180].includes(+t.len)?+t.len:120, sens:[1,2,3].includes(+t.sens)?+t.sens:2, dbg:!!t.dbg, blen:[2.2,2.6,3].includes(+t.blen)?+t.blen:2.6, music:t.music!==false, voice:t.voice!==false, play:t.play==='free'?'free':'guided', gfx:['high','low'].includes(t.gfx)?t.gfx:'auto', credit:t.credit==='camera'?'camera':(t.credit==='motion'&&t.cv>=3)?'motion':'always', cv:3};
+  d.set = {len:[120,150,180].includes(+t.len)?+t.len:120, sens:[1,2,3].includes(+t.sens)?+t.sens:2, dbg:!!t.dbg, blen:[2.2,2.6,3].includes(+t.blen)?+t.blen:2.6, music:t.music!==false, voice:t.voice!==false, play:t.play==='free'?'free':'guided', gfx:['high','low'].includes(t.gfx)?t.gfx:'auto', slow:['sens','off'].includes(t.slow)?t.slow:'on', credit:t.credit==='camera'?'camera':(t.credit==='motion'&&t.cv>=3)?'motion':'always', cv:3};
   if(Array.isArray(o.teach)) d.teach = o.teach.filter(a => Array.isArray(a) && a.length===NF+1 && a.every(x => typeof x==='number' && isFinite(x)) && Number.isInteger(a[0]) && a[0]>=0 && a[0]<16)
     .slice(0,400).map(a => a.map((x,i) => i ? Math.round(Math.max(-9,Math.min(9,x))*100)/100 : x));
   return d;
@@ -1475,14 +1477,14 @@ function openParents(){
   document.querySelectorAll('.pWho').forEach(el => el.textContent = S.name);
   $('#pDel').style.display = ROOT.kids.length>1 ? '' : 'none'; $('#pAdd').style.display = ROOT.kids.length<MAX_KIDS ? '' : 'none';
   $('#pName').value=S.name; $('#pGems').value=S.gems; $('#pStars').value=S.stars; $('#pStreak').value=liveStreak();
-  $('#pLen').value=S.set.len; $('#pSens').value=S.set.sens; $('#pDbg').checked=S.set.dbg; $('#pVoice').checked=S.set.voice!==false; $('#pMagik').checked=!!S.magik; $('#pBlen').value=String(S.set.blen); $('#pGfx').value=S.set.gfx; $('#pPlay').value=S.set.play; $('#pCredit').value=S.set.credit; $('#pTeachS').textContent = S.teach.length ? `Lesson done (${S.teach.length} hand samples).` : 'No lesson yet.'; { const n=S.balls.filter(b=>b.s.length).length; $('#pBalls').textContent = n ? `Set up: ${n} of 4 balls.` : 'Not set up.'; } $('#pCode').value='';
+  $('#pLen').value=S.set.len; $('#pSens').value=S.set.sens; $('#pDbg').checked=S.set.dbg; $('#pVoice').checked=S.set.voice!==false; $('#pMagik').checked=!!S.magik; $('#pBlen').value=String(S.set.blen); $('#pGfx').value=S.set.gfx; $('#pSlow').value=S.set.slow; $('#pPlay').value=S.set.play; $('#pCredit').value=S.set.credit; $('#pTeachS').textContent = S.teach.length ? `Lesson done (${S.teach.length} hand samples).` : 'No lesson yet.'; { const n=S.balls.filter(b=>b.s.length).length; $('#pBalls').textContent = n ? `Set up: ${n} of 4 balls.` : 'Not set up.'; } $('#pCode').value='';
 }
 $('#pHowTog').onclick = () => { const b=$('#pHowBody'), open=b.style.display==='none'; b.style.display=open?'':'none'; $('#pHowTog').classList.toggle('open', open); sfxTap(680); };
 $('#pSave').onclick = () => {
   S.name = $('#pName').value.trim()||'Cadet';
   S.gems = Math.max(0, parseInt($('#pGems').value)||0); S.stars = Math.max(0, parseInt($('#pStars').value)||0);
   const k = Math.max(0, parseInt($('#pStreak').value)||0); if(k!==liveStreak()){ S.streak=k; S.lastDay = k ? (S.lastDay===day() ? day() : yday()) : null; }
-  S.set.len=+$('#pLen').value; S.set.sens=+$('#pSens').value; S.set.dbg=$('#pDbg').checked; S.set.voice=$('#pVoice').checked; S.magik=$('#pMagik').checked; S.set.blen=+$('#pBlen').value; { const gx=$('#pGfx').value; if(gx!==S.set.gfx) gfxSave(0); S.set.gfx=['high','low'].includes(gx)?gx:'auto'; } S.set.play=$('#pPlay').value==='free'?'free':'guided'; S.set.credit=['camera','always'].includes($('#pCredit').value)?$('#pCredit').value:'motion';
+  S.set.len=+$('#pLen').value; S.set.sens=+$('#pSens').value; S.set.dbg=$('#pDbg').checked; S.set.voice=$('#pVoice').checked; S.magik=$('#pMagik').checked; S.set.blen=+$('#pBlen').value; S.set.slow=['sens','off'].includes($('#pSlow').value)?$('#pSlow').value:'on'; { const gx=$('#pGfx').value; if(gx!==S.set.gfx) gfxSave(0); S.set.gfx=['high','low'].includes(gx)?gx:'auto'; } S.set.play=$('#pPlay').value==='free'?'free':'guided'; S.set.credit=['camera','always'].includes($('#pCredit').value)?$('#pCredit').value:'motion';
   checkMedals(); save(); refresh(); toast('Saved');
 };
 $('#pCopy').onclick = async () => {
@@ -1635,20 +1637,20 @@ function stopConfetti(){ cancelAnimationFrame(confRaf); confRaf=0; confParts=[];
 /* ---------- music: two original tunes, played with Web Audio (no audio files) ---------- */
 // One token per eighth note. "-" holds the note before it, "." is a rest. Bars are split by "|".
 const SONGS = {
-  menu: { bpm:100, vol:.16, lead:'triangle', bell:true,
+  menu: { bpm:90, vol:.16, lead:'triangle', bell:true,
     chords:'C Am F G C Am F C',
     mel:'E5 G5 C6 G5 A5 G5 E5 . | C5 E5 A5 E5 G5 - E5 . | F5 A5 C6 A5 D6 C6 A5 . | G5 - B5 - D6 - . . |' +
         'E5 G5 C6 G5 A5 G5 E5 C5 | D5 E5 G5 E5 A5 - G5 . | F5 E5 D5 F5 E5 D5 B4 D5 | C5 - - - . . . .',
     bass:'R . 5 . R . 5 .', stab:'. . x . . . x .',
     k:'x . . . x . . .', s:'. . x . . . x .', h:'. x . x . x . x', sv:.25 },
-  brush: { bpm:132, vol:.14, lead:'square', bell:false,
+  brush: { bpm:100, vol:.13, lead:'triangle', bell:false,
     chords:'Am F C G Am F C G F G Am G F G Am E',
     mel:'A4 . C5 E5 A5 . G5 E5 | F5 . E5 F5 A5 . G5 F5 | E5 . D5 E5 G5 . E5 C5 | D5 . B4 D5 G5 - - . |' +
         'A4 . C5 E5 A5 . G5 E5 | F5 . E5 F5 A5 . C6 A5 | G5 . E5 G5 C6 . B5 G5 | D5 E5 F5 G5 B5 - - . |' +
         'A5 - C6 - A5 - G5 . | B5 - D6 - B5 - G5 . | C6 - B5 A5 E5 - A5 . | B5 A5 G5 D5 G5 - - . |' +
         'A5 - C6 - A5 - G5 . | B5 - D6 - B5 - D6 . | E6 - D6 C6 B5 - A5 . | G#5 - B5 - E6 - - .',
     bass:'R O R O R O R O', stab:'. x . x . x . x',
-    k:'x . x . x . x .', s:'. . x . . . x .', h:'x x x x x x x x', sv:.55 },
+    k:'x . . . x . . .', s:'. . x . . . x .', h:'x . x . x . x .', sv:.4 },
 };
 const CHORD = {C:['C4','E4','G4'], Am:['A3','C4','E4'], F:['F3','A3','C4'], G:['G3','B3','D4'], E:['E3','G#3','B3']};
 const BASSROOT = {C:'C3', Am:'A2', F:'F2', G:'G2', E:'E2'};
@@ -2009,6 +2011,19 @@ function thumb(kind, id){
   S.teeth=keep.teeth; S.cannon=keep.cannon; equipMouth();
   return thumbCache[key] = url;
 }
+// A point on the brushed surface that moves across all teeth of one section, there and back, about every 3 seconds.
+function swayAim(id, t){
+  const ar = id[0], z = id.slice(0,2), sf = id[3];
+  M3.zt = M3.zt || {};
+  const list = M3.zt[z] = M3.zt[z] || M3.teeth.filter(T => T.ar===ar && ar + (T.k<3 ? 'f' : T.sd<0 ? 'l' : 'r') === z).sort((a,b) => a.sd*(a.k+.5) - b.sd*(b.k+.5));
+  if(!list.length) return M3.holes[id].s.getWorldPosition(new THREE.Vector3());
+  const spot = T => { const o = new THREE.Vector3(Math.sin(T.m.rotation.y), 0, Math.cos(T.m.rotation.y)), p = T.m.position.clone();
+    if(sf==='o') p.addScaledVector(o, T.d/2 + .04); else if(sf==='i') p.addScaledVector(o, -(T.d/2 + .04)); else p.y += (ar==='u' ? -1 : 1)*(T.h/2 + .04);
+    return p; };
+  const u = (1 - Math.cos(t*2.1))/2*(list.length-1), i = Math.min(list.length-2, Math.floor(u));
+  const p = list.length===1 ? spot(list[0]) : spot(list[i]).lerp(spot(list[i+1]), u-i);
+  return M3.arches[ar].localToWorld(p);
+}
 function resetStars(){
   if(!M3.ok) return;
   Object.values(M3.stuck).flat().forEach(s => s.parent?.remove(s)); M3.stuck={};
@@ -2023,10 +2038,10 @@ function stickPos(id){ // a random point on one surface of a section, in jaw coo
   else { p.y += up ? -.2 : .2; p.addScaledVector(n,(Math.random()-.5)*.3); }
   return p;
 }
-function stick(id, f){ // the star lands and stays on the tooth
+function stick(id, f, at){ // the star lands and stays on the tooth (at: where the shot hit, in world space)
   const list = M3.stuck[id] = M3.stuck[id] || [];
   if(list.length >= Math.ceil(f*14)) return;
-  const s = new THREE.Sprite(M3.stuckMat[id[0]]); s.position.copy(stickPos(id)); s.userData.r=.14+Math.random()*.1; s.userData.ph=Math.random()*7;
+  const s = new THREE.Sprite(M3.stuckMat[id[0]]); s.position.copy(at ? M3.arches[id[0]].worldToLocal(at.clone()) : stickPos(id)); s.userData.r=.14+Math.random()*.1; s.userData.ph=Math.random()*7;
   s.scale.setScalar(s.userData.r); M3.arches[id[0]].add(s); list.push(s);
 }
 function pew(){ if(!AC) return; const t=AC.currentTime, o=AC.createOscillator(), g=AC.createGain(); o.type='sine'; o.frequency.setValueAtTime(1500,t); o.frequency.exponentialRampToValueAtTime(520,t+.09);
@@ -2040,7 +2055,7 @@ function paintMouth(prog, T, focus, now, idle, shoot=false){
     m.color.setRGB(c[0],c[1],c[2]);
     let e = f>=.5 ? (f-.5)/.5*.55 : 0; if(f>=1) e = .7+.25*Math.sin(t*4+id.length);
     m.emissive.setRGB(e, e*.78, e*.3);
-    if(id===focus && f<1 && !idle){ const p=.35+.35*Math.sin(t*6); m.emissive.r+=p*.3; m.emissive.g+=p*.9; m.emissive.b+=p*1.2; }
+    if(id===focus && f<1 && !idle){ const p=.35+.35*Math.sin(t*3); m.emissive.r+=p*.3; m.emissive.g+=p*.9; m.emissive.b+=p*1.2; }
     const h = holes[id]; const vis = f<1; h.s.visible = vis;
     if(vis){ h.s.scale.setScalar(id===focus ? (.3+.52*(1-f))*(1+.1*Math.sin(t*5.5)) : .2+.14*(1-f)); h.s.material.opacity = id===focus ? 1 : .82; h.s.material.rotation = Math.sin(t*3.2+id.length)*.18; }
     if(f>=1 && !M3.done[id]){ M3.done[id]=true; burst(h.s.getWorldPosition(new THREE.Vector3())); if(!idle){ sfxSectionDone(); popPraise(); } }
@@ -2078,18 +2093,19 @@ function paintMouth(prog, T, focus, now, idle, shoot=false){
   cannon.scale.setScalar(.62);
   if(tgtOn){
     const tw = holes[focus].s.getWorldPosition(new THREE.Vector3()), f=Math.min(1,(prog[focus]||0)/T);
-    ring.position.copy(tw); ring.scale.setScalar(1.35*(1+.12*Math.sin(t*6))); ring.material.rotation = t*.7;
+    ring.position.copy(tw); ring.scale.setScalar(1.35*(1+.1*Math.sin(t*3))); ring.material.rotation = t*.7;
     ring.material.color.set(f>=1 ? 0xffd040 : 0x7fe8ff);
     if(guideBrush){
       const zi=zoneInfo[focus.slice(0,2)], tg=new THREE.Vector3(zi.n.z,0,-zi.n.x);
-      guideBrush.position.copy(tw).addScaledVector(cf, -.32).addScaledVector(tg, Math.sin(t*7)*.28).addScaledVector(cu, .22 + Math.cos(t*14)*.04);
-      guideBrush.material.rotation = -.15 + Math.sin(t*7)*.18;
+      guideBrush.position.copy(tw).addScaledVector(cf, -.32).addScaledVector(tg, Math.sin(t*3.2)*.2).addScaledVector(cu, .22 + Math.cos(t*3.2)*.09);  // slow small circles, about 2 seconds each
+      guideBrush.material.rotation = -.15 + Math.sin(t*3.2)*.1;
       guideBrush.material.opacity = shoot ? .5 : .92;
     }
-    cannon.updateMatrixWorld(); barrel.position.set(0,.1,0); barrel.lookAt(tw); barrel.translateZ(-M3.kick*.18);
+    const aim = swayAim(focus, t);  // the cannon sweeps back and forth over every tooth of the section
+    cannon.updateMatrixWorld(); barrel.position.set(0,.1,0); barrel.lookAt(aim); barrel.translateZ(-M3.kick*.18);
     if(shoot && M3.cool<=0){
-      M3.cool=SHOT[6]; M3.kick=1; if(M3.nShot++ % 2 === 0) pew();
-      const from = tip.getWorldPosition(new THREE.Vector3()), to = tw.clone().add(new THREE.Vector3().randomDirection().multiplyScalar(.2));
+      M3.cool=SHOT[6]; M3.kick=1; M3.nShot++; pew();
+      const from = tip.getWorldPosition(new THREE.Vector3()), to = aim.clone().add(new THREE.Vector3().randomDirection().multiplyScalar(.06));
       const s = new THREE.Sprite(M3.shotMats[M3.nShot % M3.shotMats.length]); s.renderOrder=6; s.scale.setScalar(.38); s.position.copy(from); M3.scene.add(s);
       M3.shots.push({s, from, to, u:0, id:focus});
     }
@@ -2099,12 +2115,12 @@ function paintMouth(prog, T, focus, now, idle, shoot=false){
   M3.shots = M3.shots.filter(b => { b.u += dt/.3; const u=Math.min(1,b.u);
     b.s.position.lerpVectors(b.from,b.to,u); b.s.position.y += Math.sin(u*Math.PI)*SHOT[8];
     if(u<1) return true;
-    M3.scene.remove(b.s); stick(b.id, Math.min(1,(prog[b.id]||0)/T));
+    M3.scene.remove(b.s); stick(b.id, Math.min(1,(prog[b.id]||0)/T), b.to);
     b.n = (M3.nHit = (M3.nHit||0)+1);
     if(M3.nShot % 3 === 0) sfxPop(.9+Math.random()*.4);
-    if(SHOT[6]>=.08 || b.n%3===0) for(let i=0;i<2;i++){ const p=new THREE.Sprite(new THREE.SpriteMaterial({map:M3.starTex, transparent:true, depthWrite:false})); p.position.copy(b.to); p.scale.setScalar(.16); M3.scene.add(p);
+    if(SHOT[6]>=.2 || b.n%2===0) for(let i=0;i<2;i++){ const p=new THREE.Sprite(new THREE.SpriteMaterial({map:M3.starTex, transparent:true, depthWrite:false})); p.position.copy(b.to); p.scale.setScalar(.16); M3.scene.add(p);
       M3.bursts.push({s:p, v:new THREE.Vector3().randomDirection().multiplyScalar(1.2), life:.35, l0:.35}); }
-    if((M3.foams||[]).length<(GFX ? 12 : 26) && (SHOT[6]>=.08 || b.n%2===0)){ const fm=new THREE.Sprite(new THREE.SpriteMaterial({map:M3.foamTex, transparent:true, depthWrite:false})); fm.position.copy(b.to).add(new THREE.Vector3().randomDirection().multiplyScalar(.16));
+    if((M3.foams||[]).length<(GFX ? 12 : 26) && (SHOT[6]>=.2 || b.n%2===0)){ const fm=new THREE.Sprite(new THREE.SpriteMaterial({map:M3.foamTex, transparent:true, depthWrite:false})); fm.position.copy(b.to).add(new THREE.Vector3().randomDirection().multiplyScalar(.16));
       fm.userData.r=.16+Math.random()*.16; fm.scale.setScalar(fm.userData.r); M3.scene.add(fm);
       M3.foams.push({s:fm, v:new THREE.Vector3((Math.random()-.5)*.4,.3+Math.random()*.4,(Math.random()-.5)*.4), life:.85, l0:.85}); }
     return false; });
@@ -2113,7 +2129,7 @@ function paintMouth(prog, T, focus, now, idle, shoot=false){
   if(M3.bgPlanetSphere) M3.bgPlanetSphere.rotation.y += dt*.18;
   if(M3.bgMoonPivot) M3.bgMoonPivot.rotation.y += dt*.65;
   // stars that stuck to the teeth twinkle
-  Object.values(M3.stuck).forEach(list => list.forEach(s => s.scale.setScalar(s.userData.r*(.8+.3*Math.sin(t*5+s.userData.ph)))));
+  Object.values(M3.stuck).forEach(list => list.forEach(s => s.scale.setScalar(s.userData.r*(.85+.2*Math.sin(t*2.5+s.userData.ph)))));
   // star bursts
   M3.bursts = M3.bursts.filter(b => { b.life-=dt; b.s.position.addScaledVector(b.v,dt); b.s.material.opacity=Math.max(0,b.life/(b.l0||1.2)); if(b.life<=0){ M3.scene.remove(b.s); b.s.material.dispose(); return false; } return true; });
   M3.R.render(M3.scene, cam);
@@ -2210,6 +2226,22 @@ $('#fSkip').onclick = () => { sfxTap(720); framing = false; };
 function toParents(){ show.keep=true; show('parents'); show.keep=false; openParents(); }
 
 let totalLen = 120;
+/* ---------- slow-down warning ----------
+   The hand (or the brush balls) speed comes from tracking, in face widths per second, relative to the face.
+   Gentle circles measure about 1; fast scrubbing measures 2 or more. When it stays too fast for 1 second,
+   the cannon stops, the message says "Slow down!" and the voice coach says it too. The teeth still fill in Automatic mode. */
+const FAST = {on:2.0, sens:1.6};
+let handSpd = 0, handSpdAt = 0, spdAvg = 0, fastT = 0, tooFast = false, fastSaid = 0, slowLast = 0;
+function slowWatch(now){
+  const dt = slowLast ? Math.min(.25,(now-slowLast)/1000) : 0; slowLast = now;
+  const lim = FAST[S.set.slow];
+  if(!lim || timerOnly || !lastTick || mode==='teach' || mode==='test'){ spdAvg = 0; fastT = 0; tooFast = false; return; }
+  const k = 1-Math.exp(-dt/.35);  // smooth over about a third of a second, at any frame rate
+  spdAvg = now-handSpdAt < 400 ? spdAvg + (handSpd-spdAvg)*k : spdAvg*(1-k);
+  fastT = spdAvg > lim ? fastT + dt : Math.max(0, fastT - dt*2);
+  tooFast = tooFast ? fastT > .2 : fastT > 1;
+  if(tooFast && now-fastSaid > 7000){ fastSaid = now; sayVoice('Slow down! Nice gentle circles.'); }
+}
 async function begin(){
   const myId = ++runId;
   const len = totalLen = mode==='teach' ? SECS.length*3.5 : S.set.len;
@@ -2436,6 +2468,7 @@ function detect(now){
   let path=0; for(let i=1;i<hist.length;i++) path += Math.hypot(hist[i].x-hist[i-1].x, hist[i].y-hist[i-1].y);
   const span = hist.length>1 ? (hist[hist.length-1].t-hist[0].t)/1000 : 1;
   speedNow = dbg.speed = path/Math.max(span,.25);
+  handSpd = speedNow; handSpdAt = now;
   featNow = best && best.W ? feat(best, h, c, r, u, fw) : null;
   const inMouthBox = Math.abs(lx)<=4.0 && ly<=2.6 && ly>=-3.2;
   if(inMouthBox){
@@ -2491,7 +2524,7 @@ function loop(now){
     try{ if(detect(now)) lastActive=now; }catch(e){ console.warn(e); }
     if(mode==='teach' && lastTick && featNow && elapsed()%WIN > 1.2) teachBuf.push([SID.indexOf(target()), ...featNow.map(x => Math.round(x*100)/100)]);
   }
-  gfxWatch(now, det);
+  gfxWatch(now, det); slowWatch(now);
   const grace = (mode==='guided' && S.set.credit==='motion') ? 1050 : 600;
   const active = timerOnly ? true : now-lastActive < grace;
   let cur=null;
@@ -2506,12 +2539,12 @@ function loop(now){
     const dt = Math.min(.25,(now-lastTick)/1000); lastTick = now;
     if(active && zoneNow){ const id = ZSURF(zoneNow).map(s => zoneNow+'-'+s).find(i => prog[i]<T); if(id){ prog[id]+=dt; cur=id; } }
     left -= dt;
-    if(left<=0 || SECS.every(i => prog[i]>=T)){ finish(); return; }
+    if(left<=0){ finish(); return; }  // keep the full brushing time, even when every tooth is clean
   }
   else if(lastTick){
     const dt = Math.min(.25,(now-lastTick)/1000); lastTick = now;
     const tg = target();
-    const ok = S.set.credit==='always' || (S.set.credit==='motion' && active) || (active && (timerOnly || zoneNow===tg.slice(0,2)));
+    const ok = S.set.credit==='always' || (!tooFast && ((S.set.credit==='motion' && active) || (active && (timerOnly || zoneNow===tg.slice(0,2)))));
     if(ok){ prog[tg]+=dt; cur=tg; }
     left -= dt;
     const nx = target(); if(nx!==lastSec){ if(lastSec){ beep([523,784],.09); announceSec(nx, lastSec); } else announceSec(nx, null); lastSec=nx; }
@@ -2603,7 +2636,7 @@ function draw(now, active, cur){
     const cw=mw*.62, ch=mw*.42;
     [['ul',-1,-1],['uf',0,-1],['ur',1,-1],['ll',-1,1],['lf',0,1],['lr',1,1]].forEach(([z,i,j]) => {
       const x=i*cw-cw/2, y=j>0?2:-ch-2, done=ZSURF(z).every(s=>prog[z+'-'+s]>=T);
-      ctx.lineWidth=Math.max(2,mw*.03); ctx.strokeStyle = z===zoneNow&&active ? '#39d0ff' : z===tz ? `rgba(255,255,255,${.4+.4*Math.sin(now/160)})` : 'rgba(255,255,255,.25)';
+      ctx.lineWidth=Math.max(2,mw*.03); ctx.strokeStyle = z===zoneNow&&active ? '#39d0ff' : z===tz ? `rgba(255,255,255,${.4+.4*Math.sin(now/320)})` : 'rgba(255,255,255,.25)';
       ctx.fillStyle = done ? 'rgba(255,214,90,.4)' : z===zoneNow&&active ? 'rgba(57,208,255,.3)' : 'rgba(0,0,0,0)';
       ctx.beginPath(); ctx.roundRect(x+2,y,cw-4,ch,ch*.3); ctx.fill(); ctx.stroke();
     });
@@ -2654,7 +2687,8 @@ function draw(now, active, cur){
     $('#trackline').style.display='';
     const needSpd = mode==='guided'&&S.set.credit==='motion' ? NEED[S.set.sens]*.55 : NEED[S.set.sens];
     $('#trackline').textContent = `Face ${yes(dbg.face)}  Hand ${yes(dbg.hand)}  Balls ${S.balls.map((b,i)=>b.s.length? b.n[0]+yes(found.has(i)) : '').filter(Boolean).join(' ')||'not set up'}\n`
-      + `Zone ${dbg.zone? ZNAME[dbg.zone] : '–'}  Motion ${(dbg.speed||0).toFixed(2)} / need ${needSpd.toFixed(2)}  ${active?'BRUSHING':''}`;
+      + `Zone ${dbg.zone? ZNAME[dbg.zone] : '–'}  Motion ${(dbg.speed||0).toFixed(2)} / need ${needSpd.toFixed(2)}  ${active?'BRUSHING':''}\n`
+      + `Hand speed ${spdAvg.toFixed(2)} / too fast at ${FAST[S.set.slow] ? FAST[S.set.slow].toFixed(1) : 'off'}  ${tooFast?'SLOW DOWN':''}`;
   } else $('#trackline').style.display='none';
   const s = Math.max(0,Math.ceil(left)); $('#clock').textContent = mode==='test' ? 'Test' : `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
   const frac = mode==='test' ? 1 : Math.max(0, Math.min(1, left/Math.max(1,totalLen)));
@@ -2668,7 +2702,7 @@ function draw(now, active, cur){
     });
   }
   const testSec = mode==='test' && zoneNow ? (secNow || ZSURF(zoneNow).map(x=>zoneNow+'-'+x)[0]) : null;
-  paintMouth(prog, T, cur || tgt || testSec, now, false, !!cur);
+  paintMouth(prog, T, cur || tgt || testSec, now, false, !!cur && !tooFast);
   let say;
   const rem = WIN - (elapsed() % WIN), nextSec = tgt && SECS[SECS.indexOf(tgt)+1], fit = timerOnly ? 'ok' : faceFit();
   const faceOk = timerOnly || face || (now - faceGraceAt < 900);
@@ -2680,13 +2714,14 @@ function draw(now, active, cur){
   else if(nextSec && rem<1.6) say = 'Switch next';
   else if(fit==='far' || fit==='near') say = FIT[fit];
   else if(!faceOk) say = FIT.none;
+  else if(tooFast) say = 'Slow down! 🐢 Gentle circles';
   else if(mode==='teach') say = now-handAt<300 ? 'Learning…' : 'Brush the glowing ring';
-  else if(!tgt) say = cur ? 'Star power!' : active && zoneNow && zf(zoneNow)>=1 ? 'Sparkly! Find a dark tooth' : 'Brush any teeth';
+  else if(!tgt) say = SECS.every(i => prog[i]>=T) ? 'All sparkly! Keep brushing gently' : cur ? 'Star power!' : active && zoneNow && zf(zoneNow)>=1 ? 'Sparkly! Find a dark tooth' : 'Brush any teeth';
   else if(cur) say = 'Star power!';
   else if(active && zoneNow) say = 'Follow the glowing ring';
   else say = 'Brush the glowing ring';
   $('#say').textContent = say;
-  $('#sayPill').classList.toggle('hot', !!cur);
+  $('#sayPill').classList.toggle('hot', !!cur && !tooFast); $('#sayPill').classList.toggle('slow', tooFast);
   $('#camGlow').classList.toggle('on', !!cur && !framing && !!lastTick);
   updateMiniMouth(!framing && lastTick && mode!=='test' ? (cur || tgt) : null);
 }
@@ -3188,13 +3223,16 @@ function finish(){
   const cov = SECS.reduce((a,id)=>a+Math.min(prog[id],T),0)/(SECS.length*T);
   const stars = cov>=.95?3:cov>=.7?2:cov>=.4?1:0;
   const today=day();
-  const isSecondToday = cov>=.4 && S.dblDay!==today && S.sessions.some(x=>x.d===today);
+  const doneToday = S.sessions.filter(x=>x.d===today).length;   // missions today with 1 star or more, before this one
+  const isSecondToday = cov>=.4 && S.dblDay!==today && doneToday>=1;
+  const isThirdToday = cov>=.4 && !isSecondToday && S.triDay!==today && doneToday>=2;  // once a day, for the third mission
   if(cov>=.4){
     if(S.lastDay!==today){ S.streak = S.lastDay===yday() ? S.streak+1 : 1; S.lastDay=today; }
   }
   const k = liveStreak();
-  const dblBonus = isSecondToday ? 150 : 0;
+  const dblBonus = isSecondToday ? 150 : isThirdToday ? 200 : 0;
   if(isSecondToday) S.dblDay = today;
+  if(isThirdToday) S.triDay = today;
   const gems = Math.round(cov*S.set.len*1.2) + stars*20 + (stars? Math.min(k,10)*5 : 0) + dblBonus;
   S.gems += gems; S.stars += stars;
   if(cov>=.4) S.sessions.push({d:today, h:new Date().getHours(), s:stars, c:Math.round(cov*100), ...(mode==='free'&&!timerOnly?{f:1}:{})});
@@ -3205,7 +3243,9 @@ function finish(){
   show('result'); const pct = Math.round(cov*100); $('#resC').textContent = pct+'%'; $('#resCleanBadge').textContent = pct+'% clean';
   $('#resT').textContent = (tr && tr.reached) ? `Landed on ${PLANETS[tr.p].name}!` : stars===3 ? 'Perfect mission!' : stars ? 'Mission complete!' : 'Mission too short';
   $('#resSt').textContent='+'+stars; $('#resK').textContent = k+(k===1?' day':' days');
-  $('#resDbl').style.display = isSecondToday ? '' : 'none';
+  $('#resDbl').style.display = (isSecondToday || isThirdToday) ? '' : 'none';
+  $('#resDblT').textContent = isThirdToday ? 'Triple Brush Bonus!' : 'Morning & Night Bonus!';
+  $('#resDblN').textContent = isThirdToday ? 'Third brush today: +200 gems treasure!' : 'Second brush today: +150 gems treasure!';
   const g0=performance.now();
   const countUp = now => { const u=Math.min(1,(now-g0)/900); $('#resG').textContent = '+'+Math.round(gems*u).toLocaleString(); if(u<1) requestAnimationFrame(countUp); };
   requestAnimationFrame(countUp);
