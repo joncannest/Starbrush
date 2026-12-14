@@ -3,366 +3,1084 @@
 <head>
 <meta charset="utf-8">
 <!-- If you edit the main script, update its sha256 hash in this policy. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/aT2ESPWy4W5IjeBSAfZV+3tlmtEBZEaZcC4E3CNM4o=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-6TCFwWIWfNNc6w9eQb8/KRBZG8O+gbiOoph51REYT7E=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Starbrush">
-<meta name="theme-color" content="#0b1340">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#070c2b">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <title>Starbrush</title>
 <style>
-/* VOICE: joyful, tactile space mission control for a 5-year-old astronaut
-   IDEA: a magical space station where brushing away cosmic sugar-bugs lights up the galaxy
-   PICTURE: live mirror camera above a glossy 3D mouth with foam bubbles, cannons & friendly planets
-   COLOUR and TYPE: deep space nebula, sunny gold, cosmic cyan, bubble pink; rounded playful type
-   LAYOUT: one full-screen view at a time, big tactile candy buttons, zero clutter */
-:root{--bg:#091038;--bg2:#15236b;--panel:#1c2c84;--panel2:#25389e;--ink:#fff;--mute:#b8c4ff;--gold:#ffd043;--cyan:#43dcff;--pink:#ff62a8;--green:#4be8a0;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:700 17px/1.4 ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
-button{font:inherit;color:inherit;border:0;cursor:pointer}
+/* Native iOS cosmic craft: frosted glass chrome, tactile spring physics, zero clutter */
+:root{
+  --bg:#070c2b; --bg2:#131f63; --panel:#182670; --panel2:#22348f;
+  --glass:rgba(16,25,74,.74); --glass2:rgba(255,255,255,.11); --glass-hi:rgba(255,255,255,.18);
+  --line:rgba(170,200,255,.16); --line-hi:rgba(190,220,255,.28);
+  --ink:#f8faff; --mute:#a9b8f5; --mute2:#7b8cc9;
+  --gold:#ffd043; --gold2:#ff9c1a; --cyan:#43dcff; --pink:#ff5fa8; --green:#45e8a0; --red:#ff5277;
+  --sat:env(safe-area-inset-top, 0px); --sab:env(safe-area-inset-bottom, 0px);
+  --sal:env(safe-area-inset-left, 0px); --sar:env(safe-area-inset-right, 0px);
+  --spring:cubic-bezier(.34,1.45,.64,1); --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{
+  margin:0;height:100%;height:100dvh;background:var(--bg);color:var(--ink);
+  font:700 16px/1.38 ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Arial Rounded MT Bold",system-ui,sans-serif;
+  overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;
+  touch-action:manipulation;-webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 #spaceBg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-.view{position:fixed;inset:0;z-index:1;display:none;flex-direction:column;padding:calc(var(--sat) + 10px) 16px calc(var(--sab) + 14px);background:radial-gradient(120% 70% at 50% 0%,rgba(44,68,185,.52) 0%,rgba(9,16,56,.78) 65%);overflow-y:auto}
-.view.on{display:flex}
-.hud{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);border-radius:99px;padding:5px 13px;font-weight:800;font-size:18px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.22)}
-.pill.g{color:#ffd6ea}.pill.s{color:var(--gold)}.pill.f{color:#ffb677}
-.hud .sp{flex:1}
-.pill.pbtn{background:rgba(255,255,255,.15);font:inherit;font-size:18px;color:#fff;cursor:pointer;padding:6px 11px;transition:transform .12s}
-.pill.pbtn:active{transform:scale(.92)}
-.ico{width:20px;height:20px;flex-shrink:0;display:inline-block;vertical-align:middle}
-.ico-lg{width:34px;height:34px;display:block}
-.back{width:48px;height:48px;border-radius:50%;background:linear-gradient(#ffe36e,#ffb820);color:#5a3600;font-size:28px;font-weight:900;box-shadow:0 5px 0 #b47c06,0 8px 16px rgba(0,0,0,.35);display:grid;place-items:center;transition:transform .12s}
-.back:active{transform:translateY(3px);box-shadow:0 2px 0 #b47c06}
-h1{font-size:38px;line-height:1.05;margin:6px 0 0;text-align:center;text-shadow:0 3px 0 rgba(8,12,48,.6)}
-.brand-title{font-size:42px;letter-spacing:-.01em;background:linear-gradient(180deg,#fff9d6 0%,#ffd043 58%,#ff9a3c 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 0 #0a103d)}
-h2{font-size:26px;line-height:1.1;margin:18px 0 8px}
-.sub{color:var(--mute);text-align:center;margin:2px 0 0;font-weight:600}
-.big{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:440px;margin:0 auto;padding:16px 20px;border-radius:26px;background:linear-gradient(180deg,#ffe46b 0%,#ffb71f 100%);color:#4a2b00;font-size:28px;font-weight:900;box-shadow:0 7px 0 #b57704,0 14px 28px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.65);transition:transform .12s,box-shadow .12s}
-.big::after{content:"";position:absolute;left:14px;right:14px;top:4px;height:36%;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0));pointer-events:none}
-.big:active{transform:translateY(4px);box-shadow:0 3px 0 #b57704,0 6px 14px rgba(0,0,0,.3)}
-.big.pulse{animation:ctaPulse 2.4s ease-in-out infinite}
-@keyframes ctaPulse{0%,100%{box-shadow:0 7px 0 #b57704,0 14px 28px rgba(0,0,0,.4),0 0 0 0 rgba(255,208,67,.45)}50%{box-shadow:0 7px 0 #b57704,0 14px 32px rgba(255,208,67,.45),0 0 0 12px rgba(255,208,67,0)}}
-.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:440px;width:100%;margin:14px auto 0}
-.tile{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1.5px solid rgba(160,190,255,.22);border-radius:22px;padding:11px 6px;font-weight:800;font-size:14px;box-shadow:0 5px 0 #0c1452,0 8px 16px rgba(0,0,0,.28);display:flex;flex-direction:column;align-items:center;gap:5px;transition:transform .12s}
-.tile:active{transform:translateY(3px);box-shadow:0 2px 0 #0c1452}
-.tile-ic{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 3px 0 rgba(0,0,0,.25)}
-.tile-ic.med{background:linear-gradient(135deg,#ffd95e,#ff8d3b)}
-.tile-ic.msk{background:linear-gradient(135deg,#ff7ac6,#a84dff)}
-.tile-ic.map{background:linear-gradient(135deg,#4ee8ff,#2a7bff)}
-.tile-ic.par{background:linear-gradient(135deg,#7ef2b8,#27a880)}
-.link{background:none;color:var(--mute);text-decoration:underline;margin:10px auto 0;font-size:15px;min-height:44px}
-/* brush view */
-#brush{padding:0;background:#04071a}
-#cv{position:absolute;left:0;top:0;width:100%;height:56%}
-.m3{position:absolute;left:0;right:0;bottom:0;height:44%;background:#060820;overflow:hidden;border-top:3px solid rgba(120,210,255,.35);box-shadow:0 -8px 24px rgba(0,0,0,.5)}
-.m3 canvas,.m3r canvas{display:block}
-.m3r{flex-shrink:0;height:min(38vh,280px);border-radius:24px;overflow:hidden;max-width:440px;width:100%;margin:0 auto;background:#060820;border:2px solid rgba(140,185,255,.25);box-shadow:0 10px 26px rgba(0,0,0,.45)}
-.trackline{position:absolute;left:10px;right:10px;top:calc(var(--sat) + 66px);white-space:pre-wrap;font:600 13px/1.35 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.65);border-radius:12px;padding:6px 10px}
-.slot{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--panel);border-radius:16px;padding:8px 10px;border:3px solid transparent;font-size:15px;min-width:74px}
-.slot.sel{border-color:var(--gold)}
-.slot i{width:30px;height:30px;border-radius:50%;border:4px solid}
-.slot small{color:var(--mute);font-size:12px}
-#vid{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-.top{position:absolute;left:0;right:0;top:0;padding:calc(var(--sat) + 10px) 14px 0;display:flex;align-items:center;gap:10px;z-index:3}
-.timer{font-size:34px;font-weight:900;background:rgba(11,19,64,.82);border:2px solid rgba(120,200,255,.35);border-radius:22px;padding:3px 16px;min-width:106px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.4)}
-.secbar{position:absolute;left:18%;right:18%;top:calc(56% - 16px);height:12px;border-radius:99px;background:rgba(11,19,64,.75);border:1.5px solid rgba(255,255,255,.28);overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.4)}
-.secbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#43dcff,#ffd043,#ff62a8);border-radius:99px;transition:width .08s linear}
-.say{position:absolute;left:12px;right:12px;top:calc(56% - 70px);display:flex;align-items:center;justify-content:center;gap:8px;pointer-events:none;z-index:3}
-.say-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(11,19,64,.86);border:2px solid rgba(255,255,255,.28);border-radius:99px;padding:5px 14px;font-size:19px;line-height:1.15;font-weight:900;text-shadow:0 2px 4px rgba(0,0,0,.6);box-shadow:0 4px 14px rgba(0,0,0,.45)}
-.say-mouth{width:46px;height:30px;flex-shrink:0}
-.dbl-card{background:linear-gradient(135deg,rgba(255,208,67,.25),rgba(255,98,168,.22));border:2px solid rgba(255,208,67,.65);text-align:center}
-.eq-badge{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:800;padding:4px 10px;border-radius:99px;width:fit-content}
-.eq-badge.on{background:rgba(75,232,160,.22);color:#7bffbe;border:1px solid rgba(75,232,160,.5)}
-.eq-badge.own{background:rgba(67,220,255,.18);color:#9ceeff;border:1px solid rgba(67,220,255,.4)}
-.eq-badge.lock{background:rgba(255,255,255,.1);color:var(--mute);border:1px solid rgba(255,255,255,.18)}
-.praise{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%) scale(.4);font-size:32px;font-weight:900;color:#ffe66d;text-shadow:0 4px 0 #8a4300,0 8px 20px rgba(0,0,0,.65);pointer-events:none;opacity:0;z-index:4;white-space:nowrap}
-.praise.pop{animation:praisePop .95s cubic-bezier(.22,1.3,.36,1) forwards}
-@keyframes praisePop{0%{opacity:0;transform:translate(-50%,-20%) scale(.4)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}70%{opacity:1;transform:translate(-50%,-62%) scale(1)}100%{opacity:0;transform:translate(-50%,-85%) scale(.9)}}
-.cover{position:absolute;inset:0;display:none;place-items:center;text-align:center;background:rgba(9,16,56,.9);backdrop-filter:blur(6px);padding:24px;z-index:5}
-.cover.on{display:grid}
-.count{font-size:140px;font-weight:900;color:var(--gold);text-shadow:0 8px 0 #9a5d00,0 16px 32px rgba(0,0,0,.5);animation:popIn .45s cubic-bezier(.2,1.4,.4,1)}
-@keyframes popIn{from{transform:scale(.4);opacity:.2}to{transform:scale(1);opacity:1}}
-#fSkip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 18px);z-index:4}
-.bar{width:min(80vw,320px);height:20px;border-radius:99px;background:#1d2b7a;border:2px solid rgba(255,255,255,.2);overflow:hidden;margin:14px auto}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green));border-radius:99px}
-/* results */
-#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8;display:none}
-.stars{display:flex;justify-content:center;gap:14px;margin:10px 0 14px}
-.stars .st-wrap{width:76px;height:76px;filter:grayscale(1) brightness(.45);transform:scale(.55);transition:transform .45s cubic-bezier(.2,1.5,.4,1),filter .35s}
-.stars .st-wrap.on{filter:drop-shadow(0 0 14px rgba(255,208,67,.8));transform:scale(1)}
-.card{background:linear-gradient(180deg,rgba(37,56,158,.92),rgba(24,38,118,.94));border:1.5px solid rgba(160,190,255,.22);border-radius:24px;padding:15px 18px;max-width:440px;width:100%;margin:10px auto;box-shadow:0 6px 0 #0c1452,0 12px 24px rgba(0,0,0,.32)}
-.kv{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:800;padding:3px 0}
-.kv b{color:var(--gold);font-size:22px}
-/* medals */
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:520px;width:100%;margin:0 auto}
-.medal{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:14px;line-height:1.15;font-weight:700}
-.medal i{font-style:normal;display:grid;place-items:center;width:84px;height:84px;border-radius:50%;font-size:42px;background:radial-gradient(circle at 35% 28%,#fffbe0,#ffd85c 45%,#d99518 100%);border:3px solid #fff3b0;box-shadow:inset 0 -5px 0 rgba(120,60,0,.22),0 5px 0 #0c1452,0 8px 16px rgba(0,0,0,.3);margin-bottom:8px;position:relative}
-.medal i::after{content:"";position:absolute;bottom:-14px;width:46px;height:20px;background:linear-gradient(180deg,#43dcff,#1e88e5);clip-path:polygon(0 0,100% 0,100% 100%,75% 70%,50% 100%,25% 70%,0 100%);z-index:-1}
-.medal.lock i{background:radial-gradient(circle at 35% 30%,#4e5bb8,#2a3585);border-color:rgba(160,180,255,.25);filter:grayscale(.75);opacity:.6}
-.medal.lock i::after{background:#2d398f}
-.medal small{color:var(--mute);font-weight:600}
-.sec{max-width:520px;width:100%;margin:0 auto}
-.sec h2{color:var(--cyan);text-align:center;text-shadow:0 2px 0 rgba(0,0,0,.4)}
-.mk{display:flex;flex-direction:column;align-items:center;gap:4px;background:linear-gradient(180deg,var(--panel2),var(--panel));border-radius:22px;padding:12px 6px;font-weight:800;box-shadow:0 5px 0 #0c1452;border:3px solid rgba(160,190,255,.18);transition:transform .12s}
-.mk:active{transform:scale(.96)}
-.mk.sel{border-color:var(--gold);box-shadow:0 5px 0 #0c1452,0 0 18px rgba(255,208,67,.35)}
-.mk b{font-size:40px;line-height:1.1}
-.mk img{width:96px;height:96px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
-.mk.lock img{filter:saturate(.35) brightness(.78)}
-.mshow{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:440px;width:100%;margin:6px auto 4px;text-align:center}
-.mshow canvas{width:min(56vw,230px);height:min(56vw,230px);background:radial-gradient(circle,#3448c7,#121c63 72%);border:3px solid rgba(160,195,255,.3);box-shadow:0 10px 26px rgba(0,0,0,.4);border-radius:50%}
-.mshow b{font-size:24px}.mshow small{color:var(--mute);min-height:20px}
-.mshow .big{font-size:23px;padding:12px;margin-top:6px}.mshow .big:disabled{background:#3b46a8;color:#c9d2ff;box-shadow:0 5px 0 #0e1757}
-.mshow .big:disabled::after{display:none}
-.cadet{display:flex;align-items:center;gap:10px;margin:6px auto 0;background:rgba(255,255,255,.13);border:1.5px solid rgba(255,255,255,.22);border-radius:99px;padding:4px 18px 4px 4px;text-align:left;box-shadow:0 4px 12px rgba(0,0,0,.25);transition:transform .12s}
-.cadet:active{transform:scale(.97)}
-.cadet img{width:56px;height:56px;border-radius:50%;background:radial-gradient(circle,#3448c7,#1b2a80);border:2px solid rgba(255,208,67,.65)}
-.cadet b{display:block;font-size:20px}.cadet small{color:var(--cyan);font-size:13px}
-.btn.dim{background:#2a3a99;color:#fff}
-.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:none;min-height:210px;padding:0;gap:2px}
-.hero canvas{width:min(88vw,390px);height:min(40vh,250px)}
-.hero b{font-size:22px;text-shadow:0 2px 6px rgba(0,0,0,.5)}.hero small{color:var(--cyan);font-size:15px;font-weight:700}
-.buddy-badge{display:flex;align-items:center;justify-content:center;gap:12px;background:rgba(255,255,255,.08);border:1.5px solid rgba(160,190,255,.22);border-radius:22px;padding:10px 14px;margin-bottom:12px}
-.buddy-badge svg{width:64px;height:64px;flex-shrink:0;animation:bob 2.2s ease-in-out infinite}
-#mapWrap{position:relative;width:100%;max-width:440px;margin:6px auto 20px}
-#mapC{display:block;border-radius:24px}
-.me{position:absolute;width:72px;height:72px;border-radius:50%;background:radial-gradient(circle,#3448c7,#1b2a80);border:4px solid var(--gold);box-shadow:0 0 18px rgba(255,208,67,.6);animation:bob 1.4s ease-in-out infinite;pointer-events:none}
-@keyframes bob{50%{transform:translateY(-9px)}}
-.trip{text-align:center}.trip canvas{width:130px;height:130px}.trip b{display:block;font-size:22px}.trip small{color:var(--mute)}
-#who .mk{font-size:20px}#who .mk img{width:110px;height:110px}
-.mk small{color:#ffd1e6}
-/* parents */
-label.f{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;margin:10px 0}
-input,select,textarea{font:inherit;font-size:16px;border-radius:12px;border:1px solid rgba(160,190,255,.22);padding:8px 10px;background:#0e1757;color:#fff;min-height:44px}
-input[type=number]{width:130px;text-align:right}
-input[type=checkbox]{width:28px;height:28px}
-textarea{width:100%;min-height:90px;font-size:13px}
-.btn{background:linear-gradient(180deg,#5be8ff,#26b7eb);color:#05283a;border-radius:16px;padding:9px 16px;font-weight:800;min-height:44px;box-shadow:0 4px 0 #1076a3}
-.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #1076a3}
-.btn.red{background:linear-gradient(180deg,#ff7bb6,#e83c82);color:#3a0018;box-shadow:0 4px 0 #9c1850}
-.hold{position:relative;overflow:hidden}
-.hold i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.35)}
-.note{color:var(--mute);font-size:14px;font-weight:600}
-.toast{position:fixed;left:50%;top:calc(var(--sat) + 70px);transform:translateX(-50%);background:linear-gradient(180deg,#ffe46b,#ffb71f);color:#4a2b00;font-weight:900;padding:10px 22px;border-radius:99px;z-index:10;display:none;box-shadow:0 8px 22px rgba(0,0,0,.45);border:2px solid #fff5b8}
 
-/* equip */
-#equip h1{margin-bottom:6px}
-.eq{padding:8px 14px}
-.eqrow{display:grid;grid-template-columns:48px 96px 48px 1fr;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.15)}
-.eqrow:last-child{border-bottom:0}
-.eqlab{grid-column:1/-1;color:var(--cyan);font-size:15px;font-weight:900;letter-spacing:.08em}
-.eqa{height:60px;background:linear-gradient(180deg,#1a2a80,#0e1757);border:1.5px solid rgba(160,190,255,.22);border-radius:18px;font-size:24px;font-weight:800;color:var(--gold);box-shadow:0 4px 0 #070c3a}
-.eqa:active{transform:translateY(3px);box-shadow:0 1px 0 #070c3a}
-.eqpic{width:96px;height:96px;border-radius:22px;background:radial-gradient(circle,#3448c7,#121c63 72%);border:2px solid rgba(160,190,255,.25);display:grid;place-items:center;overflow:hidden}
-.eqpic img{width:96px;height:96px}
-.eqname{display:flex;flex-direction:column;gap:4px;padding-left:2px}
-.eqname b{font-size:17px;line-height:1.15}
-.eqname small{color:var(--mute);font-size:13px;line-height:1.25}
-.eqname .btn{font-size:14px;padding:4px 10px;min-height:38px;background:linear-gradient(180deg,#ffe46b,#ffb71f);color:#4a2b00;box-shadow:0 3px 0 #b57704}
-.eqname .btn.sure{background:linear-gradient(180deg,#ff7bb6,#e83c82);color:#3a0018;box-shadow:0 3px 0 #9c1850}
-.eqrow.lock .eqpic img{opacity:.85}
-#eqGo{margin-top:12px}
+/* Views & native screen transitions */
+.view{
+  position:fixed;inset:0;z-index:1;display:none;flex-direction:column;
+  background:radial-gradient(125% 68% at 50% -8%,rgba(58,86,216,.44) 0%,rgba(14,22,74,.62) 48%,rgba(7,12,43,.84) 100%);
+  overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;
+  padding:0 0 calc(var(--sab) + 18px);
+}
+.view.on{display:flex;animation:viewIn .32s var(--ease) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.view::-webkit-scrollbar{display:none}
+.inner{width:100%;max-width:440px;margin:0 auto;padding:12px 16px 8px;display:flex;flex-direction:column;gap:12px}
+
+/* Sticky frosted iOS Navigation Bar */
+.nav{
+  position:sticky;top:0;z-index:20;flex-shrink:0;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;
+  padding:calc(var(--sat) + 10px) max(16px,var(--sar)) 10px max(16px,var(--sal));
+  background:rgba(9,15,48,.76);
+  backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);
+  border-bottom:1px solid var(--line);
+}
+.nav-l{display:flex;align-items:center;gap:8px;justify-self:start}
+.nav-r{display:flex;align-items:center;gap:6px;justify-self:end}
+.nav-t{font-size:19px;font-weight:900;letter-spacing:-.01em;text-align:center;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.nav.nav-flex{display:flex;justify-content:space-between}
+.nav.nav-flex .nav-t{text-align:left;font-size:18px}
+
+/* Home single-row HUD (never wraps on 375px+) */
+.home-hud{
+  flex-shrink:0;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;
+  width:100%;max-width:440px;margin:0 auto;
+  padding:calc(var(--sat) + 10px) 14px 4px;
+}
+.home-hud .sp{flex:1;min-width:2px}
+.pill{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(255,255,255,.11);border:1px solid var(--glass-hi);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-radius:999px;padding:5px 10px;
+  font-weight:800;font-size:15px;line-height:1;white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+  box-shadow:0 3px 10px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.pill.g{color:#ffd9ed}.pill.s{color:#ffe47a}.pill.f{color:#ffc182}
+.pill.icbtn{
+  width:34px;height:34px;padding:0;justify-content:center;border-radius:50%;
+  transition:transform .16s var(--spring),background .2s,border-color .2s,opacity .2s;
+}
+.pill.icbtn.on{background:rgba(67,220,255,.2);border-color:rgba(110,230,255,.45);color:#fff}
+.pill.icbtn.off{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12);color:rgba(200,212,255,.48)}
+.pill.icbtn:active{transform:scale(.88)}
+
+/* Icons */
+.ico{width:17px;height:17px;flex-shrink:0;display:inline-block;vertical-align:middle}
+.ico-sm{width:15px;height:15px;flex-shrink:0;display:inline-block}
+.ico-md{width:22px;height:22px;flex-shrink:0;display:inline-block}
+.ico-lg{width:28px;height:28px;display:block}
+
+/* Circular frosted / tactile Back & Action buttons */
+.back{
+  width:40px;height:40px;border-radius:50%;flex-shrink:0;
+  background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);
+  color:#fff;display:grid;place-items:center;
+  box-shadow:0 4px 12px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.22);
+  transition:transform .16s var(--spring),background .15s;
+}
+.back:active{transform:scale(.9);background:rgba(255,255,255,.22)}
+.back.gold{
+  background:linear-gradient(180deg,#ffe46f,#ffb31a);color:#4f2e00;border-color:rgba(255,255,255,.55);
+  box-shadow:0 4px 0 #b57300,0 6px 14px rgba(0,0,0,.35);
+}
+.back.gold:active{transform:translateY(2px) scale(.96);box-shadow:0 2px 0 #b57300}
+
+/* Typography */
+h1{font-size:30px;line-height:1.08;margin:0;text-align:center;letter-spacing:-.02em;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.brand-title{
+  font-size:36px;font-weight:900;letter-spacing:-.025em;margin:2px 0 0;
+  background:linear-gradient(180deg,#fffef2 0%,#ffe066 52%,#ff9f2e 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 3px 0 rgba(9,14,56,.85)) drop-shadow(0 8px 18px rgba(255,190,50,.22));
+}
+h2{font-size:20px;line-height:1.15;margin:14px 0 6px;letter-spacing:-.01em}
+.sub{color:var(--mute);text-align:center;margin:2px 0 0;font-size:14px;font-weight:600}
+.note{color:var(--mute);font-size:13.5px;font-weight:600;line-height:1.42}
+
+/* Primary 3D tactile CTA with animated gloss sheen */
+.big{
+  position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;max-width:440px;margin:0 auto;padding:15px 22px;border-radius:22px;
+  background:linear-gradient(180deg,#ffe878 0%,#ffc029 58%,#ffa614 100%);
+  color:#442600;font-size:21px;font-weight:900;letter-spacing:-.01em;
+  box-shadow:0 5px 0 #b56c00,0 12px 26px rgba(0,0,0,.4),inset 0 2px 1px rgba(255,255,255,.72);
+  transition:transform .14s var(--spring),box-shadow .14s;
+}
+.big::before{
+  content:"";position:absolute;inset:2px 10px auto 10px;height:40%;border-radius:18px;
+  background:linear-gradient(180deg,rgba(255,255,255,.52),rgba(255,255,255,0));pointer-events:none;
+}
+.big::after{
+  content:"";position:absolute;top:-20%;left:-60%;width:38%;height:140%;
+  background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.45) 50%,transparent 100%);
+  transform:skewX(-18deg);pointer-events:none;opacity:0;
+}
+.big.pulse::after{animation:sheen 4.2s ease-in-out infinite;opacity:1}
+@keyframes sheen{0%,72%{left:-60%;opacity:0}78%{opacity:1}100%{left:135%;opacity:0}}
+.big:active{transform:translateY(3px) scale(.985);box-shadow:0 2px 0 #b56c00,0 6px 14px rgba(0,0,0,.34)}
+.big.pulse{animation:ctaGlow 2.8s ease-in-out infinite}
+@keyframes ctaGlow{
+  0%,100%{box-shadow:0 5px 0 #b56c00,0 12px 26px rgba(0,0,0,.4),0 0 0 0 rgba(255,208,67,.35),inset 0 2px 1px rgba(255,255,255,.72)}
+  50%{box-shadow:0 5px 0 #b56c00,0 14px 30px rgba(255,196,45,.36),0 0 0 8px rgba(255,208,67,0),inset 0 2px 1px rgba(255,255,255,.72)}
+}
+.big:disabled{
+  background:rgba(62,76,162,.62);color:rgba(210,220,255,.72);
+  box-shadow:0 4px 0 rgba(12,18,68,.8),inset 0 1px 0 rgba(255,255,255,.14);
+  cursor:default;
+}
+.big:disabled::before,.big:disabled::after{display:none}
+.big:disabled:active{transform:none}
+
+/* Secondary & tinted native buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  background:linear-gradient(180deg,#5ce9ff,#20b4ea);color:#042436;
+  border-radius:15px;padding:9px 16px;font-weight:800;font-size:15px;min-height:42px;
+  box-shadow:0 3px 0 #0d729c,0 6px 14px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .14s var(--spring),box-shadow .14s;
+}
+.btn:active{transform:translateY(2px) scale(.97);box-shadow:0 1px 0 #0d729c}
+.btn.red{background:linear-gradient(180deg,#ff749e,#e0326a);color:#fff;box-shadow:0 3px 0 #8f143c,inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.red:active{box-shadow:0 1px 0 #8f143c}
+.btn.ghost{
+  background:rgba(255,255,255,.11);border:1px solid var(--glass-hi);color:#fff;
+  box-shadow:0 3px 10px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.14);
+}
+.btn.ghost:active{transform:scale(.96);background:rgba(255,255,255,.18)}
+.btn.dim{background:rgba(255,255,255,.1);color:var(--mute);border:1px solid var(--line);box-shadow:none}
+.btn.gold{background:linear-gradient(180deg,#ffe46b,#ffb41c);color:#462700;box-shadow:0 3px 0 #b56c00,inset 0 1px 0 rgba(255,255,255,.6)}
+.btn.sm{min-height:34px;padding:6px 12px;font-size:13.5px;border-radius:12px}
+
+/* Glass Cards */
+.card{
+  background:linear-gradient(180deg,rgba(31,47,128,.82),rgba(19,30,92,.88));
+  border:1px solid var(--line-hi);border-radius:22px;padding:15px 16px;
+  width:100%;max-width:440px;margin:0 auto;
+  box-shadow:0 10px 26px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.14);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+
+/* HOME SCREEN */
+#home{overflow:hidden;justify-content:space-between;padding-bottom:calc(var(--sab) + 12px)}
+.home-top{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 16px}
+.cadet{
+  display:inline-flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,.1);border:1px solid var(--glass-hi);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-radius:999px;padding:4px 14px 4px 4px;text-align:left;
+  box-shadow:0 6px 16px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.16);
+  transition:transform .16s var(--spring),background .15s;
+}
+.cadet:active{transform:scale(.96);background:rgba(255,255,255,.16)}
+.cadet img{
+  width:46px;height:46px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#3d56d8,#15216e);
+  border:2px solid rgba(255,208,67,.75);box-shadow:0 2px 8px rgba(0,0,0,.3);
+}
+.cadet-txt{display:flex;flex-direction:column;gap:1px}
+.cadet b{display:block;font-size:17px;line-height:1.1}
+.cadet small{color:var(--cyan);font-size:12px;font-weight:700;display:flex;align-items:center;gap:3px}
+
+.hero{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:100%;max-width:440px;margin:0 auto;min-height:190px;padding:0 12px;gap:6px;
+}
+.hero canvas{width:min(86vw,350px);height:min(34vh,235px);display:block}
+.hero-chip{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(16,26,80,.72);border:1px solid var(--line-hi);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-radius:999px;padding:7px 14px 7px 16px;
+  box-shadow:0 6px 18px rgba(0,0,0,.26);
+  transition:transform .16s var(--spring);
+}
+.hero:active .hero-chip{transform:scale(.96)}
+.hero-chip-txt{display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+.hero-chip b{font-size:15px;line-height:1.15;color:#fff}
+.hero-chip small{font-size:12px;color:var(--cyan);font-weight:700;line-height:1.2}
+
+.home-foot{width:100%;max-width:440px;margin:0 auto;padding:4px 16px 0;display:flex;flex-direction:column;gap:12px}
+.dock{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;
+  background:rgba(12,20,62,.76);border:1px solid var(--line-hi);border-radius:24px;padding:8px;
+  backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);
+  box-shadow:0 10px 26px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.tile{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:6px 4px;border-radius:16px;font-weight:800;font-size:12px;color:rgba(240,245,255,.92);
+  transition:transform .16s var(--spring),background .15s;
+}
+.tile:active{transform:scale(.92);background:rgba(255,255,255,.08)}
+.tile-ic{
+  width:46px;height:46px;border-radius:15px;display:grid;place-items:center;
+  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.45),0 4px 10px rgba(0,0,0,.3);
+}
+.tile-ic.med{background:linear-gradient(145deg,#ffdf6b,#ff8c2e)}
+.tile-ic.msk{background:linear-gradient(145deg,#ff77c6,#9e46ff)}
+.tile-ic.map{background:linear-gradient(145deg,#4ee8ff,#2674ff)}
+.tile-ic.par{background:linear-gradient(145deg,#78f2b8,#1ea67e)}
+.tile-dot{
+  position:absolute;top:4px;right:calc(50% - 25px);width:11px;height:11px;border-radius:50%;
+  background:var(--gold);border:2px solid #10194e;box-shadow:0 0 8px rgba(255,208,67,.85);
+  display:none;
+}
+.tile-dot.on{display:block;animation:dotPulse 1.8s ease-in-out infinite}
+@keyframes dotPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}
+
+/* SETUP / ONBOARDING */
+#setup{justify-content:center}
+.setup-wrap{
+  width:100%;max-width:420px;margin:auto;
+  padding:calc(var(--sat) + 16px) 18px calc(var(--sab) + 20px);
+  display:flex;flex-direction:column;align-items:center;gap:16px;
+}
+.app-icon-hero{
+  position:relative;width:104px;height:104px;border-radius:26px;overflow:hidden;
+  box-shadow:0 16px 36px rgba(0,0,0,.48),0 0 0 2px rgba(255,255,255,.22),0 0 36px rgba(67,220,255,.28);
+  animation:bob 3.2s ease-in-out infinite;
+}
+.app-icon-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.setup-head{text-align:center;display:flex;flex-direction:column;gap:5px}
+.setup-head h1{font-size:28px}
+.setup-head p{margin:0;color:var(--mute);font-size:14.5px;font-weight:600}
+.disc-btn{
+  display:flex;align-items:center;justify-content:space-between;width:100%;
+  padding:11px 0 2px;margin-top:8px;border-top:1px solid var(--line);
+  color:var(--cyan);font-size:14.5px;font-weight:800;
+}
+.disc-btn svg{transition:transform .22s var(--ease)}
+.disc-btn.open svg{transform:rotate(180deg)}
+
+/* EQUIP / MISSION HANGAR */
+.dest-banner{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:999px;
+  padding:6px 14px;margin:0 auto;font-size:13.5px;font-weight:800;color:var(--mute);
+}
+.dest-banner b{color:#fff}
+.eq-stack{display:flex;flex-direction:column;gap:10px;width:100%}
+.eqcard{
+  background:linear-gradient(180deg,rgba(31,47,128,.82),rgba(19,30,92,.9));
+  border:1px solid var(--line-hi);border-radius:22px;padding:11px 12px;
+  box-shadow:0 8px 20px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.14);
+  touch-action:pan-y;
+}
+.eqcard-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;padding:0 2px}
+.eqcard-lab{font-size:11.5px;font-weight:900;letter-spacing:.1em;color:var(--cyan);text-transform:uppercase}
+.eqcard-idx{font-size:12px;font-weight:700;color:var(--mute2);font-variant-numeric:tabular-nums}
+.eqcard-body{display:grid;grid-template-columns:38px 86px 38px 1fr;align-items:center;gap:8px}
+.eqa{
+  width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:var(--gold);
+  box-shadow:0 3px 10px rgba(0,0,0,.22);transition:transform .14s var(--spring),background .15s;
+}
+.eqa:active{transform:scale(.86);background:rgba(255,255,255,.2)}
+.eqpic{
+  width:86px;height:86px;border-radius:20px;position:relative;overflow:hidden;
+  background:radial-gradient(circle at 50% 40%,#384fd6,#111b5e 76%);
+  border:1.5px solid rgba(165,200,255,.26);display:grid;place-items:center;
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.35);
+}
+.eqpic img{width:100%;height:100%;object-fit:contain;transition:transform .22s var(--spring)}
+.eqcard.lock .eqpic img{opacity:.82}
+.eqname{display:flex;flex-direction:column;gap:5px;padding-left:2px}
+.eqname b{font-size:16.5px;line-height:1.15;color:#fff}
+.eq-badge{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:999px;width:fit-content}
+.eq-badge.on{background:rgba(69,232,160,.18);color:#7bffbe;border:1px solid rgba(69,232,160,.45)}
+.eq-badge.own{background:rgba(67,220,255,.16);color:#9ceeff;border:1px solid rgba(67,220,255,.38)}
+.eq-badge.lock{background:rgba(255,255,255,.09);color:var(--mute);border:1px solid var(--line)}
+.eqname .btn{font-size:13.5px;padding:6px 12px;min-height:36px;border-radius:12px;width:fit-content}
+.eqname .btn.sure{background:linear-gradient(180deg,#ff749e,#e0326a);color:#fff;box-shadow:0 3px 0 #8f143c}
+.sticky-cta{
+  margin-top:auto;padding:10px 16px calc(var(--sab) + 6px);width:100%;max-width:440px;margin-left:auto;margin-right:auto;
+}
+
+/* BRUSH VIEW (Flagship AR Cockpit) */
+#brush{padding:0;background:#04071a;overflow:hidden}
+#cv{position:absolute;left:0;top:0;width:100%;height:55%}
+.cam-glow{
+  position:absolute;left:0;top:0;width:100%;height:55%;pointer-events:none;z-index:2;
+  box-shadow:inset 0 0 0 0 rgba(67,220,255,0);transition:box-shadow .28s var(--ease);
+}
+.cam-glow.on{box-shadow:inset 0 0 38px 4px rgba(69,232,160,.45),inset 0 0 0 3px rgba(69,232,160,.65)}
+.m3{
+  position:absolute;left:0;right:0;bottom:0;height:46%;background:#060820;overflow:hidden;
+  border-top-left-radius:26px;border-top-right-radius:26px;
+  border-top:2px solid rgba(130,210,255,.32);
+  box-shadow:0 -12px 32px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.18);
+  z-index:2;
+}
+.m3 canvas,.m3r canvas{display:block}
+.m3r{
+  position:relative;flex-shrink:0;height:min(32vh,240px);border-radius:24px;overflow:hidden;
+  width:100%;background:#060820;border:1.5px solid var(--line-hi);
+  box-shadow:0 12px 28px rgba(0,0,0,.45);
+}
+.res-badge{
+  position:absolute;top:10px;right:10px;z-index:2;
+  background:rgba(9,15,48,.78);border:1px solid rgba(255,255,255,.22);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-radius:999px;padding:4px 11px;font-size:13px;font-weight:900;color:var(--green);
+}
+.top{
+  position:absolute;left:0;right:0;top:0;
+  padding:calc(var(--sat) + 10px) 14px 0;
+  display:flex;align-items:center;gap:8px;z-index:4;
+}
+.sec-dots{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:3px;
+  background:rgba(8,14,44,.68);border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-radius:999px;padding:7px 9px;max-width:210px;margin:0 auto;
+}
+.sec-dots i{
+  flex:1;height:5px;border-radius:99px;background:rgba(255,255,255,.2);
+  transition:background .25s,transform .25s,box-shadow .25s;
+}
+.sec-dots i.cur{background:var(--cyan);box-shadow:0 0 8px var(--cyan);transform:scaleY(1.35)}
+.sec-dots i.mid{background:rgba(255,255,255,.78)}
+.sec-dots i.ok{background:var(--gold);box-shadow:0 0 6px rgba(255,208,67,.7)}
+.timer-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(8,14,44,.76);border:1.5px solid rgba(140,210,255,.32);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-radius:999px;padding:5px 12px 5px 7px;
+  box-shadow:0 6px 16px rgba(0,0,0,.38);
+}
+.timer-ring{width:26px;height:26px;transform:rotate(-90deg);flex-shrink:0}
+.timer-ring circle{fill:none;stroke-width:3.2;stroke-linecap:round}
+.timer-ring .tr-bg{stroke:rgba(255,255,255,.18)}
+.timer-ring .tr-fg{stroke:var(--cyan);transition:stroke-dashoffset .25s linear,stroke .25s}
+.timer-pill.urgent .tr-fg{stroke:var(--gold)}
+.timer-pill.urgent{border-color:rgba(255,208,67,.65);animation:timerPulse .8s ease-in-out infinite}
+@keyframes timerPulse{50%{transform:scale(1.04)}}
+.timer-txt{font-size:21px;font-weight:900;font-variant-numeric:tabular-nums;min-width:46px;text-align:center;line-height:1}
+
+.trackline{
+  position:absolute;left:12px;right:12px;top:calc(var(--sat) + 58px);z-index:4;
+  white-space:pre-wrap;font:600 12px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;
+  background:rgba(6,10,32,.78);border:1px solid var(--line);border-radius:14px;padding:7px 11px;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.say{
+  position:absolute;left:12px;right:12px;top:calc(54% - 62px);
+  display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:4;
+}
+.say-pill{
+  display:inline-flex;align-items:center;gap:9px;
+  background:rgba(10,16,52,.84);border:1.5px solid rgba(255,255,255,.26);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-radius:999px;padding:6px 15px 6px 11px;
+  font-size:17px;line-height:1.15;font-weight:900;
+  box-shadow:0 8px 22px rgba(0,0,0,.45);transition:border-color .22s,box-shadow .22s;
+}
+.say-pill.hot{border-color:rgba(69,232,160,.8);box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 18px rgba(69,232,160,.28)}
+.say-mouth{width:44px;height:28px;flex-shrink:0}
+.secbar{
+  position:absolute;left:50%;transform:translateX(-50%);top:calc(54% - 5px);
+  width:min(66%,250px);height:8px;border-radius:999px;z-index:4;
+  background:rgba(10,16,52,.85);border:1px solid rgba(255,255,255,.26);
+  overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.5);
+}
+.secbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--gold),var(--pink));border-radius:999px;transition:width .08s linear}
+.praise{
+  position:absolute;left:50%;top:64%;transform:translate(-50%,-50%) scale(.4);
+  font-size:28px;font-weight:900;letter-spacing:-.01em;color:#ffea75;
+  text-shadow:0 4px 0 #7a3b00,0 10px 24px rgba(0,0,0,.65);
+  pointer-events:none;opacity:0;z-index:5;white-space:nowrap;
+}
+.praise.pop{animation:praisePop .95s var(--spring) forwards}
+@keyframes praisePop{
+  0%{opacity:0;transform:translate(-50%,-15%) scale(.45)}
+  26%{opacity:1;transform:translate(-50%,-50%) scale(1.14)}
+  72%{opacity:1;transform:translate(-50%,-62%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-86%) scale(.92)}
+}
+.cover{
+  position:absolute;inset:0;display:none;place-items:center;text-align:center;
+  background:rgba(7,12,43,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  padding:24px;z-index:6;
+}
+.cover.on{display:grid}
+.load-card{
+  width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:12px;
+  background:linear-gradient(180deg,rgba(31,47,128,.82),rgba(17,27,82,.92));
+  border:1px solid var(--line-hi);border-radius:28px;padding:24px 20px;
+  box-shadow:0 18px 42px rgba(0,0,0,.55);
+}
+.load-icon{width:76px;height:76px;border-radius:20px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 0 2px rgba(255,255,255,.2)}
+.load-icon img{width:100%;height:100%;display:block}
+.count-wrap{position:relative;display:grid;place-items:center}
+.count-ring{
+  position:absolute;width:180px;height:180px;border-radius:50%;
+  border:4px solid rgba(255,208,67,.55);animation:cdRing .78s var(--ease) forwards;
+}
+@keyframes cdRing{from{transform:scale(.55);opacity:.9}to{transform:scale(1.55);opacity:0}}
+.count{
+  font-size:128px;font-weight:900;line-height:1;
+  background:linear-gradient(180deg,#fffbe0,#ffd043 58%,#ff941a);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 8px 0 rgba(120,62,0,.85)) drop-shadow(0 18px 34px rgba(0,0,0,.55));
+  animation:popIn .42s var(--spring);
+}
+@keyframes popIn{from{transform:scale(.38);opacity:.1}to{transform:scale(1);opacity:1}}
+#fSkip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 18px);z-index:5}
+.bar{width:100%;height:12px;border-radius:999px;background:rgba(8,14,48,.8);border:1px solid var(--line-hi);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green));border-radius:999px;transition:width .18s var(--ease)}
+
+/* RESULTS & CELEBRATION */
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:25;display:none}
+.stars{display:flex;justify-content:center;gap:14px;margin:2px 0 4px}
+.stars .st-wrap{
+  position:relative;width:68px;height:68px;filter:grayscale(1) brightness(.4);
+  transform:scale(.55);transition:transform .52s var(--spring),filter .38s;
+}
+.stars .st-wrap.on{filter:drop-shadow(0 0 18px rgba(255,208,67,.85));transform:scale(1)}
+.stars .st-wrap:nth-child(2).on{transform:scale(1.14) translateY(-5px)}
+.stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+.stat-box{
+  display:flex;align-items:center;gap:10px;
+  background:linear-gradient(180deg,rgba(31,47,128,.78),rgba(19,30,92,.88));
+  border:1px solid var(--line-hi);border-radius:18px;padding:11px 13px;
+  box-shadow:0 6px 16px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.stat-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex-shrink:0}
+.stat-ic.g{background:rgba(255,95,168,.2);border:1px solid rgba(255,95,168,.35)}
+.stat-ic.s{background:rgba(255,208,67,.2);border:1px solid rgba(255,208,67,.35)}
+.stat-ic.f{background:rgba(255,143,60,.2);border:1px solid rgba(255,143,60,.35)}
+.stat-ic.c{background:rgba(69,232,160,.2);border:1px solid rgba(69,232,160,.35)}
+.stat-box small{display:block;font-size:12px;color:var(--mute);font-weight:700;line-height:1.15}
+.stat-box b{display:block;font-size:20px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;line-height:1.15}
+.dbl-card{
+  background:linear-gradient(135deg,rgba(255,208,67,.24),rgba(255,95,168,.22));
+  border:1.5px solid rgba(255,208,67,.65);text-align:center;
+}
+.trip{display:flex;align-items:center;gap:14px;text-align:left}
+.trip canvas{width:92px;height:92px;flex-shrink:0}
+.trip-info{flex:1;display:flex;flex-direction:column;gap:4px}
+.trip-info b{font-size:18px;line-height:1.2}
+.trip-info small{color:var(--mute);font-size:13px;font-weight:700}
+.trip-steps{display:flex;gap:5px;margin-top:4px}
+.trip-steps i{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.16)}
+.trip-steps i.on{background:linear-gradient(90deg,var(--gold),var(--gold2));box-shadow:0 0 8px rgba(255,208,67,.5)}
+.res-actions{display:flex;gap:10px;width:100%;margin-top:2px}
+.res-actions .big{flex:1}
+
+/* CATEGORY FILTER PILLS */
+.tabs{
+  display:flex;gap:7px;overflow-x:auto;padding:2px 0 4px;width:100%;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto;padding:7px 14px;border-radius:999px;font-size:13.5px;font-weight:800;
+  background:rgba(255,255,255,.09);border:1px solid var(--line);color:var(--mute);
+  transition:transform .14s var(--spring),background .18s,color .18s,border-color .18s;
+}
+.tab.on{background:linear-gradient(180deg,#52e5ff,#2496ff);color:#052038;border-color:rgba(255,255,255,.45);box-shadow:0 4px 12px rgba(36,150,255,.35)}
+.tab:active{transform:scale(.94)}
+
+/* MEDALS */
+.med-summary{display:flex;flex-direction:column;gap:8px}
+.med-sum-top{display:flex;justify-content:space-between;align-items:baseline}
+.med-sum-top b{font-size:17px}
+.med-sum-top span{font-size:13.5px;color:var(--gold);font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+.medal{
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  background:rgba(22,34,98,.66);border:1px solid var(--line);border-radius:18px;
+  padding:12px 6px 10px;font-size:12.5px;line-height:1.18;font-weight:700;gap:5px;
+}
+.medal.earned{
+  background:linear-gradient(180deg,rgba(45,62,152,.78),rgba(24,36,104,.85));
+  border-color:rgba(255,216,96,.38);box-shadow:0 6px 16px rgba(0,0,0,.22);
+}
+.medal i{
+  font-style:normal;display:grid;place-items:center;width:68px;height:68px;border-radius:50%;font-size:34px;
+  background:radial-gradient(circle at 32% 26%,#fffde8,#ffdc62 46%,#d18910 100%);
+  border:2.5px solid #fff5bd;
+  box-shadow:inset 0 -4px 0 rgba(120,58,0,.28),0 4px 12px rgba(0,0,0,.32);
+  margin-bottom:4px;position:relative;
+}
+.medal.lock i{
+  background:radial-gradient(circle at 35% 30%,#3b4796,#1d2666);
+  border-color:rgba(160,185,255,.22);color:rgba(190,208,255,.35);font-size:28px;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.35);
+}
+.medal-prog{width:80%;height:5px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:2px}
+.medal-prog span{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--gold));border-radius:99px}
+.medal small{color:var(--mute2);font-weight:700;font-size:11px;font-variant-numeric:tabular-nums}
+.sec-h{font-size:15px;font-weight:900;color:var(--cyan);letter-spacing:.04em;text-transform:uppercase;margin:10px 2px 2px}
+
+/* MASK SHOP */
+.mshow{
+  display:flex;align-items:center;gap:14px;width:100%;
+  background:linear-gradient(180deg,rgba(33,50,136,.88),rgba(20,31,96,.94));
+  border:1px solid var(--line-hi);border-radius:24px;padding:12px 14px;
+  box-shadow:0 12px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.mshow canvas{
+  width:116px;height:116px;flex-shrink:0;border-radius:22px;
+  background:radial-gradient(circle at 50% 42%,#3950d4,#121c63 76%);
+  border:2px solid rgba(175,205,255,.32);box-shadow:0 6px 16px rgba(0,0,0,.35);
+}
+.mshow-info{flex:1;display:flex;flex-direction:column;gap:5px;text-align:left}
+.mshow-info b{font-size:19px;line-height:1.15}
+.mshow-info small{color:var(--mute);font-size:12.5px;line-height:1.25;min-height:16px}
+.mshow-info .big{font-size:15.5px;padding:10px 14px;border-radius:15px;margin:4px 0 0;box-shadow:0 4px 0 #b56c00}
+.mshow-info .big:disabled{box-shadow:none}
+.mk{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  background:linear-gradient(180deg,rgba(32,48,132,.8),rgba(20,31,94,.88));
+  border-radius:20px;padding:10px 6px 9px;font-weight:800;font-size:13px;line-height:1.15;
+  border:2px solid rgba(160,190,255,.16);box-shadow:0 6px 14px rgba(0,0,0,.22);
+  transition:transform .16s var(--spring),border-color .18s,box-shadow .18s;
+}
+.mk:active{transform:scale(.94)}
+.mk.sel{border-color:var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.3),0 0 16px rgba(255,208,67,.35)}
+.mk img{width:82px;height:82px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.32))}
+.mk.lock img{filter:saturate(.4) brightness(.8)}
+.mk small{color:#ffd2e8;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;gap:3px}
+.mk.worn small{color:var(--green)}
+.mk.owned small{color:var(--cyan)}
+
+/* STAR MAP */
+#mapWrap{position:relative;width:100%;max-width:440px;margin:0 auto 24px}
+#mapC{display:block;border-radius:24px;margin:0 auto}
+.me{
+  position:absolute;width:68px;height:68px;border-radius:50%;
+  background:radial-gradient(circle,#3c56d8,#182475);
+  border:3.5px solid var(--gold);
+  box-shadow:0 0 0 6px rgba(255,208,67,.22),0 0 22px rgba(255,208,67,.65);
+  animation:bob 1.8s ease-in-out infinite;pointer-events:none;
+}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+/* WHO IS BRUSHING */
+#who .inner{margin:auto;gap:18px;padding-top:calc(var(--sat) + 24px)}
+#who .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#who .mk{font-size:18px;padding:16px 10px;border-radius:24px;gap:8px}
+#who .mk img{width:96px;height:96px}
+
+/* PHOTO BOOTH (Native iOS Camera aesthetic) */
+#booth{overflow:hidden}
+.booth-body{
+  flex:1;width:100%;max-width:440px;margin:0 auto;padding:8px 16px 6px;
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;
+}
+.bwrap{
+  position:relative;flex:1;width:100%;max-height:54dvh;aspect-ratio:3/4;max-width:360px;
+  border-radius:26px;overflow:hidden;background:#050819;
+  border:2px solid rgba(255,255,255,.24);box-shadow:0 16px 38px rgba(0,0,0,.52);
+}
+#bcv{position:absolute;inset:0;width:100%;height:100%}
+.bcount{
+  position:absolute;inset:0;display:none;place-items:center;font-size:112px;font-weight:900;
+  color:var(--gold);text-shadow:0 6px 0 #8a4d00,0 14px 28px rgba(0,0,0,.6);
+}
+.bflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .45s}
+.bmsg{position:absolute;left:16px;right:16px;top:46%;text-align:center;color:#fff;font-size:15px}
+.bmasks{
+  display:flex;gap:8px;overflow-x:auto;width:100%;padding:4px 2px;flex-shrink:0;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.bmasks::-webkit-scrollbar{display:none}
+.bmasks button{
+  flex:0 0 auto;width:62px;height:62px;border-radius:16px;
+  background:rgba(255,255,255,.09);border:2.5px solid transparent;padding:3px;
+  transition:transform .14s var(--spring),border-color .15s;
+}
+.bmasks button.sel{border-color:var(--gold);background:rgba(255,208,67,.16);box-shadow:0 0 14px rgba(255,208,67,.42)}
+.bmasks button:active{transform:scale(.9)}
+.bmasks img{width:100%;height:100%;display:block}
+.brow{display:flex;gap:12px;align-items:center;justify-content:center;width:100%;flex-shrink:0;padding-bottom:4px}
+.shutter{
+  width:72px;height:72px;border-radius:50%;padding:4px;
+  border:4px solid #fff;background:transparent;display:grid;place-items:center;
+  box-shadow:0 8px 22px rgba(0,0,0,.45);transition:transform .14s var(--spring);
+}
+.shutter::after{
+  content:"";width:100%;height:100%;border-radius:50%;
+  background:linear-gradient(180deg,#ffffff,#e6edff);transition:transform .14s var(--spring),background .14s;
+}
+.shutter:active{transform:scale(.92)}
+.shutter:active::after{transform:scale(.88);background:var(--gold)}
+.shutter:disabled{opacity:.45}
+
+/* PARENTS (iOS Settings Grouped List aesthetic) */
+.gate-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 0}
+.gate-card{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px 22px}
+.gate-ic{
+  width:64px;height:64px;border-radius:20px;display:grid;place-items:center;
+  background:linear-gradient(145deg,rgba(67,220,255,.22),rgba(122,77,255,.26));
+  border:1.5px solid rgba(130,215,255,.35);color:var(--cyan);
+}
+.hold{
+  position:relative;overflow:hidden;min-width:210px;padding:13px 22px;border-radius:18px;
+  background:linear-gradient(180deg,#5ce9ff,#20b4ea);color:#042436;font-size:16px;font-weight:900;
+  box-shadow:0 4px 0 #0d729c,0 10px 20px rgba(0,0,0,.3);
+}
+.hold i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.45);pointer-events:none}
+.hold span{position:relative;z-index:1}
+
+.grp-h{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute2);margin:14px 12px 6px}
+.grp{
+  background:rgba(20,31,92,.82);border:1px solid var(--line-hi);border-radius:20px;
+  overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.26);
+}
+.grp-pad{padding:14px 16px}
+label.f{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  font-weight:700;font-size:15.5px;min-height:52px;padding:8px 16px;margin:0;
+  border-bottom:1px solid var(--line);
+}
+label.f:last-of-type{border-bottom:0}
+.card label.f{padding:6px 0;border-bottom:0;min-height:46px}
+input[type=text],input[type=number],input:not([type]),select,textarea{
+  font:700 16px/1.3 ui-rounded,-apple-system,system-ui,sans-serif;
+  border-radius:12px;border:1px solid rgba(170,200,255,.22);padding:8px 11px;
+  background:rgba(9,15,52,.78);color:#fff;min-height:40px;
+  -webkit-appearance:none;appearance:none;
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(67,220,255,.2)}
+select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.2L6 7.8l3.5-3.6' fill='none' stroke='%23a9b8f5' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;padding-right:30px;max-width:58%;
+}
+input[type=number]{width:116px;text-align:right;font-variant-numeric:tabular-nums}
+textarea{width:100%;min-height:84px;font:600 12.5px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace}
+
+/* Native iOS Toggle Switch */
+input[type=checkbox]{
+  -webkit-appearance:none;appearance:none;position:relative;flex-shrink:0;
+  width:51px;height:31px;min-height:31px;border-radius:999px;padding:0;border:0;
+  background:rgba(255,255,255,.18);transition:background .22s var(--ease);cursor:pointer;
+}
+input[type=checkbox]::after{
+  content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;
+  background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .22s var(--spring);
+}
+input[type=checkbox]:checked{background:var(--green)}
+input[type=checkbox]:checked::after{transform:translateX(20px)}
+
+.kid-chip{
+  display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 5px;border-radius:999px;
+  background:rgba(255,255,255,.09);border:1.5px solid var(--line);color:var(--mute);
+  font-weight:800;font-size:14px;transition:transform .14s var(--spring),border-color .18s;
+}
+.kid-chip img{width:28px;height:28px;border-radius:50%;background:#1e2f8a}
+.kid-chip.on{background:rgba(67,220,255,.18);border-color:var(--cyan);color:#fff}
+.kid-chip:active{transform:scale(.95)}
+.ver-foot{text-align:center;color:var(--mute2);font-size:12.5px;font-weight:700;padding:12px 0 8px}
+
+/* BRUSH BALL CALIBRATION */
+.calib-sheet{
+  position:absolute;left:12px;right:12px;bottom:calc(var(--sab) + 12px);
+  padding:14px;border-radius:26px;
+  background:rgba(10,16,52,.86);border:1px solid var(--line-hi);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  box-shadow:0 16px 36px rgba(0,0,0,.55);
+}
+.slot{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  background:rgba(255,255,255,.09);border-radius:16px;padding:8px 10px;
+  border:2px solid transparent;font-size:13.5px;min-width:72px;
+  transition:transform .14s var(--spring),border-color .15s;
+}
+.slot.sel{border-color:var(--gold);background:rgba(255,208,67,.14)}
+.slot:active{transform:scale(.94)}
+.slot i{width:28px;height:28px;border-radius:50%;border:3.5px solid}
+.slot small{color:var(--mute);font-size:11px}
+
+#vid{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+/* Floating iOS Notification Toast */
+.toast{
+  position:fixed;left:50%;top:calc(var(--sat) + 14px);
+  transform:translate(-50%,-18px) scale(.94);opacity:0;pointer-events:none;
+  display:inline-flex;align-items:center;gap:8px;max-width:calc(100vw - 32px);
+  background:rgba(14,22,68,.92);color:#fff;font-weight:800;font-size:14.5px;
+  padding:10px 18px;border-radius:999px;z-index:40;
+  border:1.5px solid rgba(255,208,67,.65);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:0 12px 30px rgba(0,0,0,.48);
+  transition:opacity .22s var(--ease),transform .28s var(--spring);
+}
+.toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
+
+@media (max-height:700px){
+  .brand-title{font-size:30px}
+  .hero canvas{height:min(30vh,190px)}
+  .cadet img{width:40px;height:40px}
+  .big{padding:13px 18px;font-size:19px}
+  .tile-ic{width:42px;height:42px}
+}
 </style>
 </head>
 <body>
 <canvas id="spaceBg"></canvas>
 <canvas id="confetti"></canvas>
 
-<!-- HOME -->
+<!-- SETUP -->
 <section class="view on" id="setup">
-  <div class="buddy-badge" style="max-width:440px;width:100%;margin:8px auto 4px">
-    <svg viewBox="0 0 80 80" aria-hidden="true">
-      <defs><radialGradient id="bHelm" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#9cf0ff" stop-opacity=".45"/><stop offset="100%" stop-color="#39d0ff" stop-opacity=".12"/></radialGradient></defs>
-      <circle cx="40" cy="40" r="34" fill="url(#bHelm)" stroke="#e6ecff" stroke-width="4"/>
-      <path d="M24 32c0-10 8-16 16-16s16 6 16 16c0 9-4 24-9 24-4 0-5-7-7-7s-3 7-7 7c-5 0-9-15-9-24z" fill="#fff" stroke="#cfe0ff" stroke-width="2"/>
-      <circle cx="34" cy="31" r="3.2" fill="#1b2566"/><circle cx="46" cy="31" r="3.2" fill="#1b2566"/>
-      <circle cx="35" cy="29.8" r="1.1" fill="#fff"/><circle cx="47" cy="29.8" r="1.1" fill="#fff"/>
-      <circle cx="29" cy="35" r="3" fill="#ff8ec2" opacity=".6"/><circle cx="51" cy="35" r="3" fill="#ff8ec2" opacity=".6"/>
-      <path d="M35 37q5 5 10 0" fill="none" stroke="#1b2566" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="M62 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffd043"/>
-    </svg>
-    <div><h1 id="sTitle" style="text-align:left;font-size:28px;margin:0">Welcome, cadet!</h1><p class="sub" style="text-align:left;font-size:14px">First-time setup for a parent. Everything stays on this phone.</p></div>
-  </div>
-  <div class="card">
-    <label class="f" style="font-size:20px">Child's name <input id="sName" maxlength="20" placeholder="Cadet" style="width:170px"></label>
-    <p class="note" style="margin:6px 0 0">Everything stays privately on this device. You can add more kids or set up brush tracking anytime in Parents.</p>
-    <button type="button" class="link" id="sMagikTog" style="margin:8px 0 0;min-height:36px;display:block">Bringing progress from Magik? ▾</button>
-    <div id="sMagikBox" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.15)">
-      <p class="note" style="margin-top:0">Type the numbers from the top of the old app, or leave empty to start at zero.</p>
-      <label class="f">💎 Gems <input id="sGems" type="number" min="0" inputmode="numeric" placeholder="0"></label>
-      <label class="f">⭐ Stars <input id="sStars" type="number" min="0" inputmode="numeric" placeholder="0"></label>
-      <label class="f">Show the Magik hall of fame (30 medals) <input id="sMagik" type="checkbox"></label>
+  <div class="setup-wrap">
+    <div class="app-icon-hero"><img src="icon.png" alt="Starbrush"></div>
+    <div class="setup-head">
+      <h1 id="sTitle">Welcome to Starbrush</h1>
+      <p>Private &amp; offline — everything stays on this iPhone.</p>
     </div>
+    <div class="card">
+      <label class="f" style="font-size:16px">Child's name <input id="sName" type="text" maxlength="20" placeholder="Cadet" autocomplete="off" style="width:168px"></label>
+      <p class="note" style="margin:6px 0 0">You can add more kids or set up camera tracking anytime in Parents.</p>
+      <button type="button" class="disc-btn" id="sMagikTog">
+        <span>Bringing progress from Magik?</span>
+        <svg class="ico-sm" viewBox="0 0 20 20"><path d="M5 7.5L10 12.5L15 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div id="sMagikBox" style="display:none;margin-top:8px;padding-top:6px;border-top:1px solid var(--line)">
+        <p class="note" style="margin:0 0 6px">Enter the numbers from your old app, or leave blank to start fresh.</p>
+        <label class="f"><span style="display:inline-flex;align-items:center;gap:6px"><svg class="ico" viewBox="0 0 24 24"><polygon points="6,3 18,3 22,9 12,21 2,9" fill="#ff6ab5"/><polygon points="6,3 18,3 15,9 9,9" fill="#ffb8df"/></svg>Gems</span> <input id="sGems" type="number" min="0" inputmode="numeric" placeholder="0"></label>
+        <label class="f"><span style="display:inline-flex;align-items:center;gap:6px"><svg class="ico" viewBox="0 0 24 24"><polygon points="12,2 15,8.5 22,9.3 16.8,14 18.2,21 12,17.5 5.8,21 7.2,14 2,9.3 9,8.5" fill="#ffd043"/></svg>Stars</span> <input id="sStars" type="number" min="0" inputmode="numeric" placeholder="0"></label>
+        <label class="f">Show Magik hall of fame <input id="sMagik" type="checkbox"></label>
+      </div>
+    </div>
+    <button class="big pulse" id="sGo">
+      <span>Let's Go</span>
+      <svg class="ico-md" viewBox="0 0 24 24"><path d="M12 2c3.5 2.5 5.5 6.5 5.5 11.5L21 16v3l-4.5-1.2-1.8 2.2h-5.4l-1.8-2.2L3 19v-3l3.5-2.5C6.5 8.5 8.5 4.5 12 2z" fill="currentColor"/><circle cx="12" cy="10" r="2.2" fill="#ffe878"/></svg>
+    </button>
+    <button class="btn ghost sm" id="sCancel" style="display:none">Cancel</button>
   </div>
-  <button class="big pulse" id="sGo">Let's Go! 🚀</button>
-  <button class="link" id="sCancel" style="display:none">Cancel</button>
 </section>
 
+<!-- HOME -->
 <section class="view" id="home">
-  <div class="hud">
-    <span class="pill f"><svg class="ico" viewBox="0 0 24 24"><path d="M12.5 2c1.2 4.2-2.2 6.2-2.2 9.4 0 1.7 1.3 2.8 2.8 2.8 2 0 3.2-1.8 2.8-4.5 2.7 1.9 4.1 4.6 4.1 7.2 0 4.2-3.5 7.1-8 7.1s-8-3-8-7.4c0-3.7 2.4-7.4 8.5-14.6z" fill="#ff8f3c"/><path d="M12 10.5c.8 2-1 3.4-1 5 0 1.4 1.1 2.5 2.5 2.5 1.3 0 2.5-1 2.5-2.6 0-1.6-1-3-4-4.9z" fill="#ffe266"/></svg><span data-k="streak">0</span></span><span class="sp"></span>
+  <div class="home-hud">
+    <span class="pill f"><svg class="ico" viewBox="0 0 24 24"><path d="M12.5 2c1.2 4.2-2.2 6.2-2.2 9.4 0 1.7 1.3 2.8 2.8 2.8 2 0 3.2-1.8 2.8-4.5 2.7 1.9 4.1 4.6 4.1 7.2 0 4.2-3.5 7.1-8 7.1s-8-3-8-7.4c0-3.7 2.4-7.4 8.5-14.6z" fill="#ff8f3c"/><path d="M12 10.5c.8 2-1 3.4-1 5 0 1.4 1.1 2.5 2.5 2.5 1.3 0 2.5-1 2.5-2.6 0-1.6-1-3-4-4.9z" fill="#ffe266"/></svg><span data-k="streak">0</span></span>
     <span class="pill g"><svg class="ico" viewBox="0 0 24 24"><polygon points="6,3 18,3 22,9 12,21 2,9" fill="#ff6ab5"/><polygon points="6,3 18,3 15,9 9,9" fill="#ffb8df"/><polygon points="12,21 9,9 15,9" fill="#ff3e98"/></svg><span data-k="gems">0</span></span>
     <span class="pill s"><svg class="ico" viewBox="0 0 24 24"><polygon points="12,2 15,8.5 22,9.3 16.8,14 18.2,21 12,17.5 5.8,21 7.2,14 2,9.3 9,8.5" fill="#ffd043" stroke="#fff4a8" stroke-width="1"/></svg><span data-k="stars">0</span></span>
-    <button class="pill pbtn" id="voc" aria-label="Voice coach on or off">🗣️</button>
-    <button class="pill pbtn" id="mus" aria-label="Music on or off">🔊</button>
+    <span class="sp"></span>
+    <button class="pill icbtn" id="voc" aria-label="Voice coach on or off"></button>
+    <button class="pill icbtn" id="mus" aria-label="Music on or off"></button>
   </div>
-  <h1 class="brand-title">Starbrush</h1>
-  <button class="cadet" id="cadetB"><img id="homeAv" alt=""><span><b data-k="name">Cadet</b><small id="cadetSw">Change mask</small></span></button>
-  <button class="hero" id="heroB" aria-label="Open the star map"><canvas id="heroC"></canvas><b id="heroT"></b><small id="heroS"></small></button>
-  <button class="big pulse" id="go">Start brushing</button>
-  <div class="row">
-    <button class="tile" data-go="medals"><span class="tile-ic med"><svg class="ico-lg" viewBox="0 0 36 36"><path d="M12 4h12l-3 10h-6z" fill="#299cff"/><circle cx="18" cy="22" r="10" fill="#fff5b8" stroke="#b97200" stroke-width="2"/><polygon points="18,15 20,19.5 25,20 21.3,23.3 22.3,28 18,25.5 13.7,28 14.7,23.3 11,20 16,19.5" fill="#ff9e1b"/></svg></span>Medals</button>
-    <button class="tile" data-go="masks"><span class="tile-ic msk"><svg class="ico-lg" viewBox="0 0 36 36"><path d="M5 14c0-4 6-6 13-6s13 2 13 6c0 9-5 14-13 14S5 23 5 14z" fill="#fff" opacity=".95"/><ellipse cx="13" cy="17" rx="3.4" ry="2.4" fill="#2b175c"/><ellipse cx="23" cy="17" rx="3.4" ry="2.4" fill="#2b175c"/><path d="M15 23q3 2.5 6 0" fill="none" stroke="#ff5fa2" stroke-width="2.2" stroke-linecap="round"/><path d="M27 6l1.3 3 3 1.3-3 1.3-1.3 3-1.3-3-3-1.3 3-1.3z" fill="#ffd043"/></svg></span>Masks</button>
-    <button class="tile" data-go="map"><span class="tile-ic map"><svg class="ico-lg" viewBox="0 0 36 36"><circle cx="18" cy="18" r="9.5" fill="#ffd043"/><ellipse cx="18" cy="18" rx="15" ry="4.5" transform="rotate(-22 18 18)" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="28" cy="8" r="2.2" fill="#fff"/><circle cx="8" cy="27" r="1.7" fill="#fff"/></svg></span>Map</button>
-    <button class="tile" data-go="parents"><span class="tile-ic par"><svg class="ico-lg" viewBox="0 0 36 36"><path d="M18 6l2.4 3.4 4.1-.7.8 4 3.7 1.8-1.4 3.9 1.4 3.9-3.7 1.8-.8 4-4.1-.7L18 30l-2.4-3.4-4.1.7-.8-4L7 21.5l1.4-3.9L7 13.7l3.7-1.8.8-4 4.1.7z" fill="#fff"/><circle cx="18" cy="18" r="4.8" fill="#27a880"/></svg></span>Parents</button>
+  <div class="home-top">
+    <h1 class="brand-title">Starbrush</h1>
+    <button class="cadet" id="cadetB">
+      <img id="homeAv" alt="">
+      <span class="cadet-txt"><b data-k="name">Cadet</b><small><span id="cadetSw">Change mask</span><svg width="11" height="11" viewBox="0 0 12 12"><path d="M4.5 2.5L8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></small></span>
+    </button>
   </div>
-  <p class="note" style="text-align:center;margin:8px 0 0">Version 6.3 · Cosmic Upgrade</p>
+  <button class="hero" id="heroB" aria-label="Open the star map">
+    <canvas id="heroC"></canvas>
+    <span class="hero-chip">
+      <span class="hero-chip-txt"><b id="heroT"></b><small id="heroS"></small></span>
+      <svg class="ico-sm" style="color:var(--mute)" viewBox="0 0 20 20"><path d="M7.5 5L12.5 10L7.5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+  </button>
+  <div class="home-foot">
+    <button class="big pulse" id="go">
+      <svg class="ico-md" viewBox="0 0 24 24"><path d="M8 5.2v13.6c0 1 .9 1.6 1.8 1.1l10.6-6.8c.8-.5.8-1.7 0-2.2L9.8 4.1C8.9 3.6 8 4.2 8 5.2z" fill="currentColor"/></svg>
+      <span id="goTxt">Start brushing</span>
+    </button>
+    <nav class="dock" aria-label="Main menu">
+      <button class="tile" data-go="medals"><span class="tile-ic med"><svg class="ico-lg" viewBox="0 0 36 36"><path d="M12 4h12l-3 10h-6z" fill="#299cff"/><circle cx="18" cy="22" r="10" fill="#fff5b8" stroke="#b97200" stroke-width="2"/><polygon points="18,15 20,19.5 25,20 21.3,23.3 22.3,28 18,25.5 13.7,28 14.7,23.3 11,20 16,19.5" fill="#ff9e1b"/></svg></span>Medals</button>
+      <button class="tile" data-go="masks"><span class="tile-dot" id="maskDot"></span><span class="tile-ic msk"><svg class="ico-lg" viewBox="0 0 36 36"><path d="M5 14c0-4 6-6 13-6s13 2 13 6c0 9-5 14-13 14S5 23 5 14z" fill="#fff" opacity=".95"/><ellipse cx="13" cy="17" rx="3.4" ry="2.4" fill="#2b175c"/><ellipse cx="23" cy="17" rx="3.4" ry="2.4" fill="#2b175c"/><path d="M15 23q3 2.5 6 0" fill="none" stroke="#ff5fa2" stroke-width="2.2" stroke-linecap="round"/><path d="M27 6l1.3 3 3 1.3-3 1.3-1.3 3-1.3-3-3-1.3 3-1.3z" fill="#ffd043"/></svg></span>Masks</button>
+      <button class="tile" data-go="map"><span class="tile-ic map"><svg class="ico-lg" viewBox="0 0 36 36"><circle cx="18" cy="18" r="9.5" fill="#ffd043"/><ellipse cx="18" cy="18" rx="15" ry="4.5" transform="rotate(-22 18 18)" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="28" cy="8" r="2.2" fill="#fff"/><circle cx="8" cy="27" r="1.7" fill="#fff"/></svg></span>Map</button>
+      <button class="tile" data-go="parents"><span class="tile-ic par"><svg class="ico-lg" viewBox="0 0 36 36"><path d="M18 6l2.4 3.4 4.1-.7.8 4 3.7 1.8-1.4 3.9 1.4 3.9-3.7 1.8-.8 4-4.1-.7L18 30l-2.4-3.4-4.1.7-.8-4L7 21.5l1.4-3.9L7 13.7l3.7-1.8.8-4 4.1.7z" fill="#fff"/><circle cx="18" cy="18" r="4.8" fill="#1ea67e"/></svg></span>Parents</button>
+    </nav>
+  </div>
 </section>
 
 <!-- EQUIP -->
 <section class="view" id="equip">
-  <div class="hud"><button class="back" data-go="home" aria-label="Back">‹</button><span class="sp"></span><span class="pill g"><svg class="ico" viewBox="0 0 24 24"><polygon points="6,3 18,3 22,9 12,21 2,9" fill="#ff6ab5"/><polygon points="6,3 18,3 15,9 9,9" fill="#ffb8df"/></svg><span data-k="gems">0</span></span></div>
-  <h1>EQUIP</h1>
-  <div class="card eq" id="eqList"></div>
-  <button class="big pulse" id="eqGo">START ▶</button>
+  <header class="nav">
+    <div class="nav-l"><button class="back" data-go="home" aria-label="Back"><svg class="ico-md" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <div class="nav-t">Mission Gear</div>
+    <div class="nav-r"><span class="pill g"><svg class="ico" viewBox="0 0 24 24"><polygon points="6,3 18,3 22,9 12,21 2,9" fill="#ff6ab5"/><polygon points="6,3 18,3 15,9 9,9" fill="#ffb8df"/><polygon points="12,21 9,9 15,9" fill="#ff3e98"/></svg><span data-k="gems">0</span></span></div>
+  </header>
+  <div class="inner" style="flex:1">
+    <div class="dest-banner" id="eqDest"></div>
+    <div class="eq-stack" id="eqList"></div>
+  </div>
+  <div class="sticky-cta">
+    <button class="big pulse" id="eqGo">
+      <svg class="ico-md" viewBox="0 0 24 24"><path d="M8 5.2v13.6c0 1 .9 1.6 1.8 1.1l10.6-6.8c.8-.5.8-1.7 0-2.2L9.8 4.1C8.9 3.6 8 4.2 8 5.2z" fill="currentColor"/></svg>
+      <span id="eqGoTxt">Launch Mission</span>
+    </button>
+  </div>
 </section>
 
 <!-- BRUSH -->
 <section class="view" id="brush">
   <canvas id="cv"></canvas>
+  <div class="cam-glow" id="camGlow"></div>
   <div class="m3" id="m3"></div>
-  <div class="top"><button class="back" id="quit" aria-label="Stop">✕</button><span style="flex:1"></span><div class="timer" id="clock">2:00</div></div>
+  <div class="top">
+    <button class="back" id="quit" aria-label="Stop"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button>
+    <div class="sec-dots" id="secDots" aria-hidden="true"></div>
+    <div class="timer-pill" id="timerPill">
+      <svg class="timer-ring" viewBox="0 0 32 32"><circle class="tr-bg" cx="16" cy="16" r="13"/><circle class="tr-fg" id="clockArc" cx="16" cy="16" r="13" stroke-dasharray="81.68" stroke-dashoffset="0"/></svg>
+      <span class="timer-txt" id="clock">2:00</span>
+    </div>
+  </div>
   <div class="trackline" id="trackline" style="display:none"></div>
   <div class="say" id="sayWrap"><span class="say-pill" id="sayPill"><svg class="say-mouth" id="sayMouth" viewBox="0 0 60 38" aria-hidden="true"></svg><span id="say"></span></span></div>
   <div class="praise" id="praise"></div>
   <div class="secbar"><i id="secB"></i></div>
-  <div class="cover on" id="load"><div><h2 id="loadT">Warming up the rockets…</h2><div class="bar"><i id="loadB"></i></div><p class="note" id="loadN"></p><p class="note" id="loadE" style="display:none;font:500 12px/1.35 ui-monospace,Menlo,monospace;text-align:left;background:rgba(0,0,0,.4);border-radius:10px;padding:8px;white-space:pre-wrap;user-select:text;-webkit-user-select:text"></p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button class="btn" id="retry" style="display:none">Try again</button><button class="btn" id="timerOnly" style="display:none">Use timer mode (no camera)</button></div></div></div>
-  <div class="cover" id="cd"><div class="count" id="cdN">3</div></div>
-  <button class="btn" id="fSkip" style="display:none">Start anyway</button>
+  <div class="cover on" id="load">
+    <div class="load-card">
+      <div class="load-icon"><img src="icon.png" alt=""></div>
+      <h2 id="loadT" style="margin:0">Warming up rockets…</h2>
+      <div class="bar"><i id="loadB"></i></div>
+      <p class="note" id="loadN" style="margin:0"></p>
+      <button type="button" class="btn ghost sm" id="loadErrTog" style="display:none">Show technical details</button>
+      <p class="note" id="loadE" style="display:none;width:100%;font:500 11.5px/1.35 ui-monospace,Menlo,monospace;text-align:left;background:rgba(0,0,0,.4);border-radius:12px;padding:8px;white-space:pre-wrap;user-select:text;-webkit-user-select:text"></p>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:100%">
+        <button class="btn gold" id="retry" style="display:none;flex:1">Try again</button>
+        <button class="btn" id="timerOnly" style="display:none;flex:1">Timer mode</button>
+      </div>
+    </div>
+  </div>
+  <div class="cover" id="cd"><div class="count-wrap" id="cdWrap"><div class="count-ring" id="cdRing"></div><div class="count" id="cdN">3</div></div></div>
+  <button class="btn ghost sm" id="fSkip" style="display:none">Skip camera check</button>
 </section>
 
 <!-- BRUSH BALL SETUP -->
 <section class="view" id="calib" style="padding:0;background:#000">
   <canvas id="ccv" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
-  <div class="top"><button class="back" id="cBack" aria-label="Back">‹</button><div class="timer" style="font-size:16px;line-height:1.25;text-align:left;flex:1">Hold the brush up to the camera, in the light where they brush. Pick a ball below, then tap that ball on the screen.</div></div>
-  <div style="position:absolute;left:0;right:0;bottom:0;padding:12px 12px calc(var(--sab) + 12px);background:rgba(11,19,64,.92)">
+  <div class="top">
+    <button class="back" id="cBack" aria-label="Back"><svg class="ico-md" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="pill" style="flex:1;white-space:normal;border-radius:16px;padding:8px 12px;font-size:13px;line-height:1.3">Hold the brush up in bathroom light. Pick a ball below, then tap that ball on screen.</div>
+  </div>
+  <div class="calib-sheet">
     <div id="cSlots" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"></div>
-    <p class="note" id="cNote" style="text-align:center;margin:8px 0"></p>
-    <p class="note" style="text-align:center;margin:0 0 8px">Colored dots show what the app sees. Only the balls should light up, not the face or the room.</p>
-    <div style="display:flex;gap:10px;justify-content:center"><button class="btn red" id="cClear">Clear this ball</button><button class="btn" id="cDone">Done</button></div>
+    <p class="note" id="cNote" style="text-align:center;margin:8px 0 4px;color:#fff"></p>
+    <p class="note" style="text-align:center;margin:0 0 10px;font-size:12px">Colored dots show what the camera sees. Only the balls should light up.</p>
+    <div style="display:flex;gap:10px;justify-content:center"><button class="btn ghost" id="cClear">Clear ball</button><button class="btn gold" id="cDone" style="flex:1">Done</button></div>
   </div>
 </section>
 
 <!-- RESULT -->
 <section class="view" id="result">
-  <h1 id="resT">Mission complete!</h1>
-  <div class="stars" id="resS">
-    <div class="st-wrap"><svg viewBox="0 0 80 80"><polygon points="40,5 50,27 74,30 56,47 61,71 40,59 19,71 24,47 6,30 30,27" fill="#ffd043" stroke="#fff6b8" stroke-width="3" stroke-linejoin="round"/></svg></div>
-    <div class="st-wrap"><svg viewBox="0 0 80 80"><polygon points="40,5 50,27 74,30 56,47 61,71 40,59 19,71 24,47 6,30 30,27" fill="#ffd043" stroke="#fff6b8" stroke-width="3" stroke-linejoin="round"/></svg></div>
-    <div class="st-wrap"><svg viewBox="0 0 80 80"><polygon points="40,5 50,27 74,30 56,47 61,71 40,59 19,71 24,47 6,30 30,27" fill="#ffd043" stroke="#fff6b8" stroke-width="3" stroke-linejoin="round"/></svg></div>
+  <header class="nav">
+    <div class="nav-l"><button class="back" data-go="home" aria-label="Home"><svg class="ico" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z" fill="currentColor"/></svg></button></div>
+    <div class="nav-t">Mission Report</div>
+    <div class="nav-r"><button class="btn sm" id="resNext"><svg class="ico-sm" viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm8 3.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill="currentColor"/></svg>Photo</button></div>
+  </header>
+  <div class="inner">
+    <h1 id="resT" style="font-size:26px">Mission complete!</h1>
+    <div class="stars" id="resS">
+      <div class="st-wrap"><svg viewBox="0 0 80 80"><polygon points="40,5 50,27 74,30 56,47 61,71 40,59 19,71 24,47 6,30 30,27" fill="#ffd043" stroke="#fff6b8" stroke-width="3" stroke-linejoin="round"/></svg></div>
+      <div class="st-wrap"><svg viewBox="0 0 80 80"><polygon points="40,5 50,27 74,30 56,47 61,71 40,59 19,71 24,47 6,30 30,27" fill="#ffd043" stroke="#fff6b8" stroke-width="3" stroke-linejoin="round"/></svg></div>
+      <div class="st-wrap"><svg viewBox="0 0 80 80"><polygon points="40,5 50,27 74,30 56,47 61,71 40,59 19,71 24,47 6,30 30,27" fill="#ffd043" stroke="#fff6b8" stroke-width="3" stroke-linejoin="round"/></svg></div>
+    </div>
+    <div class="m3r" id="rm3"><span class="res-badge" id="resCleanBadge">0% clean</span></div>
+    <div class="stat-grid">
+      <div class="stat-box"><span class="stat-ic g"><svg class="ico-md" viewBox="0 0 24 24"><polygon points="6,3 18,3 22,9 12,21 2,9" fill="#ff6ab5"/><polygon points="6,3 18,3 15,9 9,9" fill="#ffb8df"/></svg></span><div><small>Gems earned</small><b id="resG">+0</b></div></div>
+      <div class="stat-box"><span class="stat-ic s"><svg class="ico-md" viewBox="0 0 24 24"><polygon points="12,2 15,8.5 22,9.3 16.8,14 18.2,21 12,17.5 5.8,21 7.2,14 2,9.3 9,8.5" fill="#ffd043"/></svg></span><div><small>Stars earned</small><b id="resSt">+0</b></div></div>
+      <div class="stat-box"><span class="stat-ic f"><svg class="ico-md" viewBox="0 0 24 24"><path d="M12.5 2c1.2 4.2-2.2 6.2-2.2 9.4 0 1.7 1.3 2.8 2.8 2.8 2 0 3.2-1.8 2.8-4.5 2.7 1.9 4.1 4.6 4.1 7.2 0 4.2-3.5 7.1-8 7.1s-8-3-8-7.4c0-3.7 2.4-7.4 8.5-14.6z" fill="#ff8f3c"/></svg></span><div><small>Streak</small><b id="resK">0</b></div></div>
+      <div class="stat-box"><span class="stat-ic c"><svg class="ico-md" viewBox="0 0 24 24"><path d="M12 3c4.2 0 7 2.5 7 6.5 0 4-1.8 11-4 11-1.6 0-2-3.2-3-3.2s-1.4 3.2-3 3.2c-2.2 0-4-7-4-11C5 5.5 7.8 3 12 3z" fill="#45e8a0"/></svg></span><div><small>Teeth clean</small><b id="resC">0%</b></div></div>
+    </div>
+    <div class="card dbl-card" id="resDbl" style="display:none"><b style="font-size:17px;color:#ffe47a">Morning &amp; Night Bonus!</b><div class="note" style="color:#fff;margin-top:3px">Second brush today: +150 gems treasure!</div></div>
+    <div class="card trip" id="resL" style="display:none"></div>
+    <div class="card" id="resM" style="display:none"></div>
+    <div class="res-actions">
+      <button class="big pulse" id="resNextB">
+        <svg class="ico-md" viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm8 3.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill="currentColor"/></svg>
+        <span>Photo Booth</span>
+      </button>
+      <button class="btn ghost" data-go="home" style="padding:0 18px;border-radius:22px;font-size:16px">Done</button>
+    </div>
   </div>
-  <div class="m3r" id="rm3"></div>
-  <div class="card">
-    <div class="kv"><span>💎 Gems earned</span><b id="resG">0</b></div>
-    <div class="kv"><span>⭐ Stars earned</span><b id="resSt">0</b></div>
-    <div class="kv"><span>🔥 Streak</span><b id="resK">0</b></div>
+</section>
+
+<!-- PHOTO BOOTH -->
+<section class="view" id="booth">
+  <header class="nav">
+    <div class="nav-l"><button class="back" id="bHome" aria-label="Home"><svg class="ico" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z" fill="currentColor"/></svg></button></div>
+    <div class="nav-t">Photo Booth</div>
+    <div class="nav-r"><button class="btn ghost sm" id="bDone">Done</button></div>
+  </header>
+  <div class="booth-body">
+    <div class="bwrap"><canvas id="bcv"></canvas><div class="bcount" id="bCount"></div><div class="bflash" id="bFlash"></div><p class="note bmsg" id="bMsg"></p></div>
+    <div class="bmasks" id="bMasks"></div>
+    <div class="brow" id="bTake"><button class="shutter" id="bSnap" aria-label="Take picture"></button></div>
+    <div class="brow" id="bAfter" style="display:none">
+      <button class="btn ghost" id="bAgain" style="min-height:52px;padding:0 18px;border-radius:18px">Retake</button>
+      <button class="big" id="bSave" style="flex:1">
+        <svg class="ico-md" viewBox="0 0 24 24"><path d="M12 3v12m0-12l-4 4m4-4l4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Save Photo</span>
+      </button>
+    </div>
   </div>
-  <div class="card dbl-card" id="resDbl" style="display:none"><b style="font-size:20px;color:#ffd043">🌟 Morning &amp; Night Bonus!</b><div class="note" style="color:#fff;margin-top:4px">Second brush today: +150 💎 treasure!</div></div>
-  <div class="card trip" id="resL" style="display:none"></div>
-  <div class="card" id="resM" style="display:none"></div>
-  <button class="big" data-go="home" style="margin-top:12px">Back to base</button>
 </section>
 
 <!-- WHO IS BRUSHING -->
 <section class="view" id="who">
-  <h1 style="margin-top:20px">Who is brushing?</h1>
-  <div class="grid" id="whoList" style="margin-top:24px"></div>
-  <p class="note" style="text-align:center;margin-top:20px">Parents can add a cadet in Parents.</p>
+  <div class="inner" style="text-align:center">
+    <h1 style="font-size:30px">Who is brushing?</h1>
+    <div class="grid" id="whoList"></div>
+    <p class="note" style="margin-top:6px">Add or manage cadets in Parents.</p>
+  </div>
 </section>
 
 <!-- STAR MAP -->
 <section class="view" id="map">
-  <div class="hud"><button class="back" data-go="home" aria-label="Back">‹</button><span class="sp"></span><span class="pill s">⭐ <span data-k="stars">0</span></span></div>
-  <h1>Star map</h1>
-  <p class="sub" id="mapLap"></p>
-  <div id="mapWrap"><canvas id="mapC"></canvas><img id="mapMe" class="me" alt="You are here"></div>
+  <header class="nav">
+    <div class="nav-l"><button class="back" data-go="home" aria-label="Back"><svg class="ico-md" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <div class="nav-t">Star Map</div>
+    <div class="nav-r"><span class="pill s"><svg class="ico" viewBox="0 0 24 24"><polygon points="12,2 15,8.5 22,9.3 16.8,14 18.2,21 12,17.5 5.8,21 7.2,14 2,9.3 9,8.5" fill="#ffd043"/></svg><span data-k="stars">0</span></span></div>
+  </header>
+  <div class="inner" style="padding-top:10px;gap:8px">
+    <p class="sub" id="mapLap"></p>
+    <div id="mapWrap"><canvas id="mapC"></canvas><img id="mapMe" class="me" alt="You are here"></div>
+  </div>
 </section>
 
 <!-- MEDALS -->
 <section class="view" id="medals">
-  <div class="hud"><button class="back" data-go="home" aria-label="Back">‹</button><span class="sp"></span><span class="pill g">💎 <span data-k="gems">0</span></span><span class="pill s">⭐ <span data-k="stars">0</span></span></div>
-  <h1>My medals</h1>
-  <p class="sub" id="medCount"></p>
-  <div id="medList"></div>
+  <header class="nav nav-flex">
+    <div class="nav-l"><button class="back" data-go="home" aria-label="Back"><svg class="ico-md" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="nav-t">Medals</span></div>
+    <div class="nav-r">
+      <span class="pill g"><svg class="ico" viewBox="0 0 24 24"><polygon points="6,3 18,3 22,9 12,21 2,9" fill="#ff6ab5"/><polygon points="6,3 18,3 15,9 9,9" fill="#ffb8df"/></svg><span data-k="gems">0</span></span>
+      <span class="pill s"><svg class="ico" viewBox="0 0 24 24"><polygon points="12,2 15,8.5 22,9.3 16.8,14 18.2,21 12,17.5 5.8,21 7.2,14 2,9.3 9,8.5" fill="#ffd043"/></svg><span data-k="stars">0</span></span>
+    </div>
+  </header>
+  <div class="inner">
+    <div class="card med-summary">
+      <div class="med-sum-top"><b>Trophy Case</b><span id="medCount">0 of 60</span></div>
+      <div class="bar"><i id="medBar"></i></div>
+    </div>
+    <div class="tabs" id="medTabs"></div>
+    <div id="medList"></div>
+  </div>
 </section>
 
 <!-- MASKS -->
 <section class="view" id="masks">
-  <div class="hud"><button class="back" data-go="home" aria-label="Back">‹</button><span class="sp"></span><span class="pill g">💎 <span data-k="gems">0</span></span></div>
-  <h1>Mask shop</h1>
-  <div class="mshow"><canvas id="mPrev" width="440" height="440"></canvas><b id="mName"></b><small id="mSub"></small><button class="big" id="mBuy">Wear it</button></div>
-  <div id="maskList"></div>
+  <header class="nav">
+    <div class="nav-l"><button class="back" data-go="home" aria-label="Back"><svg class="ico-md" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <div class="nav-t">Mask Shop</div>
+    <div class="nav-r"><span class="pill g"><svg class="ico" viewBox="0 0 24 24"><polygon points="6,3 18,3 22,9 12,21 2,9" fill="#ff6ab5"/><polygon points="6,3 18,3 15,9 9,9" fill="#ffb8df"/></svg><span data-k="gems">0</span></span></div>
+  </header>
+  <div class="inner">
+    <div class="mshow">
+      <canvas id="mPrev" width="320" height="320"></canvas>
+      <div class="mshow-info">
+        <b id="mName"></b>
+        <small id="mSub"></small>
+        <button class="big" id="mBuy">Wear it</button>
+      </div>
+    </div>
+    <div class="tabs" id="maskTabs"></div>
+    <div id="maskList"></div>
+  </div>
 </section>
 
 <!-- PARENTS -->
 <section class="view" id="parents">
-  <div class="hud"><button class="back" data-go="home" aria-label="Back">‹</button></div>
-  <h1>Parents</h1>
-  <div id="gate" class="card" style="text-align:center">
-    <p>Hold the button for 2 seconds.</p>
-    <button class="btn hold" id="holdB"><i></i>Hold to open</button>
-  </div>
-  <div id="pset" style="display:none">
-    <div class="card">
-      <h2 style="margin-top:0">Cadets</h2>
-      <p class="note">Each child has their own gems, stars, medals, masks and streak. Tap a name to change that child's settings.</p>
-      <div id="pKids" style="display:flex;gap:8px;flex-wrap:wrap"></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="pAdd">Add a cadet</button><button class="btn red" id="pDel">Remove this cadet</button></div>
+  <header class="nav">
+    <div class="nav-l"><button class="back" data-go="home" aria-label="Back"><svg class="ico-md" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <div class="nav-t">Parents</div>
+    <div class="nav-r"></div>
+  </header>
+  <div class="inner" style="flex:1">
+    <div id="gate" class="gate-wrap">
+      <div class="card gate-card">
+        <div class="gate-ic"><svg class="ico-lg" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="16" r="1.5" fill="currentColor"/></svg></div>
+        <h2 style="margin:0;font-size:22px">Grown-up Area</h2>
+        <p class="note" style="margin:0;max-width:260px">Press and hold the button below for 2 seconds to open settings.</p>
+        <button class="hold" id="holdB"><i></i><span>Hold to open</span></button>
+      </div>
     </div>
-    <div class="card">
-      <h2 style="margin-top:0">Settings for <span class="pWho"></span></h2>
-      <label class="f">Name <input id="pName" maxlength="20" style="width:160px"></label>
-      <label class="f">Gems <input id="pGems" type="number" min="0"></label>
-      <label class="f">Stars <input id="pStars" type="number" min="0"></label>
-      <label class="f">Streak (days) <input id="pStreak" type="number" min="0"></label>
-      <label class="f">Brushing time <select id="pLen"><option value="120">2 minutes</option><option value="150">2½ minutes</option><option value="180">3 minutes</option></select></label>
-      <label class="f">Tooth credit <select id="pCredit"><option value="motion">Motion anywhere (recommended)</option><option value="camera">Camera checks the zone</option><option value="always">Automatic: teeth fill on timer</option></select></label>
-      <label class="f">Game <select id="pPlay"><option value="guided">Guided (follow the ring)</option><option value="free">Free play (any order)</option></select></label>
-      <label class="f">Motion needed <select id="pSens"><option value="1">Less (easy)</option><option value="2">Normal</option><option value="3">More (strict)</option></select></label>
-      <label class="f">Show tracking dots and status <input id="pDbg" type="checkbox"></label>
-      <label class="f">Voice coach (speaks zones aloud) <input id="pVoice" type="checkbox"></label>
-      <label class="f">Show Magik hall of fame <input id="pMagik" type="checkbox"></label>
-      <label class="f">3D quality <select id="pGfx"><option value="auto">Auto: lighter if the phone is slow</option><option value="high">High</option><option value="low">Low: saves battery</option></select></label>
-      <label class="f">Brush length <select id="pBlen"><option value="2.2">Short</option><option value="2.6">Normal</option><option value="3">Long</option></select></label>
-      <button class="btn" id="pSave">Save</button>
+    <div id="pset" style="display:none">
+      <div class="grp-h">Cadets</div>
+      <div class="grp grp-pad">
+        <p class="note" style="margin:0 0 10px">Each child has their own gems, stars, medals, masks and streak. Tap a cadet to edit.</p>
+        <div id="pKids" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" id="pAdd">+ Add cadet</button><button class="btn red sm" id="pDel">Remove cadet</button></div>
+      </div>
+
+      <div class="grp-h">Settings for <span class="pWho"></span></div>
+      <div class="grp">
+        <label class="f">Name <input id="pName" type="text" maxlength="20" style="width:155px;text-align:right"></label>
+        <label class="f">Gems <input id="pGems" type="number" min="0"></label>
+        <label class="f">Stars <input id="pStars" type="number" min="0"></label>
+        <label class="f">Streak (days) <input id="pStreak" type="number" min="0"></label>
+        <label class="f">Brushing time <select id="pLen"><option value="120">2 minutes</option><option value="150">2½ minutes</option><option value="180">3 minutes</option></select></label>
+        <label class="f">Tooth credit <select id="pCredit"><option value="motion">Motion anywhere</option><option value="camera">Camera checks zone</option><option value="always">Automatic timer</option></select></label>
+        <label class="f">Game mode <select id="pPlay"><option value="guided">Guided ring</option><option value="free">Free play</option></select></label>
+        <label class="f">Motion needed <select id="pSens"><option value="1">Easy</option><option value="2">Normal</option><option value="3">Strict</option></select></label>
+        <label class="f">Voice coach <input id="pVoice" type="checkbox"></label>
+        <label class="f">Tracking overlay <input id="pDbg" type="checkbox"></label>
+        <label class="f">Magik hall of fame <input id="pMagik" type="checkbox"></label>
+        <label class="f">3D quality <select id="pGfx"><option value="auto">Auto</option><option value="high">High</option><option value="low">Low (battery)</option></select></label>
+        <label class="f">Brush length <select id="pBlen"><option value="2.2">Short</option><option value="2.6">Normal</option><option value="3">Long</option></select></label>
+      </div>
+      <div style="margin-top:10px"><button class="btn gold" id="pSave" style="width:100%;min-height:46px;font-size:16px">Save Changes</button></div>
+
+      <div class="grp-h">Camera Tracking</div>
+      <div class="grp grp-pad" style="display:flex;flex-direction:column;gap:12px">
+        <div>
+          <b style="font-size:16px">Teach the camera</b>
+          <p class="note" style="margin:4px 0 8px">A 1-minute lesson teaches the app how <span class="pWho"></span> holds their brush in your bathroom light. <b id="pTeachS" style="color:#fff"></b></p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="pTeach">Start lesson</button><button class="btn ghost sm" id="pCheck">Check tracking</button></div>
+        </div>
+        <div style="border-top:1px solid var(--line);padding-top:12px">
+          <b style="font-size:16px">Brush balls</b>
+          <p class="note" style="margin:4px 0 8px">Calibrate the 4 colored balls on the brush attachment. <b id="pBalls" style="color:#fff"></b></p>
+          <button class="btn ghost sm" data-go="calib">Set up brush balls</button>
+        </div>
+      </div>
+
+      <div class="grp-h">Backup &amp; Restore</div>
+      <div class="grp grp-pad">
+        <p class="note" style="margin:0 0 8px">Progress stays on this phone only. Save a backup code in Notes to transfer or restore anytime.</p>
+        <textarea id="pCode" placeholder="Backup code appears here…"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn sm" id="pCopy">Copy backup</button><button class="btn ghost sm" id="pLoad">Restore</button></div>
+      </div>
+
+      <div class="grp-h">Guide</div>
+      <div class="grp grp-pad">
+        <button type="button" class="disc-btn" id="pHowTog" style="margin-top:0;padding:2px 0;border-top:0">
+          <span>How camera tracking works</span>
+          <svg class="ico-sm" viewBox="0 0 20 20"><path d="M5 7.5L10 12.5L15 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div id="pHowBody" style="display:none;margin-top:10px;border-top:1px solid var(--line);padding-top:10px">
+          <p class="note" style="margin-top:0">The camera finds the face, the mouth, the hand and the brush balls. The line from the balls through the hand points to the brush head, giving the zone (top or bottom, left, front or right). Each zone has an outside, chewing tops (back teeth), and inside — 16 sections in all. All video stays privately on this iPhone.</p>
+          <p class="note">Without balls and without a lesson, the app estimates the brush head from the knuckle angle. After “Teach the camera”, the app compares each moment with the lesson so it also reads hand rotation.</p>
+          <p class="note" style="margin-bottom:0">Turn on “Tracking overlay” to see colored ball dots, light-blue hand dot, yellow brush-head dot, and motion status. Adjust “Brush length” if the yellow dot stops short or goes past the mouth.</p>
+        </div>
+      </div>
+
+      <div style="margin-top:14px"><button class="btn red" id="pReset" style="width:100%">Reset <span class="pWho"></span>'s progress</button></div>
+      <div class="ver-foot">Starbrush · Version 7.0 · Private on-device app</div>
     </div>
-    <div class="card">
-      <h2 style="margin-top:0">Teach the camera</h2>
-      <p class="note">Each child holds the brush in their own way. In this 1-minute lesson the child brushes each part of the mouth that the ring shows. The app learns how that child's hand looks at each part. Do it with the child's own brush, in the bathroom light. Then use “Check tracking” to test it. <b id="pTeachS"></b></p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="pTeach">Start the lesson</button><button class="btn" id="pCheck">Check tracking</button></div>
-    </div>
-    <div class="card">
-      <h2 style="margin-top:0">Brush balls</h2>
-      <p class="note">The tracking attachment on the brush has 4 colored balls: red, blue, purple and green. Teach the app each color, and the camera follows the brush itself. <b id="pBalls"></b></p>
-      <button class="btn" data-go="calib">Set up brush balls</button>
-    </div>
-    <div class="card">
-      <h2 style="margin-top:0">Backup</h2>
-      <p class="note">Progress for all cadets is saved on this phone only. Copy the backup code and keep it in Notes. Paste it here to restore.</p>
-      <textarea id="pCode"></textarea>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="pCopy">Copy backup code</button><button class="btn" id="pLoad">Restore from code</button></div>
-    </div>
-    <div class="card">
-      <h2 style="margin-top:0">How tracking works</h2>
-      <p class="note">The camera finds the face, the mouth, the hand and the brush balls. The line from the balls through the hand points to the brush head. That gives the zone: top or bottom, and left, front or right. Each zone has an outside, a chewing top (not for the front teeth) and an inside: 16 sections in all. The guide moves to the next section every few seconds, so the child learns to cover the whole mouth in 2 minutes. A ring on the 3D mouth marks the teeth to brush. In “Motion anywhere” (the default), the star cannon fires whenever the camera sees brushing motion near the mouth, while still lighting up tracked zones on the mirror. Switch Tooth credit to “Camera checks the zone” if you want only brushing in the guided zone to count. A section turns white, then gold, when the child brushes it for most of its time. The video stays on this phone.</p>
-      <p class="note">Without balls and without a lesson, the app guesses the brush head from the angle of the knuckles. That guess finds left, front and right, but top and bottom are often wrong. After “Teach the camera”, the app compares each moment with the lesson, so it also uses the turn of the hand. In “Free play” the child brushes in any order. Each zone lights up after enough brushing there.</p>
-      <p class="note">If the zones are wrong, turn on “Show tracking dots”. The dots show each ball in its color, the hand in light blue and the estimated brush head in yellow. A status line shows what the camera finds and how much motion it sees. If the yellow dot stops short of the mouth or goes past it, change “Brush length”.</p>
-    </div>
-    <div class="card"><button class="btn red" id="pReset">Reset <span class="pWho"></span>'s progress</button></div>
   </div>
 </section>
 
@@ -378,7 +1096,7 @@ const ZONES = ['ul','uf','ur','ll','lf','lr'];
 const ZNAME = {ul:'Top, your left',uf:'Top front',ur:'Top, your right',ll:'Bottom, your left',lf:'Bottom front',lr:'Bottom, your right'};
 
 /* ---------- saved state ---------- */
-const DEF = {v:1,lvl:0,name:'Cadet',gems:0,stars:0,setup:false,magik:false,streak:0,lastDay:null,dblDay:null,sessions:[],earned:{},mask:'none',owned:['none','helmet'],teeth:'classic',cannon:'star',ownT:['classic'],ownC:['star'],balls:BALL_NAMES.map(n=>({n,s:[]})),set:{len:120,sens:2,dbg:false,blen:2.6,music:true,voice:true,play:'guided',credit:'motion'},teach:[]};
+const DEF = {v:1,lvl:0,name:'Cadet',gems:0,stars:0,setup:false,magik:false,streak:0,lastDay:null,dblDay:null,sessions:[],earned:{},mask:'none',owned:['none','helmet'],teeth:'classic',cannon:'star',ownT:['classic'],ownC:['star'],balls:BALL_NAMES.map(n=>({n,s:[]})),set:{len:120,sens:2,dbg:false,blen:2.6,music:true,voice:true,play:'guided',credit:'always'},teach:[]};
 const NF = 13; // numbers in one hand sample (see feat)
 let S;
 // Every value that comes from storage or a backup code is checked and rebuilt here.
@@ -443,7 +1161,7 @@ function clean(o){
   if(Array.isArray(o.balls)) d.balls.forEach((b,i) => { const ob=o.balls[i]; if(ob && Array.isArray(ob.s)) b.s = ob.s.filter(Array.isArray).slice(-8).map(smp); });
   else if(Array.isArray(o.colors)) o.colors.filter(Array.isArray).slice(0,4).forEach((c,i) => d.balls[i].s = [smp(c)]);
   const t = o.set && typeof o.set==='object' ? o.set : {};
-  d.set = {len:[120,150,180].includes(+t.len)?+t.len:120, sens:[1,2,3].includes(+t.sens)?+t.sens:2, dbg:!!t.dbg, blen:[2.2,2.6,3].includes(+t.blen)?+t.blen:2.6, music:t.music!==false, voice:t.voice!==false, play:t.play==='free'?'free':'guided', gfx:['high','low'].includes(t.gfx)?t.gfx:'auto', credit:t.credit==='camera'?'camera':(t.credit==='always'||t.credit==='auto'||(t.credit==='motion'&&!t.cv))?'always':'motion', cv:2};
+  d.set = {len:[120,150,180].includes(+t.len)?+t.len:120, sens:[1,2,3].includes(+t.sens)?+t.sens:2, dbg:!!t.dbg, blen:[2.2,2.6,3].includes(+t.blen)?+t.blen:2.6, music:t.music!==false, voice:t.voice!==false, play:t.play==='free'?'free':'guided', gfx:['high','low'].includes(t.gfx)?t.gfx:'auto', credit:t.credit==='camera'?'camera':(t.credit==='motion'&&t.cv>=3)?'motion':'always', cv:3};
   if(Array.isArray(o.teach)) d.teach = o.teach.filter(a => Array.isArray(a) && a.length===NF+1 && a.every(x => typeof x==='number' && isFinite(x)) && Number.isInteger(a[0]) && a[0]>=0 && a[0]<16)
     .slice(0,400).map(a => a.map((x,i) => i ? Math.round(Math.max(-9,Math.min(9,x))*100)/100 : x));
   return d;
@@ -511,128 +1229,190 @@ function checkMedals(){
   return got;
 }
 
-/* ---------- masks ---------- */
+/* ---------- UI vector icons & micro-SFX ---------- */
+const ICO_GEM = '<svg class="ico-sm" style="width:13px;height:13px;vertical-align:-2px" viewBox="0 0 24 24"><polygon points="6,3 18,3 22,9 12,21 2,9" fill="#ff6ab5"/><polygon points="6,3 18,3 15,9 9,9" fill="#ffb8df"/></svg>';
+const ICO_LOCK = '<svg class="ico-sm" style="width:13px;height:13px" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const ICO_CHEV_L = '<svg class="ico" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICO_CHEV_R = '<svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICO_MUS_ON = '<svg class="ico" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/></svg>';
+const ICO_MUS_OFF = '<svg class="ico" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M3 3l18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.2" fill="currentColor"/></svg>';
+const ICO_VOC_ON = '<svg class="ico" viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor"/><path d="M16.5 8.5a4.8 4.8 0 0 1 0 7M19 6a8.2 8.2 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const ICO_VOC_OFF = '<svg class="ico" viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4.5V5L8 9.5H4z" fill="currentColor" opacity=".75"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+function sfxTap(f=760){ if(!AC) return; const t=AC.currentTime, o=AC.createOscillator(), g=AC.createGain(); o.type='sine'; o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*1.22,t+.038); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.075,t+.006); g.gain.exponentialRampToValueAtTime(.0001,t+.048); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+.055); }
 
 /* ---------- views ---------- */
 function show(id){
-  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id===id));
+  document.querySelectorAll('.view').forEach(v => { const on = v.id===id; v.classList.toggle('on', on); if(on && id!=='map') v.scrollTop = 0; });
   refresh();
   if(id==='medals') drawMedals();
   if(id==='masks'){ mSel = S.mask; drawMasks(); }
   if(id==='who') drawWho();
   if(id==='equip') drawEquip();
+  if(id!=='booth' && boothOn) boothStop();
   if(id==='map') drawMap();
   if(id==='home') startHeroAnim();
   if(id!=='result') stopConfetti();
   if(id==='parents' && !show.keep){ $('#gate').style.display=''; $('#pset').style.display='none'; }
   if(id==='calib') calibStart();
-  if(id==='setup'){ const a=!!show.adding; $('#sTitle').textContent = a ? 'New cadet' : 'Welcome, cadet!'; $('#sCancel').style.display = a ? '' : 'none'; $('#sMagikBox').style.display='none';
+  if(id==='setup'){ const a=!!show.adding; $('#sTitle').textContent = a ? 'New cadet' : 'Welcome to Starbrush'; $('#sCancel').style.display = a ? '' : 'none'; $('#sMagikBox').style.display='none'; $('#sMagikTog').classList.remove('open');
     if(a) ['#sName','#sGems','#sStars'].forEach(k => $(k).value=''), $('#sMagik').checked=false; }
   spaceBgActive = !(id==='brush'||id==='calib');
   $('#spaceBg').style.display = spaceBgActive ? '' : 'none';
   if(spaceBgActive && !spaceBgRaf) startSpaceBg();
   music(id==='brush'||id==='calib' ? null : 'menu');
 }
-$('#mus').onclick = () => { S.set.music = !S.set.music; save(); refresh(); audioOn(); };
-$('#voc').onclick = () => { S.set.voice = !S.set.voice; save(); refresh(); if(S.set.voice) sayVoice('Voice coach ready!'); else try{ window.speechSynthesis?.cancel(); }catch(e){} };
+$('#mus').onclick = () => { S.set.music = !S.set.music; save(); refresh(); audioOn(); sfxTap(S.set.music?880:520); };
+$('#voc').onclick = () => { S.set.voice = !S.set.voice; save(); refresh(); sfxTap(S.set.voice?880:520); if(S.set.voice) sayVoice('Voice coach ready!'); else try{ window.speechSynthesis?.cancel(); }catch(e){} };
 function refresh(){
-  $('#mus').textContent = S.set.music ? '🔊' : '🔇';
-  $('#voc').textContent = S.set.voice ? '🗣️' : '🤫';
+  const mb = $('#mus'), vb = $('#voc');
+  mb.innerHTML = S.set.music ? ICO_MUS_ON : ICO_MUS_OFF;
+  mb.classList.toggle('on', !!S.set.music); mb.classList.toggle('off', !S.set.music);
+  vb.innerHTML = S.set.voice ? ICO_VOC_ON : ICO_VOC_OFF;
+  vb.classList.toggle('on', !!S.set.voice); vb.classList.toggle('off', !S.set.voice);
   const m = {gems:S.gems.toLocaleString(), stars:S.stars.toLocaleString(), streak:liveStreak(), name:S.name};
-  $('#go').textContent = S.set.play==='free' ? 'Start free play' : 'Start brushing';
-  $('#eqGo').textContent = S.set.play==='free' ? 'FREE PLAY ▶' : 'START ▶';
+  $('#goTxt').textContent = S.set.play==='free' ? 'Start Free Play' : 'Start Brushing';
+  $('#eqGoTxt').textContent = S.set.play==='free' ? 'Start Free Play' : 'Launch Mission';
   $('#homeAv').src = maskImg(S.mask); $('#cadetSw').textContent = ROOT.kids.length>1 ? 'Switch cadet' : 'Change mask';
   document.querySelectorAll('[data-k]').forEach(el => el.textContent = m[el.dataset.k]);
+  const canBuyMask = MASKS.some(([id,,cost,,,need]) => !need && !owns(id) && cost > 0 && S.gems >= cost);
+  $('#maskDot')?.classList.toggle('on', canBuyMask);
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if(b) show(b.dataset.go); });
-function toast(t){ const el=$('#toast'); el.textContent=t; el.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>el.style.display='none',2200); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if(b){ sfxTap(680); show(b.dataset.go); } });
+function toast(t){
+  const el=$('#toast'); el.textContent=t; el.classList.add('on');
+  clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('on'),2300);
+}
 
+let medTab = 'All';
 function drawMedals(){
-  let n=0, total=0, html='';
-  const card = (e,name,on,sub='') => `<div class="medal${on?'':' lock'}"><i>${on?e:'★'}</i>${esc(name)}${sub?`<small>${esc(sub)}</small>`:''}</div>`;
+  let n=0, total=0;
   const v = st();
-  html += `<div class="sec"><h2>New missions</h2></div>`;
-  NEW.forEach(([title,list]) => {
-    html += `<div class="sec"><h2 style="font-size:20px;color:#fff">${esc(title)}</h2></div><div class="grid">`;
-    list.forEach(([id,e,name,k,t]) => { const on=!!S.earned[id]; total++; if(on) n++; html += card(e,name,on,on?'':`${Math.min(v[k],t).toLocaleString()} / ${t.toLocaleString()}`); });
-    html += `</div>`;
-  });
-  if(S.magik){ html += `<div class="sec"><h2>Magik hall of fame</h2><p class="sub">The 30 medals ${esc(S.name)} earned in the old app.</p></div>`;
-  MAGIK.forEach(([title,list]) => {
-    html += `<div class="sec"><h2 style="font-size:20px;color:#fff">${esc(title)}</h2></div><div class="grid">`;
-    list.forEach(([e,name]) => html += card(e,name,true));
-    html += `</div>`;
-  }); }
-  $('#medList').innerHTML = html + '<div style="height:20px"></div>';
-  $('#medCount').textContent = `${n} of ${total} new medals` + (S.magik ? ' · 30 Magik medals' : '');
+  NEW.forEach(([,list]) => list.forEach(([id]) => { total++; if(S.earned[id]) n++; }));
+  const tabs = ['All','Earned', ...NEW.map(([t])=>t), ...(S.magik?['Magik']:[])];
+  if(!tabs.includes(medTab)) medTab = 'All';
+  $('#medTabs').innerHTML = tabs.map(t => `<button class="tab${t===medTab?' on':''}" data-mtab="${esc(t)}">${esc(t)}</button>`).join('');
+  $('#medCount').textContent = `${n} of ${total}` + (S.magik ? ' · +30 Magik' : '');
+  $('#medBar').style.width = `${Math.round((n/Math.max(1,total))*100)}%`;
+
+  const card = (e,name,on,cur=0,req=0) => {
+    const pct = req ? Math.min(100, Math.round((cur/req)*100)) : 0;
+    return `<div class="medal${on?' earned':' lock'}"><i>${on?e:'★'}</i><span>${esc(name)}</span>${on?'':`<div class="medal-prog"><span style="width:${pct}%"></span></div><small>${Math.min(cur,req).toLocaleString()} / ${req.toLocaleString()}</small>`}</div>`;
+  };
+  let html = '';
+  if(medTab !== 'Magik'){
+    NEW.forEach(([title,list]) => {
+      if(medTab !== 'All' && medTab !== 'Earned' && medTab !== title) return;
+      const items = medTab === 'Earned' ? list.filter(([id]) => !!S.earned[id]) : list;
+      if(!items.length) return;
+      html += `<div class="sec-h">${esc(title)}</div><div class="grid">`;
+      items.forEach(([id,e,name,k,t]) => { const on=!!S.earned[id]; html += card(e,name,on,v[k],t); });
+      html += `</div>`;
+    });
+  }
+  if(S.magik && (medTab === 'All' || medTab === 'Magik' || medTab === 'Earned')){
+    html += `<div class="sec-h" style="color:var(--gold);margin-top:14px">Magik Hall of Fame</div>`;
+    MAGIK.forEach(([title,list]) => {
+      html += `<div class="sec-h" style="font-size:13px;color:var(--mute)">${esc(title)}</div><div class="grid">`;
+      list.forEach(([e,name]) => html += card(e,name,true));
+      html += `</div>`;
+    });
+  }
+  if(!html) html = `<div class="card" style="text-align:center"><p class="note" style="margin:6px 0">No medals earned in this view yet — keep brushing!</p></div>`;
+  $('#medList').innerHTML = html + '<div style="height:16px"></div>';
 }
-let mSel = null, mAnim = false;
+$('#medTabs').addEventListener('click', e => { const b=e.target.closest('[data-mtab]'); if(!b) return; medTab=b.dataset.mtab; sfxTap(720); drawMedals(); });
+
+let mSel = null, mAnim = false, maskTab = 'All';
 function drawMasks(){
   if(!mSel) mSel = S.mask;
+  const groups = [...new Set(MASKS.map(m=>m[3]))];
+  const tabs = ['All', ...groups];
+  if(!tabs.includes(maskTab)) maskTab = 'All';
+  $('#maskTabs').innerHTML = tabs.map(t => `<button class="tab${t===maskTab?' on':''}" data-mktab="${esc(t)}">${esc(t==='Royal and magic'?'Royal':t)}</button>`).join('');
   let html = '';
-  [...new Set(MASKS.map(m=>m[3]))].forEach(grp => {
-    html += `<div class="sec"><h2>${esc(grp)}</h2></div><div class="grid">`;
+  groups.forEach(grp => {
+    if(maskTab !== 'All' && maskTab !== grp) return;
+    if(maskTab === 'All') html += `<div class="sec-h">${esc(grp)}</div>`;
+    html += `<div class="grid">`;
     MASKS.filter(m=>m[3]===grp).forEach(([id,name,cost,,,need]) => {
-      const own = owns(id), lab = S.mask===id ? 'Wearing' : own ? 'Yours' : need ? '🔒 Rare' : '💎 '+cost.toLocaleString();
-      html += `<button class="mk${mSel===id?' sel':''}${own?'':' lock'}" data-mask="${id}"><img src="${maskImg(id)}" alt="">${esc(name)}<small>${lab}</small></button>`;
+      const own = owns(id), worn = S.mask===id;
+      const lab = worn ? 'Wearing' : own ? 'Owned' : need ? `${ICO_LOCK} Rare` : `${ICO_GEM} ${cost.toLocaleString()}`;
+      html += `<button class="mk${mSel===id?' sel':''}${worn?' worn':own?' owned':' lock'}" data-mask="${id}"><img src="${maskImg(id)}" alt=""><span>${esc(name)}</span><small>${lab}</small></button>`;
     });
     html += `</div>`;
   });
-  $('#maskList').innerHTML = html + '<div style="height:20px"></div>';
+  $('#maskList').innerHTML = html + '<div style="height:16px"></div>';
   const m = MASK_META[mSel], own = owns(mSel), b = $('#mBuy');
   $('#mName').textContent = m.name;
   b.disabled = false;
-  if(S.mask===mSel){ b.textContent = 'Wearing it ✓'; b.disabled = true; $('#mSub').textContent = 'This mask shows on the camera while you brush.'; }
-  else if(own){ b.textContent = 'Wear it'; $('#mSub').textContent = 'You own this mask.'; }
-  else if(m.need){ b.textContent = '🔒 Locked'; b.disabled = true; $('#mSub').textContent = NEED_TEXT[m.need]; }
-  else if(S.gems >= m.cost){ b.textContent = `Buy for 💎 ${m.cost.toLocaleString()}`; $('#mSub').textContent = `You have 💎 ${S.gems.toLocaleString()}.`; }
-  else { b.textContent = `Need 💎 ${(m.cost-S.gems).toLocaleString()} more`; b.disabled = true; $('#mSub').textContent = 'Brush well to earn more gems.'; }
+  if(S.mask===mSel){ b.textContent = 'Wearing'; b.disabled = true; $('#mSub').textContent = 'Shows live on the camera while brushing.'; }
+  else if(own){ b.textContent = 'Wear Mask'; $('#mSub').textContent = 'Ready in your collection.'; }
+  else if(m.need){ b.textContent = 'Rare Unlock'; b.disabled = true; $('#mSub').textContent = NEED_TEXT[m.need]; }
+  else if(S.gems >= m.cost){ b.innerHTML = `Unlock · ${ICO_GEM} ${m.cost.toLocaleString()}`; $('#mSub').textContent = `Balance: ${S.gems.toLocaleString()} gems`; }
+  else { b.innerHTML = `Need ${ICO_GEM} ${(m.cost-S.gems).toLocaleString()} more`; b.disabled = true; $('#mSub').textContent = 'Brush well to earn more gems!'; }
   if(!mAnim){ mAnim = true; const c=$('#mPrev'), g=c.getContext('2d');
     const loop = now => { if(!$('#masks').classList.contains('on')){ mAnim=false; return; } maskPic(g, mSel, c.width, c.height, now/1000); requestAnimationFrame(loop); };
     requestAnimationFrame(loop); }
 }
+$('#maskTabs').addEventListener('click', e => { const b=e.target.closest('[data-mktab]'); if(!b) return; maskTab=b.dataset.mktab; sfxTap(720); drawMasks(); });
 $('#maskList').addEventListener('click', e => {
   const b = e.target.closest('[data-mask]'); if(!b) return;
-  mSel = b.dataset.mask; if(owns(mSel)){ S.mask = mSel; save(); refresh(); }
-  drawMasks(); $('#mPrev').scrollIntoView({behavior:'smooth', block:'center'});
+  mSel = b.dataset.mask; sfxTap(780);
+  if(owns(mSel)){ S.mask = mSel; save(); refresh(); }
+  drawMasks();
 });
 $('#mBuy').onclick = () => {
   const m = MASK_META[mSel];
   if(!owns(mSel)){ if(m.need || S.gems < m.cost) return; S.gems -= m.cost; S.owned.push(mSel); toast(`${m.name} unlocked!`); beep([784,988,1319],.1); }
+  else sfxTap(880);
   S.mask = mSel; checkMedals(); save(); refresh(); drawMasks();
 };
 
 /* ---------- equip: pick a mask, teeth and a star cannon before the mission ---------- */
 const SLOTS = {
-  mask:{lab:'MASK', ids:()=>MASK_IDS, name:id=>MASK_META[id].name, cost:id=>MASK_META[id].cost, need:id=>MASK_META[id].need, own:owns, pic:id=>maskImg(id),
+  mask:{lab:'Mask', ids:()=>MASK_IDS, name:id=>MASK_META[id].name, cost:id=>MASK_META[id].cost, need:id=>MASK_META[id].need, own:owns, pic:id=>maskImg(id),
     get:()=>S.mask, set:id=>{S.mask=id}, buy:id=>S.owned.push(id)},
-  teeth:{lab:'TEETH', ids:()=>TEETH_IDS, name:id=>TEETH[TEETH_IDS.indexOf(id)][1], cost:id=>TEETH[TEETH_IDS.indexOf(id)][2], need:()=>null, own:id=>S.ownT.includes(id), pic:id=>thumb('t',id),
+  teeth:{lab:'Teeth', ids:()=>TEETH_IDS, name:id=>TEETH[TEETH_IDS.indexOf(id)][1], cost:id=>TEETH[TEETH_IDS.indexOf(id)][2], need:()=>null, own:id=>S.ownT.includes(id), pic:id=>thumb('t',id),
     get:()=>S.teeth, set:id=>{S.teeth=id}, buy:id=>S.ownT.push(id)},
-  cannon:{lab:'STAR CANNON', ids:()=>CANNON_IDS, name:id=>CANNONS[CANNON_IDS.indexOf(id)][1], cost:id=>CANNONS[CANNON_IDS.indexOf(id)][2], need:()=>null, own:id=>S.ownC.includes(id), pic:id=>thumb('c',id),
+  cannon:{lab:'Star Cannon', ids:()=>CANNON_IDS, name:id=>CANNONS[CANNON_IDS.indexOf(id)][1], cost:id=>CANNONS[CANNON_IDS.indexOf(id)][2], need:()=>null, own:id=>S.ownC.includes(id), pic:id=>thumb('c',id),
     get:()=>S.cannon, set:id=>{S.cannon=id}, buy:id=>S.ownC.push(id)},
 };
 const eqSel = {};
+function stepEquip(k, d){
+  const sl = SLOTS[k], ids = sl.ids(), i = ids.indexOf(eqSel[k]);
+  const id = ids[(i + d + ids.length) % ids.length];
+  eqSel[k] = id; if(sl.own(id)){ sl.set(id); save(); refresh(); }
+  sfxTap(d > 0 ? 740 : 620); drawEquip();
+}
 function drawEquip(){
   if(!M3.ok && THREE===null) threeReady.then(() => { if($('#equip').classList.contains('on')) drawEquip(); });
+  const tr = trip(), mins = S.set.len===150 ? '2½ min' : `${S.set.len/60} min`;
+  $('#eqDest').innerHTML = `<span>Next stop:</span> <b>${esc(PLANETS[tr.p].name)}</b> <span>· ${mins}</span>`;
   $('#eqList').innerHTML = Object.entries(SLOTS).map(([k,sl]) => {
-    const id = eqSel[k] = eqSel[k] && sl.ids().includes(eqSel[k]) ? eqSel[k] : sl.get(), own = sl.own(id), need = sl.need(id), cost = sl.cost(id);
-    const info = own ? (sl.get()===id ? '<span class="eq-badge on">✓ Wearing</span>' : '<span class="eq-badge own">✓ Yours</span>')
-      : need ? `<span class="eq-badge lock">🔒 ${esc(NEED_TEXT[need])}</span>`
-      : S.gems>=cost ? `<button class="btn" data-buy="${k}">Buy 💎${cost.toLocaleString()}</button>` : `<span class="eq-badge lock">🔒 💎${cost.toLocaleString()}</span>`;
-    return `<div class="eqrow${own?'':' lock'}"><span class="eqlab">${sl.lab}</span><button class="eqa" data-slot="${k}" data-d="-1" aria-label="Back">◀</button>`
-      + `<div class="eqpic"><img src="${sl.pic(id)}" alt=""></div><button class="eqa" data-slot="${k}" data-d="1" aria-label="Next">▶</button>`
-      + `<div class="eqname"><b>${esc(sl.name(id))}</b>${info}</div></div>`;
+    const ids = sl.ids(), id = eqSel[k] = eqSel[k] && ids.includes(eqSel[k]) ? eqSel[k] : sl.get(), idx = ids.indexOf(id)+1;
+    const own = sl.own(id), need = sl.need(id), cost = sl.cost(id);
+    const info = own ? (sl.get()===id ? '<span class="eq-badge on">✓ Equipped</span>' : '<span class="eq-badge own">✓ Owned</span>')
+      : need ? `<span class="eq-badge lock">${ICO_LOCK} ${esc(NEED_TEXT[need])}</span>`
+      : S.gems>=cost ? `<button class="btn gold" data-buy="${k}">Unlock ${ICO_GEM} ${cost.toLocaleString()}</button>` : `<span class="eq-badge lock">${ICO_LOCK} ${ICO_GEM} ${cost.toLocaleString()}</span>`;
+    return `<div class="eqcard${own?'':' lock'}" data-card="${k}">`
+      + `<div class="eqcard-head"><span class="eqcard-lab">${sl.lab}</span><span class="eqcard-idx">${idx} / ${ids.length}</span></div>`
+      + `<div class="eqcard-body"><button class="eqa" data-slot="${k}" data-d="-1" aria-label="Previous">${ICO_CHEV_L}</button>`
+      + `<div class="eqpic"><img src="${sl.pic(id)}" alt=""></div><button class="eqa" data-slot="${k}" data-d="1" aria-label="Next">${ICO_CHEV_R}</button>`
+      + `<div class="eqname"><b>${esc(sl.name(id))}</b>${info}</div></div></div>`;
   }).join('');
 }
 $('#eqList').addEventListener('click', e => {
   const a = e.target.closest('[data-d]'), b = e.target.closest('[data-buy]');
-  if(a){ const sl=SLOTS[a.dataset.slot], ids=sl.ids(), i=ids.indexOf(eqSel[a.dataset.slot]); const id = ids[(i + +a.dataset.d + ids.length) % ids.length];
-    eqSel[a.dataset.slot]=id; if(sl.own(id)){ sl.set(id); save(); refresh(); } beep([660],.05); drawEquip(); }
+  if(a){ stepEquip(a.dataset.slot, +a.dataset.d); }
   else if(b){ const k=b.dataset.buy, sl=SLOTS[k], id=eqSel[k];
-    if(!b.classList.contains('sure')){ b.classList.add('sure'); b.textContent='Tap again to buy'; return; }
+    if(!b.classList.contains('sure')){ b.classList.add('sure'); b.textContent='Tap again to unlock'; sfxTap(600); return; }
     if(sl.own(id) || S.gems < sl.cost(id)) return;
     S.gems -= sl.cost(id); sl.buy(id); sl.set(id); checkMedals(); save(); refresh(); toast(`${sl.name(id)} unlocked!`); beep([784,988,1319],.1); drawEquip(); }
 });
+let eqSwipe = null;
+$('#eqList').addEventListener('pointerdown', e => { const c = e.target.closest('[data-card]'); if(c && !e.target.closest('button')) eqSwipe = {k:c.dataset.card, x:e.clientX}; });
+$('#eqList').addEventListener('pointerup', e => { if(!eqSwipe) return; const dx = e.clientX - eqSwipe.x, k = eqSwipe.k; eqSwipe = null; if(Math.abs(dx) > 36) stepEquip(k, dx < 0 ? 1 : -1); });
+$('#eqList').addEventListener('pointercancel', () => { eqSwipe = null; });
 // what each star cannon fires (high-res crisp glossy sprites)
 function shotArt(g, s, type){
   const c=s/2, glow = col => { const gr=g.createRadialGradient(c,c,0,c,c,c); gr.addColorStop(0,col); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(0,0,s,s); };
@@ -678,10 +1458,10 @@ function shotArt(g, s, type){
 
 /* ---------- cadets (one profile per child) ---------- */
 function drawWho(){
-  $('#whoList').innerHTML = ROOT.kids.map((k,i) => `<button class="mk" data-kid="${i}"><img src="${maskImg(k.mask)}" alt="">${esc(k.name)}<small>💎 ${k.gems.toLocaleString()}</small></button>`).join('');
+  $('#whoList').innerHTML = ROOT.kids.map((k,i) => `<button class="mk" data-kid="${i}"><img src="${maskImg(k.mask)}" alt=""><span>${esc(k.name)}</span><small>${ICO_GEM} ${k.gems.toLocaleString()}</small></button>`).join('');
 }
-$('#whoList').addEventListener('click', e => { const b=e.target.closest('[data-kid]'); if(!b) return; useKid(+b.dataset.kid); mSel=null; show('home'); });
-$('#cadetB').onclick = () => show(ROOT.kids.length>1 ? 'who' : 'masks');
+$('#whoList').addEventListener('click', e => { const b=e.target.closest('[data-kid]'); if(!b) return; sfxTap(780); useKid(+b.dataset.kid); mSel=null; show('home'); });
+$('#cadetB').onclick = () => { sfxTap(720); show(ROOT.kids.length>1 ? 'who' : 'masks'); };
 
 /* ---------- parents ---------- */
 let holdT=null;
@@ -691,12 +1471,13 @@ const holdEnd = () => { clearTimeout(holdT); hb.firstChild.style.transition='non
 hb.addEventListener('pointerdown', holdStart); ['pointerup','pointerleave','pointercancel'].forEach(ev => hb.addEventListener(ev, holdEnd));
 function openParents(){
   holdEnd(); $('#gate').style.display='none'; $('#pset').style.display='';
-  $('#pKids').innerHTML = ROOT.kids.map((k,i) => `<button class="btn${i===ROOT.cur?'':' dim'}" data-pkid="${i}">${esc(k.name)}</button>`).join(' ');
+  $('#pKids').innerHTML = ROOT.kids.map((k,i) => `<button class="kid-chip${i===ROOT.cur?' on':''}" data-pkid="${i}"><img src="${maskImg(k.mask)}" alt="">${esc(k.name)}</button>`).join('');
   document.querySelectorAll('.pWho').forEach(el => el.textContent = S.name);
   $('#pDel').style.display = ROOT.kids.length>1 ? '' : 'none'; $('#pAdd').style.display = ROOT.kids.length<MAX_KIDS ? '' : 'none';
   $('#pName').value=S.name; $('#pGems').value=S.gems; $('#pStars').value=S.stars; $('#pStreak').value=liveStreak();
   $('#pLen').value=S.set.len; $('#pSens').value=S.set.sens; $('#pDbg').checked=S.set.dbg; $('#pVoice').checked=S.set.voice!==false; $('#pMagik').checked=!!S.magik; $('#pBlen').value=String(S.set.blen); $('#pGfx').value=S.set.gfx; $('#pPlay').value=S.set.play; $('#pCredit').value=S.set.credit; $('#pTeachS').textContent = S.teach.length ? `Lesson done (${S.teach.length} hand samples).` : 'No lesson yet.'; { const n=S.balls.filter(b=>b.s.length).length; $('#pBalls').textContent = n ? `Set up: ${n} of 4 balls.` : 'Not set up.'; } $('#pCode').value='';
 }
+$('#pHowTog').onclick = () => { const b=$('#pHowBody'), open=b.style.display==='none'; b.style.display=open?'':'none'; $('#pHowTog').classList.toggle('open', open); sfxTap(680); };
 $('#pSave').onclick = () => {
   S.name = $('#pName').value.trim()||'Cadet';
   S.gems = Math.max(0, parseInt($('#pGems').value)||0); S.stars = Math.max(0, parseInt($('#pStars').value)||0);
@@ -957,6 +1738,7 @@ function buildMouth(){
   if(M3.ok || !THREE) return M3.ok;
   const R = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
   R.setPixelRatio(Math.min(2, devicePixelRatio||1)); R.setClearColor(0x060820);
+  if('ACESFilmicToneMapping' in THREE){ R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.12; }
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(44, 1, .1, 120);
   try{
     const pmrem = new THREE.PMREMGenerator(R);
@@ -1217,9 +1999,9 @@ function thumb(kind, id){
   Object.entries(mats).forEach(([sid,m]) => { const g=goldOf(sid); m.color.setRGB(...(SKIN[10]==='rainbow'?g:C_WHITE)); m.emissive.setRGB(0,0,0); m.opacity=1; });
   Object.values(side).forEach(m => { m.color.setRGB(...C_WHITE); m.opacity=1; });
   arches.u.traverse(n => { if(n.material && !Array.isArray(n.material)) n.material.opacity=1; }); arches.l.traverse(n => { if(n.material && !Array.isArray(n.material)) n.material.opacity=1; });
-  R.setPixelRatio(1); R.setSize(192,192,false); cam.aspect=1; cam.updateProjectionMatrix(); R.setClearColor(0x1e2c8f);
-  if(kind==='t'){ cannon.visible=false; arches.u.visible=arches.l.visible=true; cam.position.set(1.85,1.05,5.3); cam.lookAt(0,-.05,-.3); }
-  else { arches.u.visible=arches.l.visible=false; cannon.visible=true; cannon.position.set(0,0,0); cannon.scale.setScalar(1); scene.updateMatrixWorld(); barrel.position.set(0,.1,0); barrel.lookAt(3,1.6,-2); cam.position.set(2.5,1.3,3.1); cam.lookAt(.15,.05,.4); }
+  R.setPixelRatio(1); R.setSize(192,192,false); cam.aspect=1; cam.updateProjectionMatrix(); R.setClearColor(0x19287d);
+  if(kind==='t'){ cannon.visible=false; arches.u.visible=arches.l.visible=true; cam.position.set(1.75,1.0,4.95); cam.lookAt(0,-.05,-.3); }
+  else { arches.u.visible=arches.l.visible=false; cannon.visible=true; cannon.position.set(0,0,0); cannon.scale.setScalar(1); scene.updateMatrixWorld(); barrel.position.set(0,.1,0); barrel.lookAt(2.4,1.1,-1.6); cam.position.set(2.2,1.15,2.75); cam.lookAt(.28,.08,.28); }
   R.render(scene, cam); const url = R.domElement.toDataURL();
   arches.u.visible=arches.l.visible=true; cannon.visible=saved.cv; cannon.position.copy(saved.cp); cannon.scale.setScalar(saved.cs); cam.position.copy(saved.pos); cam.quaternion.copy(saved.q);
   cam.aspect=saved.aspect; cam.updateProjectionMatrix(); R.setPixelRatio(saved.pr); R.setSize(saved.w/saved.pr, saved.h/saved.pr, false); R.setClearColor(clear);
@@ -1390,8 +2172,8 @@ async function startSession(m){
   mode = m;
   try{ AC = AC || new (window.AudioContext||window.webkitAudioContext)(); AC.resume(); }catch(e){}
   show('brush'); timerOnly=false;
-  $('#load').classList.add('on'); $('#loadT').textContent='Warming up the rockets…'; $('#loadB').style.width='0';
-  ['#timerOnly','#retry','#loadE'].forEach(k => $(k).style.display='none'); $('#loadN').textContent='';
+  $('#load').classList.add('on'); $('#loadT').textContent='Warming up rockets…'; $('#loadB').style.width='0';
+  ['#timerOnly','#retry','#loadE','#loadErrTog'].forEach(k => $(k).style.display='none'); $('#loadN').textContent='';
   try{
     step = 'starting the camera';
     await camOn();
@@ -1402,16 +2184,18 @@ async function startSession(m){
     console.warn(e);
     if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
     const blocked = String(e&&e.name)==='NotAllowedError';
-    $('#loadT').textContent = blocked ? 'The camera is blocked' : 'The camera tracking did not start';
-    $('#loadN').textContent = blocked ? 'Allow the camera in Settings › Safari › Camera, then try again. You can also brush with timer mode now.'
-      : 'Take a screenshot of this screen for the helper. You can try again, or brush with timer mode now.';
+    $('#loadT').textContent = blocked ? 'Camera access needed' : 'Camera unavailable';
+    $('#loadN').textContent = blocked ? 'Allow camera access in Settings › Safari › Camera, or continue with Timer Mode.'
+      : 'Camera tracking could not start right now. You can try again or brush with Timer Mode.';
     $('#loadE').textContent = `Failed while ${step}:\n${errMsg(e)}\n${navigator.userAgent.replace(/^Mozilla\/5.0 /,'')}`;
-    ['#timerOnly','#retry','#loadE'].forEach(k => $(k).style.display='');
+    ['#timerOnly','#retry','#loadErrTog'].forEach(k => $(k).style.display='');
+    $('#loadErrTog').textContent = 'Show technical details';
     if(mode==='teach'||mode==='test') $('#timerOnly').style.display='none';
   }
 }
-$('#go').onclick = () => show('equip');
-$('#eqGo').onclick = () => { primeVoice(); startSession(S.set.play); };
+$('#loadErrTog').onclick = () => { const el=$('#loadE'), open=el.style.display==='none'; el.style.display=open?'':'none'; $('#loadErrTog').textContent=open?'Hide technical details':'Show technical details'; };
+$('#go').onclick = () => { sfxTap(780); show('equip'); };
+$('#eqGo').onclick = () => { sfxTap(880); primeVoice(); startSession(S.set.play); };
 $('#pTeach').onclick = () => startSession('teach');
 $('#pCheck').onclick = () => startSession('test');
 $('#retry').onclick = () => startSession(mode);
@@ -1420,22 +2204,32 @@ async function camOn(){
   stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
   vid.srcObject = stream; await vid.play();
 }
-$('#timerOnly').onclick = async () => { timerOnly=true; await threeReady; begin(); };
-$('#quit').onclick = () => { stop(); try{ window.speechSynthesis?.cancel(); }catch(e){} if(mode==='teach'||mode==='test') toParents(); else show('home'); };
-$('#fSkip').onclick = () => { framing = false; };
+$('#timerOnly').onclick = async () => { sfxTap(760); timerOnly=true; await threeReady; begin(); };
+$('#quit').onclick = () => { sfxTap(520); stop(); try{ window.speechSynthesis?.cancel(); }catch(e){} if(mode==='teach'||mode==='test') toParents(); else show('home'); };
+$('#fSkip').onclick = () => { sfxTap(720); framing = false; };
 function toParents(){ show.keep=true; show('parents'); show.keep=false; openParents(); }
 
+let totalLen = 120;
 async function begin(){
   const myId = ++runId;
-  const len = mode==='teach' ? SECS.length*3.5 : S.set.len;
+  const len = totalLen = mode==='teach' ? SECS.length*3.5 : S.set.len;
   WIN = len/SECS.length; T = WIN*(mode==='guided' ? (S.set.credit==='always' ? .7 : S.set.credit==='motion' ? .55 : .6) : .6); lastSec=null; left = len; teachBuf=[]; featNow=null; secNow=null; zsc={}; handAt=0; prog={}; SECS.forEach(id => prog[id]=0); zoneNow=null; hist=[]; lastMover=''; prevGrayAt=0; prevFaceN=null; lastFace=null; lastActive=0; doneAt=0; face=null; headPt=null; axis=null; dbg={}; faceGraceAt=0; arSparks=[]; lastSayKey='';
+  const sd=$('#secDots'); sd.style.display = mode==='test' ? 'none' : 'flex'; sd.innerHTML = SECS.map(()=>'<i></i>').join('');
+  $('#timerPill').classList.remove('urgent'); $('#clockArc').style.strokeDashoffset = '0'; $('#camGlow').classList.remove('on');
   $('#load').classList.remove('on'); resize(); mountMouth($('#m3')); if(M3.ok){ resetStars(); setTheme(trip().p); equipMouth(); } applyGfx(gfxStart()); frameN=0; frameAvg=16; lastFrame=0; prevDet=false; musKey = Math.pow(2, PLANETS[trip().p].key/12);
   try{ wake = await navigator.wakeLock?.request('screen'); }catch(e){}
   run = true; lastTick = 0; const tickLoop = now => { if(!run || runId!==myId) return; requestAnimationFrame(tickLoop); loop(now); }; requestAnimationFrame(tickLoop);
   if(!timerOnly){ await frameUp(myId); if(!run || runId!==myId) return; }
   if(mode==='test'){ lastTick = performance.now(); return; }
-  for(const n of [3,2,1]){ $('#cd').classList.add('on'); $('#cdN').textContent=n; beep([440]); await new Promise(r=>setTimeout(r,800)); if(!run || runId!==myId) return; }
-  $('#cd').classList.remove('on'); beep([660,880]); lastTick = performance.now(); music('brush');
+  for(const [idx,n] of [3,2,1].entries()){
+    $('#cd').classList.add('on');
+    const cn=$('#cdN'), cr=$('#cdRing');
+    cn.textContent=n; cn.style.animation='none'; cr.style.animation='none'; void cn.offsetWidth; cn.style.animation=''; cr.style.animation='';
+    beep([440 + idx*110], .12);
+    await new Promise(r=>setTimeout(r,800));
+    if(!run || runId!==myId) return;
+  }
+  $('#cd').classList.remove('on'); beep([660,880,1175], .12); lastTick = performance.now(); music('brush');
   if(mode==='guided'||timerOnly) announceSec(target(), null);
 }
 // Before the countdown: the face must be in the middle, at a size that leaves room for the hand.
@@ -1447,7 +2241,7 @@ function faceFit(){
   if(cx<.3 || cx>.7 || my<.32 || my>.72) return 'move';
   return 'ok';
 }
-const FIT = {none:'Show me your face 🙂', far:'Come closer 🔍', near:'Move back a little 👋', move:'Move to the middle 🎯', ok:'Perfect! Hold still ✨'};
+const FIT = {none:'Show your face', far:'Come a bit closer', near:'Move back a little', move:'Center your face', ok:'Perfect! Hold still'};
 async function frameUp(myId){
   framing = true; $('#fSkip').style.display='';
   let okAt = 0;
@@ -1458,11 +2252,11 @@ async function frameUp(myId){
   if(runId===myId){ framing = false; $('#fSkip').style.display='none'; }
 }
 function stop(){
-  run=false; runId++; framing=false; $('#cd').classList.remove('on'); $('#fSkip').style.display='none';
+  run=false; runId++; framing=false; $('#cd').classList.remove('on'); $('#fSkip').style.display='none'; $('#camGlow').classList.remove('on');
   if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
   try{ wake?.release(); }catch(e){} wake=null;
 }
-function resize(){ const d=Math.min(GFX_PR[GFX],devicePixelRatio||1); cv.width=(cv.clientWidth||innerWidth)*d; cv.height=(cv.clientHeight||innerHeight*.56)*d; }
+function resize(){ const d=Math.min(GFX_PR[GFX],devicePixelRatio||1); cv.width=(cv.clientWidth||innerWidth)*d; cv.height=(cv.clientHeight||innerHeight*.55)*d; }
 addEventListener('resize', () => { if(run) resize(); if(calOn) calResize(); });
 document.addEventListener('visibilitychange', () => { if(document.hidden && run) lastTick = 0; else if(run) lastTick = performance.now(); if(AC) musSync(); });
 
@@ -1759,27 +2553,43 @@ function draw(now, active, cur){
   if(!timerOnly && vid.readyState>=2){ ctx.translate(W,0); ctx.scale(-1,1); ctx.drawImage(vid,g.ox,g.oy,g.dw,g.dh); }
   ctx.restore();
   if(timerOnly){
-    const t=now/1000, gr=ctx.createRadialGradient(W/2,H*.45,10,W/2,H*.45,Math.max(W,H)*.7);
-    gr.addColorStop(0,'#223599'); gr.addColorStop(.6,'#111b5e'); gr.addColorStop(1,'#070c2b');
+    const t=now/1000, gr=ctx.createRadialGradient(W/2,H*.44,10,W/2,H*.44,Math.max(W,H)*.72);
+    gr.addColorStop(0,'#273db0'); gr.addColorStop(.55,'#121d62'); gr.addColorStop(1,'#060a26');
     ctx.fillStyle=gr; ctx.fillRect(0,0,W,H);
-    for(let i=0;i<36;i++){
-      const sx=((i*97)%100)/100*W, sy=((i*53)%100)/100*H, a=.35+.65*(.5+.5*Math.sin(t*2+i));
+    const neb=ctx.createRadialGradient(W*.25,H*.28,0,W*.25,H*.28,W*.45);
+    neb.addColorStop(0,'rgba(255,95,168,.15)'); neb.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=neb; ctx.fillRect(0,0,W,H);
+    for(let i=0;i<42;i++){
+      const sx=((i*97)%100)/100*W, sy=((i*53)%100)/100*H, a=.3+.7*(.5+.5*Math.sin(t*2+i));
       ctx.globalAlpha=a; ctx.fillStyle=['#fff','#8fe8ff','#ffe27a','#ff9cd2'][i%4];
-      ctx.beginPath(); ctx.arc(sx,sy,2+(i%3)*1.2,0,TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(sx,sy,1.8+(i%3)*1.1,0,TAU); ctx.fill();
     }
     ctx.globalAlpha=1;
-    // friendly Tooth-Astronaut mascot cheering in timer mode
-    const cx=W/2, cy=H*.44+Math.sin(t*2.4)*8, R=Math.min(W,H)*.25;
+    // glossy Tooth-Astronaut mascot cheering in timer mode
+    const cx=W/2, cy=H*.44+Math.sin(t*2.4)*7, R=Math.min(W,H)*.23;
     ctx.save(); ctx.translate(cx,cy);
-    ctx.fillStyle='rgba(90,210,255,.16)'; circ(ctx,0,0,R*1.28); ctx.fill();
-    ctx.strokeStyle='rgba(210,235,255,.85)'; ctx.lineWidth=Math.max(3,R*.09); circ(ctx,0,0,R*1.2); ctx.stroke();
-    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.moveTo(-R*.65,-R*.2); ctx.quadraticCurveTo(-R*.65,-R*.85,0,-R*.85); ctx.quadraticCurveTo(R*.65,-R*.85,R*.65,-R*.2);
-    ctx.quadraticCurveTo(R*.62,R*.75,R*.32,R*.75); ctx.quadraticCurveTo(R*.12,R*.75,0,R*.42); ctx.quadraticCurveTo(-R*.12,R*.75,-R*.32,R*.75); ctx.quadraticCurveTo(-R*.62,R*.75,-R*.65,-R*.2); ctx.fill();
-    [-1,1].forEach(sd=>{ ctx.fillStyle='#1b2566'; circ(ctx,sd*R*.24,-R*.12,R*.11); ctx.fill();
-      ctx.fillStyle='#fff'; circ(ctx,sd*R*.24+R*.03,-R*.15,R*.04); ctx.fill();
-      ctx.fillStyle='rgba(255,120,170,.45)'; circ(ctx,sd*R*.4,R*.06,R*.1); ctx.fill(); });
-    ctx.strokeStyle='#1b2566'; ctx.lineWidth=Math.max(2,R*.07); ctx.lineCap='round';
-    ctx.beginPath(); ctx.arc(0,R*.04,R*.18,.2,Math.PI-.2); ctx.stroke();
+    const aura=ctx.createRadialGradient(0,0,R*.6,0,0,R*1.65);
+    aura.addColorStop(0,'rgba(67,220,255,.26)'); aura.addColorStop(1,'rgba(67,220,255,0)');
+    ctx.fillStyle=aura; circ(ctx,0,0,R*1.65); ctx.fill();
+    const hg=ctx.createRadialGradient(-R*.3,-R*.35,R*.1,0,0,R*1.25);
+    hg.addColorStop(0,'rgba(170,235,255,.32)'); hg.addColorStop(1,'rgba(40,95,210,.14)');
+    ctx.fillStyle=hg; circ(ctx,0,0,R*1.22); ctx.fill();
+    ctx.strokeStyle='rgba(220,240,255,.88)'; ctx.lineWidth=Math.max(3,R*.085); circ(ctx,0,0,R*1.18); ctx.stroke();
+    // helmet glass highlight arc
+    ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.lineWidth=Math.max(2,R*.06); ctx.lineCap='round';
+    ctx.beginPath(); ctx.arc(0,0,R*1.0,Math.PI*1.12,Math.PI*1.38); ctx.stroke();
+    // shaded tooth body
+    const tg=ctx.createRadialGradient(-R*.2,-R*.35,R*.1,0,0,R*.95);
+    tg.addColorStop(0,'#ffffff'); tg.addColorStop(.75,'#eef5ff'); tg.addColorStop(1,'#cfe0ff');
+    ctx.fillStyle=tg; ctx.beginPath(); ctx.moveTo(-R*.62,-R*.18); ctx.quadraticCurveTo(-R*.62,-R*.82,0,-R*.82); ctx.quadraticCurveTo(R*.62,-R*.82,R*.62,-R*.18);
+    ctx.quadraticCurveTo(R*.58,R*.72,R*.3,R*.72); ctx.quadraticCurveTo(R*.12,R*.72,0,R*.4); ctx.quadraticCurveTo(-R*.12,R*.72,-R*.3,R*.72); ctx.quadraticCurveTo(-R*.58,R*.72,-R*.62,-R*.18); ctx.fill();
+    [-1,1].forEach(sd=>{ ctx.fillStyle='#19225c'; circ(ctx,sd*R*.23,-R*.1,R*.105); ctx.fill();
+      ctx.fillStyle='#fff'; circ(ctx,sd*R*.23+R*.03,-R*.135,R*.038); ctx.fill();
+      ctx.fillStyle='rgba(255,110,168,.48)'; circ(ctx,sd*R*.38,R*.07,R*.095); ctx.fill(); });
+    ctx.strokeStyle='#19225c'; ctx.lineWidth=Math.max(2,R*.065); ctx.lineCap='round';
+    ctx.beginPath(); ctx.arc(0,R*.05,R*.17,.22,Math.PI-.22); ctx.stroke();
+    // orbiting mini stars
+    for(let i=0;i<3;i++){ const a=t*1.1+i*TAU/3; ctx.fillStyle=`rgba(255,228,110,${.55+.45*Math.sin(t*4+i)})`; sparkle(ctx,Math.cos(a)*R*1.42,Math.sin(a)*R*1.15,R*.14); }
     ctx.restore();
   }
   const tgt = guided() ? target() : null, tz = tgt && tgt.slice(0,2);
@@ -1814,16 +2624,25 @@ function draw(now, active, cur){
       return true;
     });
   }
-  if(framing){ // visual face guide with directional arrows for pre-readers
-    const rx=.16*g.dw, cx=W/2, cy=g.oy+g.dh*.42, ft=faceFit(), ok=ft==='ok', pulse=Math.sin(now/160)*8;
-    ctx.save(); ctx.setLineDash(ok?[]:[18,12]); ctx.lineWidth=6; ctx.strokeStyle= ok ? '#4be39b' : 'rgba(255,255,255,.85)';
-    ctx.beginPath(); ctx.ellipse(cx, cy, rx, rx*1.3, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  if(framing){ // modern Face-ID style framing guide with directional chevrons
+    const rx=.17*g.dw, ry=rx*1.28, cx=W/2, cy=g.oy+g.dh*.42, ft=faceFit(), ok=ft==='ok', pulse=Math.sin(now/160)*7;
+    ctx.save();
+    ctx.strokeStyle = ok ? '#45e8a0' : 'rgba(255,255,255,.88)';
+    ctx.lineWidth = Math.max(4, W*.01); ctx.lineCap = 'round';
+    ctx.shadowColor = ok ? 'rgba(69,232,160,.65)' : 'rgba(67,220,255,.4)'; ctx.shadowBlur = 14;
+    const bw = rx*1.12, bh = ry*1.06, bl = rx*.32;
+    [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([sx,sy]) => {
+      const x = cx+sx*bw, y = cy+sy*bh;
+      ctx.beginPath(); ctx.moveTo(x - sx*bl, y); ctx.quadraticCurveTo(x, y, x, y - sy*bl); ctx.stroke();
+    });
+    ctx.shadowBlur = 0; ctx.setLineDash(ok?[]:[12,10]); ctx.lineWidth = Math.max(2, W*.0045); ctx.strokeStyle = ok ? 'rgba(69,232,160,.55)' : 'rgba(255,255,255,.35)';
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
     if(ft==='far'||ft==='near'){
-      const dir = ft==='far' ? 1 : -1; // arrows inward for far, outward for near
-      ctx.strokeStyle='#ffd043'; ctx.lineWidth=5; ctx.lineCap='round';
+      const dir = ft==='far' ? 1 : -1;
+      ctx.strokeStyle='#ffd043'; ctx.lineWidth=Math.max(4, W*.009); ctx.lineCap='round';
       [-1,1].forEach(sd => {
-        const ax = cx + sd*(rx + 28 - dir*pulse);
-        ctx.beginPath(); ctx.moveTo(ax+sd*18*dir, cy-12); ctx.lineTo(ax, cy); ctx.lineTo(ax+sd*18*dir, cy+12); ctx.stroke();
+        const ax = cx + sd*(bw + 24 - dir*pulse);
+        ctx.beginPath(); ctx.moveTo(ax+sd*16*dir, cy-11); ctx.lineTo(ax, cy); ctx.lineTo(ax+sd*16*dir, cy+11); ctx.stroke();
       });
     }
     ctx.restore();
@@ -1838,6 +2657,16 @@ function draw(now, active, cur){
       + `Zone ${dbg.zone? ZNAME[dbg.zone] : '–'}  Motion ${(dbg.speed||0).toFixed(2)} / need ${needSpd.toFixed(2)}  ${active?'BRUSHING':''}`;
   } else $('#trackline').style.display='none';
   const s = Math.max(0,Math.ceil(left)); $('#clock').textContent = mode==='test' ? 'Test' : `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  const frac = mode==='test' ? 1 : Math.max(0, Math.min(1, left/Math.max(1,totalLen)));
+  $('#clockArc').style.strokeDashoffset = String((81.68*(1-frac)).toFixed(1));
+  $('#timerPill').classList.toggle('urgent', !!lastTick && mode!=='test' && s>0 && s<=10);
+  const dotEls = $('#secDots').children;
+  if(dotEls.length === SECS.length){
+    SECS.forEach((id, idx) => {
+      const f = (prog[id]||0)/T, el = dotEls[idx];
+      el.className = f>=1 ? 'ok' : (id===(cur||tgt) && lastTick) ? 'cur' : f>=.45 ? 'mid' : '';
+    });
+  }
   const testSec = mode==='test' && zoneNow ? (secNow || ZSURF(zoneNow).map(x=>zoneNow+'-'+x)[0]) : null;
   paintMouth(prog, T, cur || tgt || testSec, now, false, !!cur);
   let say;
@@ -1847,17 +2676,18 @@ function draw(now, active, cur){
   $('#secB').style.width = (!lastTick ? 0 : tgt ? (1-rem/WIN)*100 : zoneNow && mode!=='test' ? zf(zoneNow)*100 : 0)+'%';
   if(framing) say = FIT[fit];
   else if(mode==='test') say = !face ? FIT.none : zoneNow && now-lastActive<600 ? ZNAME[zoneNow] + (secNow ? ' · '+SURF[secNow[3]] : '') : 'Brush anywhere';
-  else if(!lastTick) say = 'Get ready! 🚀';
-  else if(nextSec && rem<1.6) say = 'Next! ➜';
+  else if(!lastTick) say = 'Get ready!';
+  else if(nextSec && rem<1.6) say = 'Switch next';
   else if(fit==='far' || fit==='near') say = FIT[fit];
   else if(!faceOk) say = FIT.none;
-  else if(mode==='teach') say = now-handAt<300 ? 'Learning… ✨' : 'Brush the ring 🪥';
-  else if(!tgt) say = cur ? 'Star power! ⭐' : active && zoneNow && zf(zoneNow)>=1 ? 'All shiny here! Find a dark tooth 🦷' : 'Brush any teeth ✨';
-  else if(cur) say = 'Star power! ⭐';
-  else if(active && zoneNow) say = 'Move to the ring! ✨';
-  else say = 'Brush the ring ✨';
+  else if(mode==='teach') say = now-handAt<300 ? 'Learning…' : 'Brush the glowing ring';
+  else if(!tgt) say = cur ? 'Star power!' : active && zoneNow && zf(zoneNow)>=1 ? 'Sparkly! Find a dark tooth' : 'Brush any teeth';
+  else if(cur) say = 'Star power!';
+  else if(active && zoneNow) say = 'Follow the glowing ring';
+  else say = 'Brush the glowing ring';
   $('#say').textContent = say;
-  $('#sayPill').style.borderColor = cur ? '#4be8a0' : 'rgba(255,255,255,.28)';
+  $('#sayPill').classList.toggle('hot', !!cur);
+  $('#camGlow').classList.toggle('on', !!cur && !framing && !!lastTick);
   updateMiniMouth(!framing && lastTick && mode!=='test' ? (cur || tgt) : null);
 }
 
@@ -2074,12 +2904,72 @@ function maskPic(g, id, W, H, t){
 const picCache = {};
 function maskImg(id){ if(!picCache[id]){ const c=document.createElement('canvas'); c.width=c.height=160; maskPic(c.getContext('2d'), id, 160, 160, .9); picCache[id]=c.toDataURL(); } return picCache[id]; }
 // Live: place the mask on the camera face
-function drawMask(top, chin, fw, ang, now, P){
-  const art = MASK_ART[S.mask]; if(!art || S.mask==='none') return;
+function drawMask(top, chin, fw, ang, now, P, g=ctx, id=S.mask){
+  const art = MASK_ART[id]; if(!art || id==='none') return;
   const o = P(168), t = now/1000;
-  ctx.save(); ctx.translate(o.x,o.y); ctx.rotate(ang); ctx.scale(fw,fw);
-  art(ctx,t,'back'); art(ctx,t,'front'); ctx.restore();
+  g.save(); g.translate(o.x,o.y); g.rotate(ang); g.scale(fw,fw);
+  art(g,t,'back'); art(g,t,'front'); g.restore();
 }
+
+/* ---------- photo booth: after a mission, wear any owned mask and take a picture ----------
+   The picture stays on this phone. It leaves the app only when a parent taps Save. */
+const bcv = $('#bcv'), bctx = bcv.getContext('2d');
+let boothOn = false, boothMask = null, boothFace = null, boothDet = 0, boothFrozen = false, boothBlob = null;
+function drawBoothMasks(){
+  const ids = MASK_IDS.filter(owns);
+  if(!ids.includes(boothMask)) boothMask = ids.includes(S.mask) && S.mask!=='none' ? S.mask : ids.find(x => x!=='none') || 'none';
+  $('#bMasks').innerHTML = ids.map(id => `<button class="${id===boothMask?'sel':''}" data-bm="${id}" aria-label="${esc(MASK_META[id].name)}"><img src="${maskImg(id)}" alt=""></button>`).join('');
+}
+$('#bMasks').addEventListener('click', e => { const b=e.target.closest('[data-bm]'); if(!b || boothFrozen) return; boothMask=b.dataset.bm; drawBoothMasks(); beep([660],.05); });
+function boothUI(after){ $('#bTake').style.display = after ? 'none' : ''; $('#bAfter').style.display = after ? '' : 'none'; }
+async function boothStart(){
+  boothOn = true; boothFrozen = false; boothFace = null; boothBlob = null; boothUI(false); drawBoothMasks();
+  bctx.clearRect(0,0,bcv.width,bcv.height);
+  $('#bMsg').textContent = 'Starting the camera…'; $('#bMsg').style.display = '';
+  try{ await camOn(); await loadVision(); }
+  catch(e){ console.warn(e); if(boothOn) $('#bMsg').textContent = 'The camera did not start. Tap Done.'; return; }
+  if(!boothOn){ boothStop(); return; }
+  $('#bMsg').style.display = 'none';
+  const d = Math.min(2, devicePixelRatio||1); bcv.width = Math.round(bcv.clientWidth*d); bcv.height = Math.round(bcv.clientHeight*d);
+  const tick = now => { if(!boothOn) return; requestAnimationFrame(tick); if(!boothFrozen) boothDraw(now); };
+  requestAnimationFrame(tick);
+}
+function boothDraw(now){
+  const W=bcv.width, H=bcv.height, g=geom(bcv);
+  bctx.save(); bctx.translate(W,0); bctx.scale(-1,1); bctx.drawImage(vid,g.ox,g.oy,g.dw,g.dh); bctx.restore();
+  if(faceLM && vid.readyState>=2 && now-boothDet>=50){ boothDet=now; try{ boothFace = faceLM.detectForVideo(vid, now).faceLandmarks?.[0] || null; }catch(e){} }
+  if(boothFace){ const P = i => g.toS(boothFace[i]), lc=P(454), rc=P(234), ex=nrm(sub(rc,lc)); drawMask(P(10), P(152), len(sub(rc,lc)), Math.atan2(ex.y,ex.x), now, P, bctx, boothMask); }
+}
+function boothStop(){
+  boothOn = false; $('#bCount').style.display='none';
+  if(stream && !run){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
+}
+$('#resNext').onclick = $('#resNextB').onclick = () => { sfxTap(780); show('booth'); boothStart(); };
+$('#bHome').onclick = $('#bDone').onclick = () => { sfxTap(680); show('home'); };
+$('#bSnap').onclick = async () => {
+  if(!boothOn || boothFrozen || !stream || vid.readyState<2) return;
+  $('#bSnap').disabled = true;
+  for(const n of [3,2,1]){ $('#bCount').textContent=n; $('#bCount').style.display='grid'; beep([520]); await new Promise(r=>setTimeout(r,700)); if(!boothOn){ $('#bSnap').disabled=false; return; } }
+  $('#bCount').style.display='none'; $('#bSnap').disabled = false;
+  boothDraw(performance.now()); boothFrozen = true;
+  const W=bcv.width, H=bcv.height, pad=Math.round(W*.045), bh=Math.round(H*.095);
+  bctx.save();
+  bctx.fillStyle='rgba(9,16,56,.86)'; bctx.beginPath(); bctx.roundRect(pad, H-bh-pad, W-pad*2, bh, bh*.42); bctx.fill();
+  bctx.strokeStyle='rgba(255,208,67,.55)'; bctx.lineWidth=Math.max(2,W*.004); bctx.stroke();
+  bctx.fillStyle='#ffe47a'; bctx.font=`800 ${Math.round(bh*.38)}px ui-rounded,-apple-system,system-ui,sans-serif`; bctx.textAlign='center'; bctx.textBaseline='middle';
+  bctx.fillText(`★ ${S.name} · Starbrush · ${new Date().toLocaleDateString()}`, W/2, H-bh/2-pad, W*.86);
+  bctx.restore();
+  const f=$('#bFlash'); f.style.transition='none'; f.style.opacity='1'; requestAnimationFrame(() => { f.style.transition='opacity .45s'; f.style.opacity='0'; });
+  beep([1600,980],.045); boothUI(true);
+  boothBlob = null; bcv.toBlob(b => { boothBlob = b; }, 'image/jpeg', .92);  // ready before Save is tapped, so the share sheet can open at once
+};
+$('#bAgain').onclick = () => { boothFrozen = false; boothBlob = null; boothUI(false); };
+$('#bSave').onclick = async () => {
+  if(!boothBlob){ toast('One moment…'); return; }
+  const file = new File([boothBlob], `starbrush-${day()}.jpg`, {type:'image/jpeg'});
+  try{ if(navigator.canShare?.({files:[file]})){ await navigator.share({files:[file]}); return; } }catch(e){ if(e && e.name==='AbortError') return; }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(boothBlob); a.download=file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+};
 
 /* ---------- star map: 8 planets, 6 levels to reach each one ---------- */
 const PLANETS = [
@@ -2150,21 +3040,31 @@ function drawHero(t=0){
   if(c.width!==Math.round(W*d)||c.height!==Math.round(H*d)){ c.width=Math.round(W*d); c.height=Math.round(H*d); }
   const g=c.getContext('2d'); g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,W,H);
   const {lap,p,step} = trip(), P=PLANETS[p];
-  const R = Math.min(W,H)*.31, bob = Math.sin(t*1.8)*5;
-  drawPlanet(g, W/2, H*.43+bob, R, P, t);
-  for(let i=0;i<3;i++){ const a=t*.9+i*2.1; g.fillStyle=`rgba(255,245,180,${.5+.5*Math.sin(t*3+i)})`; sparkle(g, W/2+Math.cos(a)*R*1.45, H*.43+bob+Math.sin(a)*R*.55, 7); }
-  const sy = H*.43 + R + 32;
-  for(let k=0;k<LV;k++){
-    const x=W/2+(k-(LV-1)/2)*32;
-    if(k<step){ g.fillStyle='rgba(255,208,67,.3)'; circ(g,x,sy,13); g.fill(); g.fillStyle='#ffd043'; star5(g,x,sy,11.5); }
-    else { g.fillStyle='rgba(255,255,255,.22)'; star5(g,x,sy,8.5); }
+  const R = Math.min(W*.25, H*.29), py = H*.38 + Math.sin(t*1.8)*4.5;
+  drawPlanet(g, W/2, py, R, P, t);
+  for(let i=0;i<3;i++){ const a=t*.85+i*2.1; g.fillStyle=`rgba(255,245,180,${.5+.5*Math.sin(t*3+i)})`; sparkle(g, W/2+Math.cos(a)*R*1.48, py+Math.sin(a)*R*.52, 6.5); }
+  const sy = H - 22, gap = 34, x0 = W/2 - ((LV-1)/2)*gap, x1 = W/2 + ((LV-1)/2)*gap;
+  // subtle glowing flight track behind the 6 mission stars
+  g.save();
+  g.strokeStyle='rgba(255,255,255,.16)'; g.lineWidth=3; g.lineCap='round'; g.setLineDash([4,7]);
+  g.beginPath(); g.moveTo(x0, sy); g.lineTo(x1, sy); g.stroke();
+  if(step>0){
+    g.strokeStyle='rgba(255,208,67,.75)'; g.setLineDash([]);
+    g.beginPath(); g.moveTo(x0, sy); g.lineTo(x0 + Math.min(step,LV-1)*gap, sy); g.stroke();
   }
-  const rx = W/2 + (Math.min(step,LV-1) - (LV-1)/2)*32;
-  drawRocket(g, rx, sy-20+Math.sin(t*4)*2.5, .72, .35);
+  g.restore();
+  for(let k=0;k<LV;k++){
+    const x=x0+k*gap;
+    if(k<step){ g.fillStyle='rgba(255,208,67,.28)'; circ(g,x,sy,12); g.fill(); g.fillStyle='#ffd043'; star5(g,x,sy,10.5); }
+    else if(k===step){ g.fillStyle='rgba(67,220,255,.26)'; circ(g,x,sy,11+Math.sin(t*4)*1.5); g.fill(); g.fillStyle='rgba(255,255,255,.45)'; star5(g,x,sy,8.5); }
+    else { g.fillStyle='rgba(255,255,255,.2)'; star5(g,x,sy,7.5); }
+  }
+  const rx = x0 + Math.min(step,LV-1)*gap;
+  drawRocket(g, rx, sy-22+Math.sin(t*4)*2.2, .66, .35);
   $('#heroT').textContent = `Next stop: ${P.name}`;
   $('#heroS').textContent = (lap ? `Galaxy lap ${lap+1} · ` : '') + `${LV-step} mission${LV-step===1?'':'s'} to go`;
 }
-$('#heroB').onclick = () => show('map');
+$('#heroB').onclick = () => { sfxTap(720); show('map'); };
 
 // Map: a winding trail from the space station up through all planets
 function drawMap(){
@@ -2197,14 +3097,25 @@ function drawMap(){
       if(done){ g.fillStyle='rgba(255,208,67,.3)'; circ(g,q.x,q.y,15); g.fill(); g.fillStyle='#ffd043'; star5(g,q.x,q.y,13); }
       else { g.fillStyle='rgba(255,255,255,.18)'; circ(g,q.x,q.y,10); g.fill(); g.strokeStyle='rgba(255,255,255,.4)'; g.lineWidth=2; g.stroke(); }
       if(i===cp && k-1===step) me = q; }
-    g.globalAlpha = i<cp ? 1 : i===cp ? .98 : .48; drawPlanet(g,B.x,B.y,58,PLANETS[i],.5); g.globalAlpha=1;
-    g.font='800 17px ui-rounded,system-ui,sans-serif'; g.textAlign='center'; g.fillStyle='#fff'; g.fillText(PLANETS[i].name,B.x,B.y+88);
-    if(i<cp){ g.font='26px system-ui'; g.fillText('🚩',B.x+44,B.y-40); }
-    if(i===cp && step===LV-1) me = {x:B.x, y:B.y+62}; }
+    g.globalAlpha = i<cp ? 1 : i===cp ? .98 : .48; drawPlanet(g,B.x,B.y,56,PLANETS[i],.5); g.globalAlpha=1;
+    const lbl = PLANETS[i].name;
+    g.font='800 15px ui-rounded,-apple-system,system-ui,sans-serif'; g.textAlign='center'; g.textBaseline='middle';
+    const tw = g.measureText(lbl).width + 24, ly = B.y + 82;
+    g.fillStyle = i<=cp ? 'rgba(13,22,68,.84)' : 'rgba(13,22,68,.55)';
+    g.beginPath(); g.roundRect(B.x-tw/2, ly-14, tw, 28, 14); g.fill();
+    g.strokeStyle = i===cp ? 'rgba(67,220,255,.65)' : i<cp ? 'rgba(255,208,67,.5)' : 'rgba(255,255,255,.16)';
+    g.lineWidth = 1.5; g.stroke();
+    g.fillStyle = i<=cp ? '#fff' : 'rgba(210,220,255,.65)'; g.fillText(lbl, B.x, ly+1);
+    if(i<cp){
+      g.fillStyle='#45e8a0'; circ(g, B.x+42, B.y-42, 13); g.fill();
+      g.strokeStyle='#09133d'; g.lineWidth=2.6; g.lineCap='round'; g.lineJoin='round';
+      g.beginPath(); g.moveTo(B.x+36,B.y-42); g.lineTo(B.x+40.5,B.y-37.5); g.lineTo(B.x+48,B.y-46.5); g.stroke();
+    }
+    if(i===cp && step===LV-1) me = {x:B.x, y:B.y+56}; }
   if(!me) me = pos(-1);
-  drawRocket(g, me.x+36, me.y-28, .85, .45);
-  const m=$('#mapMe'); m.src=maskImg(S.mask); m.style.left=(me.x-36)+'px'; m.style.top=(me.y-36)+'px';
-  $('#mapLap').textContent = lap ? `Galaxy lap ${lap+1}` : 'Each good mission moves you one step.';
+  drawRocket(g, me.x+36, me.y-28, .82, .45);
+  const m=$('#mapMe'); m.src=maskImg(S.mask); m.style.left=(me.x-34)+'px'; m.style.top=(me.y-34)+'px';
+  $('#mapLap').textContent = lap ? `Galaxy lap ${lap+1} · Planet ${cp+1} of ${NP}` : `Planet ${cp+1} of ${NP} · Each mission moves you one step`;
   requestAnimationFrame(() => m.scrollIntoView({block:'center'}));
 }
 
@@ -2291,8 +3202,8 @@ function finish(){
   let tr = null;
   if(stars>=1){ S.lvl++; const t2=trip(S.lvl-1), reached = t2.step===LV-1; if(reached) S.gems += 500; tr = {reached, p:t2.p, step:t2.step+1}; }
   const got = checkMedals(); save();
-  show('result');
-  $('#resT').textContent = (tr && tr.reached) ? `Landed on ${PLANETS[tr.p].name}! 🚀` : stars===3 ? 'Perfect mission!' : stars ? 'Mission complete!' : 'Mission too short';
+  show('result'); const pct = Math.round(cov*100); $('#resC').textContent = pct+'%'; $('#resCleanBadge').textContent = pct+'% clean';
+  $('#resT').textContent = (tr && tr.reached) ? `Landed on ${PLANETS[tr.p].name}!` : stars===3 ? 'Perfect mission!' : stars ? 'Mission complete!' : 'Mission too short';
   $('#resSt').textContent='+'+stars; $('#resK').textContent = k+(k===1?' day':' days');
   $('#resDbl').style.display = isSecondToday ? '' : 'none';
   const g0=performance.now();
@@ -2305,16 +3216,17 @@ function finish(){
   else if(stars===1) setTimeout(()=>launchConfetti(1), 650);
   sayVoice((tr && tr.reached) ? `Hooray! You landed on ${PLANETS[tr.p].name}!` : stars===3 ? 'Amazing job! Super sparkly teeth!' : stars ? 'Great brushing!' : 'Nice try! Let us brush longer next time!');
   const rl = $('#resL'); rl.style.display=''; rl.innerHTML='';
-  const pi = tr ? tr.p : trip().p; rl.appendChild(planetImg(pi,240));
-  rl.insertAdjacentHTML('beforeend', !tr ? `<b>Brush longer to fly on</b><small>${esc(PLANETS[pi].name)} is waiting. Get 1 star or more to move one step.</small>`
-    : tr.reached ? `<b>🎉 Planet Boss Cleared: ${esc(PLANETS[pi].name)}! 🚩</b><small>Planet arrival treasure: +500 💎</small>`
-    : `<b>One step closer! 🚀</b><small>${tr.step} of ${LV} to ${esc(PLANETS[pi].name)}</small>`);
+  const pi = tr ? tr.p : trip().p, curStep = tr ? tr.step : trip().step; rl.appendChild(planetImg(pi,200));
+  const bars = Array.from({length:LV}, (_,i) => `<i class="${i<curStep?'on':''}"></i>`).join('');
+  rl.insertAdjacentHTML('beforeend', `<div class="trip-info">${!tr ? `<b>Keep brushing to fly on</b><small>${esc(PLANETS[pi].name)} is waiting — earn 1+ star to advance.</small>`
+    : tr.reached ? `<b>Landed on ${esc(PLANETS[pi].name)}!</b><small>Planet arrival bonus: +500 gems</small>`
+    : `<b>One step closer!</b><small>Step ${tr.step} of ${LV} to ${esc(PLANETS[pi].name)}</small>`}<div class="trip-steps">${bars}</div></div>`);
   if(tr && tr.reached) setTimeout(() => sfxFanfare(), 1500);
   $('#resM').style.display = got.length ? '' : 'none';
-  $('#resM').innerHTML = '<h2 style="margin-top:0">New medals!</h2><div class="grid">' + got.map(([e,n])=>`<div class="medal"><i>${e}</i>${esc(n)}</div>`).join('') + '</div>';
+  $('#resM').innerHTML = '<div class="sec-h" style="margin-top:0;margin-bottom:8px">New Medals Unlocked</div><div class="grid">' + got.map(([e,n])=>`<div class="medal earned"><i>${e}</i><span>${esc(n)}</span></div>`).join('') + '</div>';
 }
 
-$('#sMagikTog').onclick = () => { const b=$('#sMagikBox'); const open=b.style.display==='none'; b.style.display=open?'':'none'; $('#sMagikTog').textContent=open?'Hide Magik options ▴':'Bringing progress from Magik? ▾'; };
+$('#sMagikTog').onclick = () => { const b=$('#sMagikBox'); const open=b.style.display==='none'; b.style.display=open?'':'none'; $('#sMagikTog').classList.toggle('open', open); sfxTap(680); };
 
 $('#sGo').onclick = () => {
   if(show.adding){ ROOT.kids.push(clean({balls:S.balls, set:S.set})); useKid(ROOT.kids.length-1); }  // a new cadet keeps the brush ball setup
