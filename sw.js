@@ -1,4 +1,4 @@
-const CACHE = 'starbrush-v7.0';
+const CACHE = 'starbrush-v7.6';
 const CORE = [
   './',
   './index.html',
@@ -14,6 +14,30 @@ const HEAVY = [
   './vision_wasm_internal.wasm',
   './vision_wasm_nosimd_internal.js',
   './vision_wasm_nosimd_internal.wasm',
+  './masks/helmet.webp',
+  './masks/golden.webp',
+  './masks/alien.webp',
+  './masks/orbit.webp',
+  './masks/ufo.webp',
+  './masks/comet.webp',
+  './masks/planet.webp',
+  './masks/cat.webp',
+  './masks/bunny.webp',
+  './masks/bear.webp',
+  './masks/owl.webp',
+  './masks/fox.webp',
+  './masks/dino.webp',
+  './masks/visor.webp',
+  './masks/scope.webp',
+  './masks/cyber.webp',
+  './masks/robot.webp',
+  './masks/crown.webp',
+  './masks/wizard.webp',
+  './masks/unicorn.webp',
+  './masks/party.webp',
+  './masks/football.webp',
+  './masks/galaxy.webp',
+  './masks/phoenix.webp',
 ];
 
 self.addEventListener('install', e => {
