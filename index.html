@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- If you edit the main script, update its sha256 hash in this policy. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-SRF5q6b31887extT42GoqXsgr3gy8aXau89BAJVGn3M=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-xUSIwTfOtJKxF41/RFf12Or7g0aDzcoywj+p+gwv1oo=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1089,7 +1089,7 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
       </div>
 
       <div style="margin-top:14px"><button class="btn red" id="pReset" style="width:100%">Reset <span class="pWho"></span>'s progress</button></div>
-      <div class="ver-foot">Starbrush · Version 7.7 · Private on-device app</div>
+      <div class="ver-foot">Starbrush · Version 7.8 · Private on-device app</div>
     </div>
   </div>
 </section>
@@ -1113,12 +1113,12 @@ let S;
 // [id, name, gems, group, picture top, medal or flag needed for rare masks]
 const MASKS = [
  ['none','No mask',0,'Space',.8], ['helmet','Space helmet',0,'Space',1.25], ['alien','Alien antennae',250,'Space',1.35], ['orbit','Orbiting stars',600,'Space',1.15],
- ['ufo','Flying saucer',1400,'Space',1.4], ['comet','Comet hair',4000,'Space',1.35], ['planet','Ringed planet',10000,'Space',1.55],
- ['cat','Moon cat',400,'Animals',1.15], ['bunny','Space bunny',800,'Animals',1.5], ['bear','Star bear',1100,'Animals',1.1], ['owl','Night owl',1600,'Animals',.85],
- ['fox','Rocket fox',2200,'Animals',1.2], ['dino','Dino spikes',3000,'Animals',1.2],
- ['visor','Robot visor',900,'Robots',.85], ['scope','Paste Scope',0,'Robots',1.25], ['cyber','Laser goggles',2500,'Robots',.85], ['robot','Robot head',5000,'Robots',1.35],
- ['crown','Star crown',350,'Royal and magic',1.25], ['wizard','Star wizard hat',6000,'Royal and magic',1.7], ['unicorn','Unicorn horn',8000,'Royal and magic',1.55],
- ['party','Party hat',200,'Silly',1.55], ['football','Football helmet',0,'Silly',1.15], ['shades','Star shades',650,'Silly',.8], ['pirate','Space pirate',1800,'Silly',.85],
+ ['ufo','Flying saucer',1400,'Space',1.4], ['comet','Comet hair',4000,'Space',1.35], ['supernova','Supernova halo',6500,'Space',1.4], ['planet','Ringed planet',10000,'Space',1.55],
+ ['cat','Moon cat',400,'Animals',1.15], ['bunny','Space bunny',800,'Animals',1.5], ['bear','Star bear',1100,'Animals',1.1], ['shark','Space shark',1500,'Animals',1.35],
+ ['owl','Night owl',1600,'Animals',.85], ['fox','Rocket fox',2200,'Animals',1.2], ['dino','Dino spikes',3000,'Animals',1.2], ['dragon','Star dragon',4500,'Animals',1.35],
+ ['visor','Robot visor',900,'Robots',.85], ['scope','Paste Scope',0,'Robots',1.25], ['cyber','Laser goggles',2500,'Robots',.85], ['mech','Mecha headphones',3200,'Robots',1.3], ['robot','Robot head',5000,'Robots',1.35],
+ ['crown','Star crown',350,'Royal and magic',1.25], ['fairy','Crystal fairy',2600,'Royal and magic',1.3], ['knight','Star knight',3800,'Royal and magic',1.4], ['wizard','Star wizard hat',6000,'Royal and magic',1.7], ['unicorn','Unicorn horn',8000,'Royal and magic',1.55],
+ ['party','Party hat',200,'Silly',1.55], ['football','Football helmet',0,'Silly',1.15], ['shades','Star shades',650,'Silly',.8], ['chef','Space chef',950,'Silly',1.55], ['pirate','Space pirate',1800,'Silly',.85], ['viking','Star viking',2000,'Silly',1.3],
  ['legend','Hall of fame laurels',0,'Rare',1.2,'magik'], ['golden','Golden helmet',0,'Rare',1.25,'k30'], ['galaxy','Galaxy crown',0,'Rare',1.35,'p10'], ['phoenix','Phoenix wings',0,'Rare',1.05,'n100'],
 ];
 // [id, name, gems, dark color, clean color, gold color, gum color, metal, roughness, shape, extras]
@@ -1126,13 +1126,18 @@ const TEETH = [
  ['classic','Pearly whites',0,[.10,.06,.2],[.93,.95,1],[1,.96,.82],0xc2457e,.05,.35,'',''],
  ['candy','Candy teeth',350,[.18,.05,.15],[1,.82,.93],[1,.5,.78],0xff7ab8,.05,.3,'','sprinkles'],
  ['dracula','Dracula teeth',500,[.15,.03,.06],[.97,.95,.9],[1,.9,.9],0x6a0c1e,.05,.3,'fangs','cape'],
+ ['bubblegum','Bubblegum teeth',600,[.20,.05,.16],[1,.78,.92],[1,.48,.82],0xff63b1,.05,.22,'','bubbles'],
  ['ice','Ice crystal teeth',800,[.04,.08,.22],[.75,.93,1],[.6,1,1],0x3a6ad8,.35,.1,'','icicles'],
  ['jungle','Jungle vine teeth',1200,[.06,.12,.03],[.9,.96,.78],[.75,1,.45],0x7a5230,.05,.5,'','vines'],
+ ['magma','Magma dragon teeth',1500,[.16,.04,.02],[1,.58,.2],[1,.88,.25],0x4a1008,.18,.32,'dragon','embers'],
  ['robot','Metal robot teeth',1800,[.06,.07,.1],[.78,.84,.9],[.4,1,.9],0x4a5060,.5,.25,'','rivets'],
+ ['ocean','Pearl coral teeth',2200,[.04,.12,.18],[.84,.98,1],[.62,1,.92],0xff6e7f,.2,.14,'','pearls'],
  ['shark','Shark teeth',2500,[.08,.1,.15],[.92,.96,.96],[.65,.9,1],0x6a7fa0,.05,.3,'pointy',''],
  ['monster','Monster teeth',3500,[.08,.12,.02],[.9,1,.7],[.7,1,.3],0x3f8a2a,.05,.45,'jagged','spots'],
+ ['neon','Cyber neon teeth',4200,[.05,.05,.18],[.55,.95,1],[.45,1,.82],0x161b48,.55,.18,'','neon'],
  ['gold','Solid gold teeth',5000,[.15,.1,.02],[1,.88,.45],[1,.72,.18],0xb8862a,.4,.3,'',''],
  ['galaxy','Galaxy teeth',7500,[.08,.03,.2],[.74,.62,1],[.95,.72,1],0x2a1a5a,.3,.2,'','stars'],
+ ['diamond','Diamond crystal teeth',8500,[.06,.10,.24],[.90,.98,1],[.78,.95,1],0x274bdb,.55,.06,'crystal','diamonds'],
  ['rainbow','Rainbow teeth',10000,[.10,.06,.2],[.95,.95,1],[1,1,1],0xff5fa2,.1,.3,'','rainbow'],
 ];
 // [id, name, gems, main color, trim color, shot, seconds between shots, model, arc of the shot]
@@ -1140,11 +1145,16 @@ const CANNONS = [
  ['star','Star shooter',0,0x7a4dff,0xffc93c,'star',.32,'std',.45],
  ['cannon','Cannon',300,0x2c2c34,0x9a9aa8,'ball',.5,'iron',.7],
  ['bubble','Bubble blaster',450,0x39d0ff,0xe8fbff,'bubble',.3,'std',.3],
+ ['confetti','Party popper',600,0x24c8b8,0xffd043,'confetti',.28,'popper',.55],
  ['hose','Fire hose',750,0xd8261c,0xffc93c,'water',.22,'hose',.12],
  ['heart','Heart launcher',1200,0xff5fa2,0xffffff,'heart',.34,'std',.45],
+ ['plasma','Plasma zappy',1500,0x1d4ed8,0xffe44d,'zap',.24,'tesla',.05],
  ['snow','Snowball launcher',1800,0xbfe8ff,0x3a6ad8,'snow',.45,'iron',.6],
+ ['rocket','Rocket pod',2400,0xe02838,0xe6eeff,'rocket',.38,'pod',.5],
  ['laser','Laser blaster',3000,0x2b2f6b,0x39f0ff,'laser',.26,'laser',0],
+ ['wand','Magic star wand',4000,0x8b3dff,0xffd95e,'spark',.26,'wand',.35],
  ['rainbow','Rainbow ray',6000,0xf4f4ff,0xff5fa2,'rainbow',.24,'laser',.1],
+ ['dragonc','Dragon breath',8000,0x1f9e66,0xff9f1c,'flame',.22,'dragon',.28],
 ];
 const OLD_IDS = {lava:'monster', dino:'jungle', fire:'cannon', note:'snow', bolt:'laser'}; // items from version 5
 const TEETH_IDS = TEETH.map(t=>t[0]), CANNON_IDS = CANNONS.map(c=>c[0]);
@@ -1227,7 +1237,7 @@ const NEW = [
  ['Morning and night',[['t1','🌗','Brush morning and night','tw',1],['t7','🌓','Morning and night, 7 days','tw',7],['t30','🌕','Morning and night, 30 days','tw',30],
    ['eb','🐓','Early bird: brush before 8','eb',1],['no','🦉','Night owl: brush after 7 pm','no',1],['we','🎉','Brush Saturday and Sunday','we',1]]],
  ['Collector',[['c3','🎭','Own 5 masks','mk',5],['c8','🎭','Own 8 masks','mk',8],['c15','👑','Own 15 masks','mk',15],['c25','🦄','Own every mask','mk',MASK_IDS.length-2],
-   ['tk2','🦷','Get new teeth','tk',2],['tk11','🧛','Own all 11 teeth','tk',11],['ck2','💥','Get a new cannon','ck',2],['ck8','🚒','Own all 8 cannons','ck',8]]],
+   ['tk2','🦷','Get new teeth','tk',2],['tk11','🧛',`Own all ${TEETH_IDS.length} teeth`,'tk',TEETH_IDS.length],['ck2','💥','Get a new cannon','ck',2],['ck8','🚒',`Own all ${CANNON_IDS.length} cannons`,'ck',CANNON_IDS.length]]],
  ['Free play',[['fp1','🕹️','First free play mission','fp',1],['fp10','🎮','10 free play missions','fp',10]]],
  ['Treasure',[['g1','💎','1,000 gems','g',1000],['g5','💎','5,000 gems','g',5000],['g15','💎','15,000 gems','g',15000],['g35','💎','35,000 gems','g',35000],
    ['g70','💎','70,000 gems','g',70000],['g80','💎','80,000 gems','g',80000],['g100','👑','100,000 gems','g',100000],['g150','🏰','150,000 gems','g',150000],
@@ -1480,6 +1490,42 @@ function shotArt(g, s, type){
     g.fillStyle='#e8f7ff'; g.beginPath(); g.arc(c,c,s*.14,0,Math.PI*2); g.fill();
   }
   else if(type==='laser'){ const gr=g.createRadialGradient(c,c,0,c,c,c); gr.addColorStop(0,'#fff'); gr.addColorStop(.28,'rgba(90,245,255,.98)'); gr.addColorStop(.6,'rgba(70,150,255,.4)'); gr.addColorStop(1,'rgba(0,120,255,0)'); g.fillStyle=gr; g.fillRect(0,0,s,s); }
+  else if(type==='confetti'){
+    glow('rgba(255,225,120,.8)');
+    const pcs=[[0,-.26,.15,.08,.4,'#ff5fa2'],[.24,-.06,.16,.08,-.5,'#39d0ff'],[-.24,.04,.16,.08,.6,'#4be39b'],[.08,.24,.15,.08,-.3,'#ffd043'],[-.14,-.2,.13,.07,-.8,'#b388ff'],[.2,.2,.12,.07,.8,'#ff8c42']];
+    pcs.forEach(([x,y,w,h,r,col]) => { g.save(); g.translate(c+x*s,c+y*s); g.rotate(r); g.fillStyle=col; g.beginPath(); g.roundRect(-w*s/2,-h*s/2,w*s,h*s,h*s*.35); g.fill(); g.restore(); });
+    g.fillStyle='#fff'; g.beginPath(); g.arc(c,c,s*.1,0,Math.PI*2); g.fill();
+  }
+  else if(type==='zap'){
+    glow('rgba(255,230,75,.95)');
+    g.fillStyle='#ffe44d'; g.beginPath();
+    g.moveTo(c+s*.06,s*.1); g.lineTo(c-s*.2,c+s*.04); g.lineTo(c-s*.02,c+s*.04); g.lineTo(c-s*.1,s*.9); g.lineTo(c+s*.22,c-s*.06); g.lineTo(c+s*.03,c-s*.06); g.closePath(); g.fill();
+    g.strokeStyle='#fffbe0'; g.lineWidth=Math.max(1.5,s*.03); g.stroke();
+  }
+  else if(type==='rocket'){
+    glow('rgba(255,150,70,.8)');
+    g.save(); g.translate(c,c); g.rotate(-.65);
+    g.fillStyle='#ff7a1a'; g.beginPath(); g.moveTo(-s*.09,s*.18); g.quadraticCurveTo(0,s*.44,s*.09,s*.18); g.closePath(); g.fill();
+    g.fillStyle='#ffe866'; g.beginPath(); g.moveTo(-s*.05,s*.18); g.quadraticCurveTo(0,s*.34,s*.05,s*.18); g.closePath(); g.fill();
+    g.fillStyle='#e02838'; g.beginPath(); g.moveTo(-s*.1,s*.05); g.lineTo(-s*.22,s*.22); g.lineTo(-s*.08,s*.18); g.fill();
+    g.beginPath(); g.moveTo(s*.1,s*.05); g.lineTo(s*.22,s*.22); g.lineTo(s*.08,s*.18); g.fill();
+    g.fillStyle='#f4f8ff'; g.beginPath(); g.moveTo(0,-s*.34); g.quadraticCurveTo(s*.15,-s*.12,s*.11,s*.18); g.lineTo(-s*.11,s*.18); g.quadraticCurveTo(-s*.15,-s*.12,0,-s*.34); g.fill();
+    g.fillStyle='#e02838'; g.beginPath(); g.moveTo(0,-s*.34); g.quadraticCurveTo(s*.09,-s*.2,s*.09,-s*.14); g.lineTo(-s*.09,-s*.14); g.quadraticCurveTo(-s*.09,-s*.2,0,-s*.34); g.fill();
+    g.fillStyle='#39d0ff'; g.beginPath(); g.arc(0,-s*.02,s*.065,0,Math.PI*2); g.fill();
+    g.fillStyle='#fff'; g.beginPath(); g.arc(-s*.02,-s*.04,s*.022,0,Math.PI*2); g.fill();
+    g.restore();
+  }
+  else if(type==='spark'){
+    glow('rgba(210,140,255,.95)');
+    g.fillStyle='#ffe878'; g.beginPath(); g.arc(c,c,s*.28,Math.PI*.3,Math.PI*1.75); g.arc(c+s*.12,c-s*.04,s*.23,Math.PI*1.72,Math.PI*.32,true); g.closePath(); g.fill();
+    g.fillStyle='#fff'; g.beginPath(); for(let i=0;i<8;i++){ const a=i*Math.PI/4, r=i%2?s*.05:s*.2; g.lineTo(c+s*.16+Math.cos(a)*r, c-s*.08+Math.sin(a)*r); } g.closePath(); g.fill();
+  }
+  else if(type==='flame'){
+    glow('rgba(255,110,25,.95)');
+    const gr=g.createRadialGradient(c,c+s*.06,s*.04,c,c,s*.38); gr.addColorStop(0,'#fffad1'); gr.addColorStop(.38,'#ffcf33'); gr.addColorStop(.72,'#ff5e1a'); gr.addColorStop(1,'rgba(210,20,10,0)');
+    g.fillStyle=gr; g.beginPath(); g.moveTo(c,s*.1); g.bezierCurveTo(s*.82,s*.38,s*.82,s*.82,c,s*.86); g.bezierCurveTo(s*.18,s*.82,s*.18,s*.38,c,s*.1); g.fill();
+    g.fillStyle='#fff7b8'; g.beginPath(); g.arc(c,c+s*.08,s*.14,0,Math.PI*2); g.fill();
+  }
 }
 
 /* ---------- cadets (one profile per child) ---------- */
@@ -1895,9 +1941,10 @@ function buildMouth(){
   const wood = new THREE.MeshStandardMaterial({color:0x7a4a22, roughness:.78}), glow = new THREE.MeshStandardMaterial({color:0x39f0ff, emissive:0x39f0ff, emissiveIntensity:1.1});
   const mesh = (geo, mat, f) => { const m=new THREE.Mesh(geo, mat); f && f(m); return m; };
   const along = m => { m.rotation.x=Math.PI/2; };
-  const bases = {std:new THREE.Group(), iron:new THREE.Group(), hose:new THREE.Group(), laser:new THREE.Group()}, barrels = {std:new THREE.Group(), iron:new THREE.Group(), hose:new THREE.Group(), laser:new THREE.Group()};
+  const bases = {std:new THREE.Group(), iron:new THREE.Group(), hose:new THREE.Group(), laser:new THREE.Group(), popper:new THREE.Group(), tesla:new THREE.Group(), pod:new THREE.Group(), wand:new THREE.Group(), dragon:new THREE.Group()};
+  const barrels = {std:new THREE.Group(), iron:new THREE.Group(), hose:new THREE.Group(), laser:new THREE.Group(), popper:new THREE.Group(), tesla:new THREE.Group(), pod:new THREE.Group(), wand:new THREE.Group(), dragon:new THREE.Group()};
   const dome = g => { g.add(mesh(new THREE.SphereGeometry(.42,24,12,0,Math.PI*2,0,Math.PI/2), purple, m=>m.position.y=-.2)); g.add(mesh(new THREE.TorusGeometry(.42,.06,10,32), gold, m=>{m.rotation.x=Math.PI/2; m.position.y=-.2;})); };
-  dome(bases.std); dome(bases.laser);
+  ['std','laser','popper','tesla','pod','wand','dragon'].forEach(k => dome(bases[k]));
   // std: Star shooter with glowing core & stabilizer fins
   barrels.std.add(mesh(new THREE.CylinderGeometry(.21,.15,1.1,24), purple, m=>{along(m); m.position.z=.4;}));
   [[0,.19],[.5,.2],[.94,.24]].forEach(([z,r]) => barrels.std.add(mesh(new THREE.TorusGeometry(r,.05,10,28), gold, m=>m.position.z=z)));
@@ -1923,6 +1970,38 @@ function buildMouth(){
   [.15,.5,.85].forEach(z => barrels.laser.add(mesh(new THREE.TorusGeometry(.17,.035,8,24), glow, m=>m.position.z=z)));
   [-1,1].forEach(sd => barrels.laser.add(mesh(new THREE.BoxGeometry(.035,.05,.9), glow, m=>m.position.set(sd*.19,0,.48))));
   barrels.laser.add(mesh(new THREE.SphereGeometry(.11,16,12), glow, m=>m.position.z=1.1));
+  // popper: Flared festive party popper horn with gold confetti rings
+  barrels.popper.add(mesh(new THREE.CylinderGeometry(.34,.11,1.12,24), purple, m=>{along(m); m.position.z=.44;}));
+  [[.05,.15],[.45,.23],[.98,.34]].forEach(([z,r]) => barrels.popper.add(mesh(new THREE.TorusGeometry(r,.045,10,28), gold, m=>m.position.z=z)));
+  barrels.popper.add(mesh(new THREE.SphereGeometry(.14,14,10), gold, m=>m.position.z=-.18));
+  barrels.popper.add(mesh(new THREE.CylinderGeometry(.25,.25,.08,20), glow, m=>{along(m); m.position.z=.98;}));
+  // tesla: Electric plasma coil blaster with glowing conductor rings & prongs
+  barrels.tesla.add(mesh(new THREE.CylinderGeometry(.11,.17,1.15,20), purple, m=>{along(m); m.position.z=.42;}));
+  [.12,.34,.56,.78].forEach((z,i) => barrels.tesla.add(mesh(new THREE.TorusGeometry(.24-i*.025,.034,8,24), glow, m=>m.position.z=z)));
+  [-1,1].forEach(sd => barrels.tesla.add(mesh(new THREE.CylinderGeometry(.028,.028,.75,10), gold, m=>{along(m); m.position.set(sd*.22,0,.76);})));
+  barrels.tesla.add(mesh(new THREE.SphereGeometry(.15,18,14), glow, m=>m.position.z=1.08));
+  // pod: Triple-tube space rocket pod with armored collar & stabilizer fins
+  [[0,.15],[-.14,-.1],[.14,-.1]].forEach(([x,y]) => {
+    barrels.pod.add(mesh(new THREE.CylinderGeometry(.115,.115,1.02,18), purple, m=>{along(m); m.position.set(x,y,.42);}));
+    barrels.pod.add(mesh(new THREE.TorusGeometry(.115,.028,8,18), gold, m=>m.position.set(x,y,.92)));
+  });
+  barrels.pod.add(mesh(new THREE.TorusGeometry(.27,.055,10,24), gold, m=>m.position.z=.22));
+  [-1,1].forEach(sd => barrels.pod.add(mesh(new THREE.BoxGeometry(.05,.3,.42), purple, m=>{m.position.set(sd*.28,-.02,.18); m.rotation.z=sd*.3;})));
+  // wand: Enchanted star scepter with tilted golden gyroscopic rings & glowing core
+  barrels.wand.add(mesh(new THREE.CylinderGeometry(.09,.15,1.0,20), purple, m=>{along(m); m.position.z=.35;}));
+  barrels.wand.add(mesh(new THREE.TorusGeometry(.16,.04,10,24), gold, m=>m.position.z=.82));
+  barrels.wand.add(mesh(new THREE.OctahedronGeometry(.22,0), glow, m=>m.position.z=1.06));
+  barrels.wand.add(mesh(new THREE.TorusGeometry(.32,.028,8,28), gold, m=>{m.position.z=1.06; m.rotation.set(.7,.5,0);}));
+  barrels.wand.add(mesh(new THREE.TorusGeometry(.32,.028,8,28), gold, m=>{m.position.z=1.06; m.rotation.set(-.7,.5,0);}));
+  // dragon: Sculpted emerald-and-gold dragon head cannon with twin horns & glowing eyes
+  barrels.dragon.add(mesh(new THREE.BoxGeometry(.44,.38,.96), purple, m=>m.position.set(0,.02,.38)));
+  barrels.dragon.add(mesh(new THREE.CylinderGeometry(.22,.28,.55,16), purple, m=>{along(m); m.position.set(0,.02,.82);}));
+  [-1,1].forEach(sd => {
+    barrels.dragon.add(mesh(new THREE.ConeGeometry(.075,.48,10), gold, m=>{m.position.set(sd*.24,.32,.02); m.rotation.set(-.55,0,-sd*.42);}));
+    barrels.dragon.add(mesh(new THREE.SphereGeometry(.072,12,10), glow, m=>m.position.set(sd*.22,.14,.46)));
+    barrels.dragon.add(mesh(new THREE.ConeGeometry(.045,.16,8), gold, m=>{m.position.set(sd*.14,.22,.78); m.rotation.x=-.25;}));
+  });
+  barrels.dragon.add(mesh(new THREE.SphereGeometry(.16,14,12), glow, m=>m.position.set(0,.02,1.02)));
   Object.values(bases).forEach(g => cannon.add(g)); Object.values(barrels).forEach(g => barrel.add(g));
   const tip = new THREE.Sprite(new THREE.SpriteMaterial({map:starTex, transparent:true, depthWrite:false, opacity:0})); tip.position.z=1.05; tip.scale.setScalar(.8); barrel.add(tip);
   barrel.position.y=.1; cannon.add(barrel);
@@ -1947,13 +2026,15 @@ const SHAPES = { // how far each tooth tapers to a point, and how much longer it
   fangs:(k,ar) => ar==='u' && k===2 ? [.9,.75] : [0,0],
   pointy:() => [.8,.3],
   jagged:(k,ar,sd) => (k+(sd>0?1:0)+(ar==='u'?0:1))%2 ? [.75,.35] : [.25,.05],
+  dragon:(k,ar) => k===2 ? (ar==='u'?[.92,.72]:[.85,.52]) : [.38,.12],
+  crystal:() => [.62,.24],
 };
 function equipMouth(){
   if(!M3.ok) return;
   SKIN = TEETH[Math.max(0,TEETH_IDS.indexOf(S.teeth))]; SHOT = CANNONS[Math.max(0,CANNON_IDS.indexOf(S.cannon))];
   [C_DARK, C_WHITE, C_GOLD] = [SKIN[3], SKIN[4], SKIN[5]];
   Object.values(M3.mats).concat(Object.values(M3.side)).forEach(m => { m.metalness=SKIN[7]; m.roughness=SKIN[8]; if('clearcoat' in m){ m.userData.cc = SKIN[7]>.3 ? .45 : .75; m.clearcoat = GFX ? 0 : m.userData.cc; } });
-  ['u','l'].forEach(ar => { const gm=M3.arches[ar].userData.gum.material; gm.color.setHex(SKIN[6]); gm.emissive.setHex(SKIN[6]).multiplyScalar(.25); gm.metalness = SKIN[10]==='rivets' ? .4 : 0; });
+  ['u','l'].forEach(ar => { const gm=M3.arches[ar].userData.gum.material; gm.color.setHex(SKIN[6]); gm.emissive.setHex(SKIN[6]).multiplyScalar(.25); gm.metalness = ['rivets','neon','diamonds'].includes(SKIN[10]) ? .4 : 0; });
   const shape = SHAPES[SKIN[9]] || (() => [0,0]);
   M3.teeth.forEach(({geo,ar,h,k,sd}) => { const p=geo.attributes.position, b=geo.userData.base, [tp,ln]=shape(k,ar,sd);
     for(let i=0;i<p.count;i++){ const x=b[i*3], y=b[i*3+1], z=b[i*3+2]; let u=(ar==='u'?-y:y)/(h/2); u=Math.max(0,Math.min(1,(u+.3)/1.3)); const q=1-tp*Math.pow(u,1.5);
@@ -1962,12 +2043,12 @@ function equipMouth(){
   buildDeco(SKIN[10]);
   const md = SHOT[7];
   Object.entries(M3.bases).forEach(([k,g]) => g.visible = k===md); Object.entries(M3.barrels).forEach(([k,g]) => g.visible = k===md);
-  M3.tip.position.z = {std:1.05, iron:1.0, hose:1.6, laser:1.2}[md];
+  M3.tip.position.z = {std:1.05, iron:1.0, hose:1.6, laser:1.2, popper:1.15, tesla:1.25, pod:1.15, wand:1.3, dragon:1.2}[md] || 1.1;
   M3.purple.color.setHex(SHOT[3]); M3.purple.emissive.setHex(SHOT[3]).multiplyScalar(md==='iron'?.05:.25); M3.gold.color.setHex(SHOT[4]);
   M3.purple.metalness = md==='iron' ? .35 : .25; M3.glow.color.setHex(SHOT[4]); M3.glow.emissive.setHex(SHOT[4]);
   if(M3.shotTex !== M3.starTex) M3.shotTex.dispose();
   M3.shotTex = spriteTex((g,s) => shotArt(g,s,SHOT[5]), 128);
-  const stuckTex = ['heart','bubble','snow'].includes(SHOT[5]) ? M3.shotTex : M3.starTex;
+  const stuckTex = ['heart','bubble','snow','confetti','zap','rocket','spark','flame'].includes(SHOT[5]) ? M3.shotTex : M3.starTex;
   ['u','l'].forEach(ar => { M3.stuckMat[ar].map = stuckTex; M3.stuckMat[ar].needsUpdate = true; });
   M3.tip.material.map = M3.shotTex; M3.tip.material.needsUpdate = true;
   (M3.shotMats||[]).forEach(m => m.dispose());
@@ -2010,6 +2091,35 @@ function buildDeco(kind){
         dr.position.copy(t.m.position).add(new THREE.Vector3(0,-t.h*.9,0)); G.add(dr); });
       for(let i=0;i<6;i++){ const p=gum.getPointAt((i+.5)/6), b=new THREE.Mesh(new THREE.ConeGeometry(.12,.28,3), cape); b.position.copy(p).add(new THREE.Vector3(0,.18,.08)); b.rotation.z=(i%2?.3:-.3); G.add(b); } }
     if(kind==='stars'){ for(let i=0;i<12;i++){ const st=new THREE.Sprite(new THREE.SpriteMaterial({map:M3.starTex, transparent:true, depthWrite:false})); st.position.copy(gum.getPointAt(rnd())).add(new THREE.Vector3(0,0,.3)); st.scale.setScalar(.18+rnd()*.12); G.add(st); } }
+    if(kind==='bubbles'){
+      const bPink=new THREE.MeshPhysicalMaterial({color:0xff8cd6, roughness:.08, clearcoat:1, transparent:true, opacity:.78});
+      const bMint=new THREE.MeshPhysicalMaterial({color:0x7ff5e8, roughness:.08, clearcoat:1, transparent:true, opacity:.78});
+      for(let i=0;i<18;i++){ const p=gum.getPointAt((i+.5)/18), r=.07+rnd()*.08; const b=new THREE.Mesh(new THREE.SphereGeometry(r,14,10), i%3?bPink:bMint); b.position.copy(p).add(new THREE.Vector3((rnd()-.5)*.08,(ar==='u'?.12:-.12)+(rnd()-.5)*.08,.22)); G.add(b); }
+      if(ar==='u'){ const big=new THREE.Mesh(new THREE.SphereGeometry(.26,18,14), bPink); big.position.set(1.25,.55,1.25); G.add(big); }
+    }
+    if(kind==='embers'){
+      const emb=new THREE.MeshStandardMaterial({color:0xff8822, emissive:0xff4400, emissiveIntensity:1.1, roughness:.3});
+      const rock=new THREE.MeshStandardMaterial({color:0x2b1210, roughness:.85});
+      for(let i=0;i<16;i++){ const p=gum.getPointAt((i+.5)/16), s=.055+rnd()*.045; const c=new THREE.Mesh(new THREE.OctahedronGeometry(s,0), i%2?emb:rock); c.position.copy(p).add(new THREE.Vector3(0,(ar==='u'?.06:-.06),.22)); c.rotation.set(rnd()*3,rnd()*3,rnd()*3); G.add(c); }
+    }
+    if(kind==='pearls'){
+      const prl=new THREE.MeshPhysicalMaterial({color:0xfff6fb, roughness:.08, metalness:.15, clearcoat:1});
+      const cor=mat(0xff6b81);
+      for(let i=0;i<=14;i++){ const p=gum.getPointAt(i/14), b=new THREE.Mesh(new THREE.SphereGeometry(.065,12,10), prl); b.position.copy(p).add(new THREE.Vector3(0,ar==='u'?-.05:.05,.21)); G.add(b); }
+      for(let i=0;i<8;i++){ const p=gum.getPointAt((i+.5)/8), c=new THREE.Mesh(new THREE.ConeGeometry(.04,.22,6), cor); c.position.copy(p).add(new THREE.Vector3(0,ar==='u'?.18:-.18,.14)); c.rotation.z=(i%2?.35:-.35); if(ar==='l') c.rotation.x=Math.PI; G.add(c); }
+    }
+    if(kind==='neon'){
+      const nCyan=new THREE.MeshStandardMaterial({color:0x5ceeff, emissive:0x22d8ff, emissiveIntensity:1.2, roughness:.2});
+      const nPink=new THREE.MeshStandardMaterial({color:0xff66cc, emissive:0xff2ea6, emissiveIntensity:1.1, roughness:.2});
+      const pts = list.map(t => face(t, 0, .035));
+      G.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, .028, 8, false), nCyan));
+      list.forEach((t,i) => { const br=new THREE.Mesh(new THREE.BoxGeometry(.13,.11,.05), i%2?nPink:nCyan); br.position.copy(face(t,0,.03)); br.rotation.y=t.m.rotation.y; G.add(br); });
+    }
+    if(kind==='diamonds'){
+      const gem=new THREE.MeshPhysicalMaterial({color:0xc8f4ff, emissive:0x3a88ff, emissiveIntensity:.45, roughness:.04, metalness:.55, clearcoat:1});
+      for(let i=0;i<14;i++){ const p=gum.getPointAt((i+.5)/14), d=new THREE.Mesh(new THREE.OctahedronGeometry(.085,0), gem); d.position.copy(p).add(new THREE.Vector3(0,ar==='u'?.04:-.04,.23)); d.rotation.y=i*.6; G.add(d); }
+      for(let i=0;i<10;i++){ const st=new THREE.Sprite(new THREE.SpriteMaterial({map:M3.starTex, transparent:true, depthWrite:false})); st.position.copy(gum.getPointAt(rnd())).add(new THREE.Vector3(0,ar==='u'?.15:-.15,.34)); st.scale.setScalar(.22+rnd()*.1); G.add(st); }
+    }
   });
 }
 // A small 3D picture of one set of teeth or one cannon, for the equip screen
@@ -2324,6 +2434,7 @@ function stop(){
 function resize(){ const d=Math.min(GFX_PR[GFX],devicePixelRatio||1); cv.width=(cv.clientWidth||innerWidth)*d; cv.height=(cv.clientHeight||innerHeight*.55)*d; }
 addEventListener('resize', () => { if(run) resize(); if(calOn) calResize(); });
 document.addEventListener('visibilitychange', () => { if(document.hidden && run) lastTick = 0; else if(run) lastTick = performance.now(); if(AC) musSync(); });
+addEventListener('pagehide', camOff);
 
 function geom(c=cv){ // cover-fit mapping from normalized video coords to mirrored screen coords
   const vw=vid.videoWidth||640, vh=vid.videoHeight||480, s=Math.max(c.width/vw, c.height/vh);
@@ -3207,6 +3318,53 @@ const MASK_25D = {
       g.fillStyle=`rgba(255,${185+Math.round((1-u)*65)},95,${(1-u)*.95})`;
       sparkle(g,sd*(.62+u*.45+Math.sin(t*3+i)*.05),.12-u*.95,.065*(1-u*.3)); }
   }},
+  shark:    {x:0, y:-.26, s:1.78, d:.06, fx(g,t,L){
+    if(L!=='front') return;
+    for(let i=0;i<5;i++){ const u=(t*.55+i/5)%1, sd=i%2?1:-1, bx=sd*(.58+Math.sin(t*2.4+i)*.06), by=.15-u*.95, r=.032+.022*Math.sin(u*Math.PI);
+      g.save(); g.globalAlpha=(1-u)*.85; g.fillStyle='rgba(170,240,255,.5)'; circ(g,bx,by,r); g.fill(); g.strokeStyle='#d6fbff'; g.lineWidth=.01; g.stroke(); g.restore(); }
+    g.fillStyle=`rgba(255,246,180,${.45+.55*Math.sin(t*4.5)})`; sparkle(g,.42,-.46,.065);
+  }},
+  dragon:   {x:0, y:-.42, s:1.92, d:.06, fx(g,t,L){
+    if(L!=='front') return;
+    g.fillStyle=`rgba(255,235,140,${.45+.55*Math.sin(t*4.2)})`; sparkle(g,0,-.8,.08);
+    [-1,1].forEach(sd => { const u=(t*.7+(sd>0?0:.5))%1;
+      g.fillStyle=`rgba(255,${190+Math.round((1-u)*60)},90,${(1-u)*.95})`; sparkle(g,sd*(.48+Math.sin(t*3+sd)*.04),-1.06-u*.38,.058*(1-u*.3)); });
+  }},
+  mech:     {x:0, y:-.30, s:1.92, d:.055, fx(g,t,L){
+    if(L!=='front') return;
+    const u=(t*.95)%1;
+    [-1,1].forEach(sd => {
+      g.beginPath(); g.arc(sd*.78,.16,.08+u*.24,0,TAU); stroke(g,.016,`rgba(90,235,255,${(1-u)*.85})`);
+      g.fillStyle=`rgba(130,245,255,${.4+.6*Math.sin(t*6+sd)})`; sparkle(g,sd*.46,-1.14,.06);
+    });
+  }},
+  knight:   {x:0, y:-.22, s:2.06, d:.06, fx(g,t,L){
+    if(L!=='front') return;
+    g.fillStyle=`rgba(255,250,200,${.45+.55*Math.sin(t*4.4)})`; sparkle(g,0,-.56,.078);
+    [[-.48,-.4],[.48,-.4],[.16,-1.05]].forEach(([x,y],i)=>{ g.fillStyle=`rgba(255,255,255,${.35+.65*Math.sin(t*3.8+i*2.1)})`; sparkle(g,x,y,.055); });
+  }},
+  fairy:    {x:0, y:-.42, s:1.98, d:.065, fx(g,t,L){
+    if(L!=='front') return;
+    g.fillStyle=`rgba(255,252,225,${.5+.5*Math.sin(t*4.8)})`; sparkle(g,0,-.95,.075);
+    for(let i=0;i<6;i++){ const u=(t*.5+i/6)%1, sd=i%2?1:-1;
+      g.fillStyle=i%3===0?`rgba(255,180,235,${(1-u)*.95})`:`rgba(180,240,255,${(1-u)*.95})`;
+      sparkle(g,sd*(.66+u*.34+Math.sin(t*2.6+i)*.05),-.42-u*.52,.058*(1-u*.3)); }
+  }},
+  chef:     {x:0, y:-1.02, s:1.48, d:.07, bob:.018, fx(g,t,L){
+    if(L!=='front') return;
+    g.fillStyle=`rgba(255,244,165,${.45+.55*Math.sin(t*4.5)})`; sparkle(g,0,-.62,.07);
+    [[-.45,-1.45],[.46,-1.38],[0,-1.65]].forEach(([x,y],i)=>{ g.fillStyle=`rgba(255,252,220,${.35+.65*Math.sin(t*3.5+i*1.9)})`; sparkle(g,x,y,.055); });
+  }},
+  viking:   {x:0, y:-.72, s:1.76, d:.06, fx(g,t,L){
+    if(L!=='front') return;
+    [[-.76,-1.18],[.76,-1.18],[0,-.56]].forEach(([x,y],i)=>{ g.fillStyle=`rgba(255,248,200,${.4+.6*Math.sin(t*4.2+i*2.1)})`; sparkle(g,x,y,.065); });
+  }},
+  supernova:{x:0, y:-.44, s:2.02, d:.065, fx(g,t,L){
+    if(L!=='front') return;
+    for(let i=0;i<6;i++){ const a=-Math.PI*.92+i*(Math.PI*.84/5), r=.94+.08*Math.sin(t*3.5+i);
+      g.fillStyle=i%2?`rgba(255,240,150,${.45+.55*Math.sin(t*5+i)})`:`rgba(255,145,220,${.45+.55*Math.sin(t*5+i)})`;
+      sparkle(g,Math.cos(a)*r,-.4+Math.sin(a)*r,.068); }
+  }},
 };
 
 const MASK_IMG = {};
@@ -3318,6 +3476,7 @@ $('#bMasks').addEventListener('pointerdown', e => {
   bHoldT = setTimeout(() => { if(!boothOn || boothFrozen || boothBusy) return; bHeld = true; pickBooth(b.dataset.bm); boothSnap(); }, HOLD_MS);
 });
 ['pointerup','pointercancel','pointerleave'].forEach(n => $('#bMasks').addEventListener(n, () => clearTimeout(bHoldT)));  // a scroll cancels the hold
+$('#bMasks').addEventListener('scroll', () => clearTimeout(bHoldT), {passive:true});
 $('#bMasks').addEventListener('contextmenu', e => e.preventDefault());
 $('#bMasks').addEventListener('click', e => {
   const b = e.target.closest('[data-bm]'); if(!b || boothFrozen) return;
