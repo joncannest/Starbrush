@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <!-- If you edit the main script, update its sha256 hash in this policy. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ttasmS6iXdAXOmBaV6w4Y8L5d3MxbirEp02Xwsb916c=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8De7EY8Kwh6cOaRlj5meQXgSLR6Hli9qww0tJkYIsO4=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1564,7 +1564,7 @@ $('#pCopy').onclick = async () => {
   try{ await navigator.clipboard.writeText(code); toast('Backup code copied'); }catch(e){ $('#pCode').select(); toast('Select the code and copy it'); }
 };
 $('#pLoad').onclick = () => {
-  try{ const raw = $('#pCode').value.trim(); if(!raw || raw.length > 250000) throw 0;
+  try{ const raw = $('#pCode').value.trim(); if(!raw || raw.length > 2e6) throw 0;  // six children with full history make about 900,000 characters
     const o = JSON.parse(decodeURIComponent(escape(atob(raw))));
     if(o && o.v===2 && Array.isArray(o.kids)){ ROOT = cleanRoot(o); useKid(ROOT.cur); }
     else if(o && typeof o.gems==='number'){ ROOT.kids[ROOT.cur] = clean(o); useKid(ROOT.cur); }  // old one-child code: replaces this cadet
@@ -2436,7 +2436,7 @@ function stop(){
 }
 function resize(){ const d=Math.min(GFX_PR[GFX],devicePixelRatio||1); cv.width=(cv.clientWidth||innerWidth)*d; cv.height=(cv.clientHeight||innerHeight*.55)*d; }
 addEventListener('resize', () => { if(run) resize(); if(calOn) calResize(); });
-document.addEventListener('visibilitychange', () => { if(document.hidden){ if(run) lastTick = 0; if(!run && !boothOn && !calOn) camOff(); } else if(run) lastTick = performance.now(); if(AC) musSync(); });
+document.addEventListener('visibilitychange', () => { if(document.hidden){ if(run) lastTick = 0; if(!run && !boothOn && !calOn && !$('#brush').classList.contains('on')) camOff(); } else if(run) lastTick = performance.now(); if(AC) musSync(); });
 addEventListener('pagehide', camOff);
 
 function geom(c=cv){ // cover-fit mapping from normalized video coords to mirrored screen coords
