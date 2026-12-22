@@ -1,4 +1,4 @@
-const CACHE = 'starbrush-v7.6';
+const CACHE = 'starbrush-v7.7';
 const CORE = [
   './',
   './index.html',
