@@ -76,7 +76,7 @@ self.addEventListener('fetch', e => {
       const c = await caches.open(CACHE);
       try {
         const res = await fetch(req);
-        if (res && res.ok) c.put(req, res.clone());
+        if (res && res.ok && res.type === 'basic') c.put(req, res.clone());
         return res;
       } catch (_) {
         return (await c.match(req)) || (await c.match('./index.html')) || (await c.match('./'));
@@ -89,7 +89,7 @@ self.addEventListener('fetch', e => {
     const hit = await c.match(req, { ignoreSearch: true });
     if (hit) return hit;
     const res = await fetch(req);
-    if (res && res.ok) c.put(req, res.clone());
+    if (res && res.ok && res.type === 'basic') c.put(req, res.clone());
     return res;
   })());
 });

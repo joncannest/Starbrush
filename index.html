@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <!-- If you edit the main script, update its sha256 hash in this policy. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-xUSIwTfOtJKxF41/RFf12Or7g0aDzcoywj+p+gwv1oo=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ttasmS6iXdAXOmBaV6w4Y8L5d3MxbirEp02Xwsb916c=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -616,6 +617,7 @@ h2{font-size:20px;line-height:1.15;margin:14px 0 6px;letter-spacing:-.01em}
   border:2px solid rgba(255,255,255,.24);box-shadow:0 16px 38px rgba(0,0,0,.52);
 }
 #bcv{position:absolute;inset:0;width:100%;height:100%}
+#bImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 .bcount{
   position:absolute;inset:0;display:none;place-items:center;font-size:112px;font-weight:900;
   color:var(--gold);text-shadow:0 6px 0 #8a4d00,0 14px 28px rgba(0,0,0,.6);
@@ -937,15 +939,15 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
     <div class="nav-r"><button class="btn ghost sm" id="bDone">Done</button></div>
   </header>
   <div class="booth-body">
-    <div class="bwrap"><canvas id="bcv"></canvas><div class="bcount" id="bCount"></div><div class="bflash" id="bFlash"></div><p class="note bmsg" id="bMsg"></p></div>
+    <div class="bwrap"><canvas id="bcv"></canvas><img id="bImg" alt="Photo booth picture"><div class="bcount" id="bCount"></div><div class="bflash" id="bFlash"></div><p class="note bmsg" id="bMsg"></p></div>
     <div class="btray" id="bTake"><div class="bmasks" id="bMasks"></div><p class="bhint">Tap the mask again to take a picture</p></div>
     <div class="btray" id="bAfter" style="display:none"><div class="brow">
       <button class="btn ghost" id="bAgain" style="padding:0 20px">Retake</button>
       <button class="big" id="bSave" style="flex:1">
-        <svg class="ico-md" viewBox="0 0 24 24"><path d="M12 3v12m0-12l-4 4m4-4l4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg class="ico-md" viewBox="0 0 24 24"><path d="M12 15V3m0 12l-4-4m4 4l4-4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span>Save Photo</span>
       </button>
-    </div></div>
+    </div><p class="bhint">Hold the photo above for “Save to Photos”</p></div>
   </div>
 </section>
 
@@ -1562,7 +1564,8 @@ $('#pCopy').onclick = async () => {
   try{ await navigator.clipboard.writeText(code); toast('Backup code copied'); }catch(e){ $('#pCode').select(); toast('Select the code and copy it'); }
 };
 $('#pLoad').onclick = () => {
-  try{ const o = JSON.parse(decodeURIComponent(escape(atob($('#pCode').value.trim()))));
+  try{ const raw = $('#pCode').value.trim(); if(!raw || raw.length > 250000) throw 0;
+    const o = JSON.parse(decodeURIComponent(escape(atob(raw))));
     if(o && o.v===2 && Array.isArray(o.kids)){ ROOT = cleanRoot(o); useKid(ROOT.cur); }
     else if(o && typeof o.gems==='number'){ ROOT.kids[ROOT.cur] = clean(o); useKid(ROOT.cur); }  // old one-child code: replaces this cadet
     else throw 0;
@@ -2433,7 +2436,7 @@ function stop(){
 }
 function resize(){ const d=Math.min(GFX_PR[GFX],devicePixelRatio||1); cv.width=(cv.clientWidth||innerWidth)*d; cv.height=(cv.clientHeight||innerHeight*.55)*d; }
 addEventListener('resize', () => { if(run) resize(); if(calOn) calResize(); });
-document.addEventListener('visibilitychange', () => { if(document.hidden && run) lastTick = 0; else if(run) lastTick = performance.now(); if(AC) musSync(); });
+document.addEventListener('visibilitychange', () => { if(document.hidden){ if(run) lastTick = 0; if(!run && !boothOn && !calOn) camOff(); } else if(run) lastTick = performance.now(); if(AC) musSync(); });
 addEventListener('pagehide', camOff);
 
 function geom(c=cv){ // cover-fit mapping from normalized video coords to mirrored screen coords
@@ -3453,9 +3456,15 @@ function drawMask(top, chin, fw, ang, now, P, g=ctx, id=S.mask){
 }
 
 /* ---------- photo booth: after a mission, wear any owned mask and take a picture ----------
-   The picture stays on this phone. It leaves the app only when a parent taps Save. */
-const bcv = $('#bcv'), bctx = bcv.getContext('2d');
-let boothOn = false, boothBusy = false, boothMask = null, boothFace = null, boothDet = 0, boothFrozen = false, boothBlob = null;
+   The picture stays on this phone. Save downloads locally or lets parents long-press "Save to Photos" — never opens a share sheet. */
+const bcv = $('#bcv'), bctx = bcv.getContext('2d'), bImg = $('#bImg');
+let boothOn = false, boothBusy = false, boothMask = null, boothFace = null, boothDet = 0, boothFrozen = false, boothBlob = null, boothUrl = null;
+function boothClear(){
+  boothBlob = null;
+  if(boothUrl){ URL.revokeObjectURL(boothUrl); boothUrl = null; }
+  bImg.style.display = 'none'; bImg.removeAttribute('src');
+  bctx.clearRect(0,0,bcv.width,bcv.height);
+}
 function drawBoothMasks(){
   const ids = MASK_IDS.filter(owns);
   if(!ids.includes(boothMask)) boothMask = ids.includes(S.mask) && S.mask!=='none' ? S.mask : ids.find(x => x!=='none') || 'none';
@@ -3485,8 +3494,7 @@ $('#bMasks').addEventListener('click', e => {
 });
 function boothUI(after){ $('#bTake').style.display = after ? 'none' : ''; $('#bAfter').style.display = after ? '' : 'none'; }
 async function boothStart(){
-  boothOn = true; boothFrozen = false; boothFace = null; boothBlob = null; boothUI(false); drawBoothMasks();
-  bctx.clearRect(0,0,bcv.width,bcv.height);
+  boothOn = true; boothFrozen = false; boothFace = null; boothClear(); boothUI(false); drawBoothMasks();
   $('#bMsg').textContent = 'Starting the camera…'; $('#bMsg').style.display = '';
   try{ await camOn(); await loadVision(); }
   catch(e){ console.warn(e); if(boothOn) $('#bMsg').textContent = 'The camera did not start. Tap Done.'; return; }
@@ -3503,7 +3511,7 @@ function boothDraw(now){
   if(boothFace){ const P = i => g.toS(boothFace[i]), lc=P(454), rc=P(234), ex=nrm(sub(rc,lc)); drawMask(P(10), P(152), len(sub(rc,lc)), Math.atan2(ex.y,ex.x), now, P, bctx, boothMask); }
 }
 function boothStop(){
-  boothOn = false; $('#bCount').style.display='none';
+  boothOn = false; boothFrozen = false; clearTimeout(bHoldT); $('#bCount').style.display='none'; boothClear();
   if(!run) camIdle();
 }
 $('#resNext').onclick = $('#resNextB').onclick = () => { sfxTap(780); show('booth'); boothStart(); };
@@ -3523,14 +3531,13 @@ async function boothSnap(){
   bctx.restore();
   const f=$('#bFlash'); f.style.transition='none'; f.style.opacity='1'; requestAnimationFrame(() => { f.style.transition='opacity .45s'; f.style.opacity='0'; });
   beep([1600,980],.045); boothUI(true);
-  boothBlob = null; bcv.toBlob(b => { boothBlob = b; }, 'image/jpeg', .92);  // ready before Save is tapped, so the share sheet can open at once
+  boothBlob = null; bcv.toBlob(b => { if(!boothOn || !boothFrozen || !b) return; boothBlob = b; if(boothUrl) URL.revokeObjectURL(boothUrl); boothUrl = URL.createObjectURL(b); bImg.src = boothUrl; bImg.style.display = 'block'; }, 'image/jpeg', .92);
 }
-$('#bAgain').onclick = () => { boothFrozen = false; boothBlob = null; boothUI(false); pickBooth(boothMask, 'auto'); };
-$('#bSave').onclick = async () => {
-  if(!boothBlob){ toast('One moment…'); return; }
-  const file = new File([boothBlob], `starbrush-${day()}.jpg`, {type:'image/jpeg'});
-  try{ if(navigator.canShare?.({files:[file]})){ await navigator.share({files:[file]}); return; } }catch(e){ if(e && e.name==='AbortError') return; }
-  const a=document.createElement('a'); a.href=URL.createObjectURL(boothBlob); a.download=file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+$('#bAgain').onclick = () => { boothFrozen = false; boothClear(); boothUI(false); pickBooth(boothMask, 'auto'); };
+$('#bSave').onclick = () => {
+  if(!boothBlob || !boothUrl){ toast('One moment…'); return; }
+  const a=document.createElement('a'); a.href=boothUrl; a.download=`starbrush-${day()}.jpg`; document.body.appendChild(a); a.click(); a.remove();
+  toast('Saved · or hold the photo for “Save to Photos”');
 };
 
 /* ---------- star map: 8 planets, 6 levels to reach each one ---------- */
