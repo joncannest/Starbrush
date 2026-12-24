@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <!-- If you edit the main script, update its sha256 hash in this policy. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8De7EY8Kwh6cOaRlj5meQXgSLR6Hli9qww0tJkYIsO4=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+gzR5RLDz1su5TgfVXcRyRchfxoheUUOw1qfwko/sR8=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -617,7 +617,9 @@ h2{font-size:20px;line-height:1.15;margin:14px 0 6px;letter-spacing:-.01em}
   border:2px solid rgba(255,255,255,.24);box-shadow:0 16px 38px rgba(0,0,0,.52);
 }
 #bcv{position:absolute;inset:0;width:100%;height:100%}
-#bImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.bsaved{position:absolute;inset:0;display:none;place-items:center;background:rgba(7,12,43,.5);pointer-events:none}
+.bsaved.on{display:grid}
+.bsaved b{font-size:60px;font-weight:900;letter-spacing:.02em;color:#7bffbe;text-shadow:0 5px 0 #0b6b45,0 14px 28px rgba(0,0,0,.6);animation:eqPop .35s var(--spring)}
 .bcount{
   position:absolute;inset:0;display:none;place-items:center;font-size:112px;font-weight:900;
   color:var(--gold);text-shadow:0 6px 0 #8a4d00,0 14px 28px rgba(0,0,0,.6);
@@ -648,9 +650,39 @@ h2{font-size:20px;line-height:1.15;margin:14px 0 6px;letter-spacing:-.01em}
 }
 .bcam svg{width:30px;height:30px}
 .bmasks button.sel .bcam{display:grid}
-.bhint{margin:0;text-align:center;font-size:16px;font-weight:800;color:var(--mute)}
+.bhint{margin:6px 0 0;text-align:center;font-size:16px;font-weight:800;color:var(--mute)}
 .brow{display:flex;gap:12px;align-items:center;justify-content:center;width:100%;flex-shrink:0}
 .brow .btn,.brow .big{min-height:68px;font-size:22px;border-radius:22px}
+
+/* BONUS: three presents after a mission */
+.gift-body{flex:1;width:100%;max-width:480px;margin:0 auto;padding:10px 16px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+.gift-win{height:96px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:76px;font-weight:900;line-height:1;color:#ffea75;text-shadow:0 5px 0 #7a3b00,0 12px 26px rgba(0,0,0,.6)}
+.gift-win.on{animation:eqPop .4s var(--spring)}
+.gifts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%}
+.gift{padding:26px 0 6px;transition:transform .3s var(--spring),opacity .3s}
+.gift svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 10px 14px rgba(0,0,0,.4));animation:giftWig 2.4s ease-in-out infinite}
+.gift:nth-child(2) svg{animation-delay:-.8s}.gift:nth-child(3) svg{animation-delay:-1.6s}
+.gift .lid{transform-box:fill-box;transform-origin:50% 100%;transition:transform .5s var(--spring)}
+.gift:active{transform:scale(.93)}
+.gift.open{transform:scale(1.12)}
+.gift.open svg{animation:none}
+.gift.open .lid{transform:translateY(-34px) rotate(-16deg)}
+.gift.rest{opacity:.3;transform:scale(.86)}
+.gift.rest svg{animation:none}
+@keyframes giftWig{0%,70%,100%{transform:none}76%{transform:rotate(-5deg) translateY(-3px)}84%{transform:rotate(5deg) translateY(-3px)}92%{transform:rotate(-3deg)}}
+#resGiftRow{position:sticky;bottom:10px;z-index:6}  /* always in view: it is the only way on from the report */
+.gift-next{visibility:hidden;width:100%}
+.gift-next.on{visibility:visible}
+.shop-booth{width:100%;min-height:62px;font-size:20px;border-radius:20px;gap:10px}
+
+/* PHOTOS in the parents area */
+.ph-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ph-grid button{aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:1px solid var(--line-hi)}
+.ph-grid img{width:100%;height:100%;object-fit:cover;display:block}
+.pv{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(4,7,26,.96);padding:calc(var(--sat) + 16px) 16px calc(var(--sab) + 16px)}
+.pv.on{display:flex}
+.pv img{flex:0 1 auto;min-height:0;max-width:100%;max-height:70dvh;border-radius:18px;-webkit-touch-callout:default}
+.pv .note{margin:0;text-align:center;max-width:320px}
 
 /* PARENTS (iOS Settings Grouped List aesthetic) */
 .gate-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 0}
@@ -900,7 +932,7 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
 <!-- RESULT -->
 <section class="view" id="result">
   <header class="nav">
-    <div class="nav-l"><button class="back" data-go="home" aria-label="Home"><svg class="ico" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z" fill="currentColor"/></svg></button></div>
+    <div class="nav-l"><button class="back" data-go="home" id="resHome" aria-label="Home"><svg class="ico" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z" fill="currentColor"/></svg></button></div>
     <div class="nav-t">Mission Report</div>
     <div class="nav-r"><button class="btn sm" id="resNext"><svg class="ico-sm" viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm8 3.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill="currentColor"/></svg>Photo</button></div>
   </header>
@@ -921,7 +953,8 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
     <div class="card dbl-card" id="resDbl" style="display:none"><b id="resDblT" style="font-size:17px;color:#ffe47a">Morning &amp; Night Bonus!</b><div class="note" id="resDblN" style="color:#fff;margin-top:3px">Second brush today: +150 gems treasure!</div></div>
     <div class="card trip" id="resL" style="display:none"></div>
     <div class="card" id="resM" style="display:none"></div>
-    <div class="res-actions">
+    <div class="res-actions" id="resGiftRow" style="display:none"><button class="big pulse" id="resGift"><span>🎁 Open a present!</span></button></div>
+    <div class="res-actions" id="resDoneRow">
       <button class="big pulse" id="resNextB">
         <svg class="ico-md" viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm8 3.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill="currentColor"/></svg>
         <span>Photo Booth</span>
@@ -932,6 +965,23 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
 </section>
 
 <!-- PHOTO BOOTH -->
+<section class="view" id="gift">
+  <header class="nav">
+    <div class="nav-l"></div>
+    <div class="nav-t">Bonus time!</div>
+    <div class="nav-r"><span class="pill g" style="font-size:18px;padding:7px 12px"><svg class="ico" viewBox="0 0 24 24"><polygon points="6,3 18,3 22,9 12,21 2,9" fill="#ff6ab5"/><polygon points="6,3 18,3 15,9 9,9" fill="#ffb8df"/></svg><span data-k="gems">0</span></span></div>
+  </header>
+  <div class="gift-body">
+    <h1 id="giftT" style="font-size:34px">Pick a present!</h1>
+    <div class="gift-win" id="giftWin" aria-live="polite"></div>
+    <div class="gifts" id="gifts"></div>
+    <div class="res-actions gift-next" id="giftNext">
+      <button class="big pulse" id="giftBooth"><svg class="ico-md" viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm8 3.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill="currentColor"/></svg><span>Photo Booth</span></button>
+      <button class="btn ghost" data-go="home" style="padding:0 22px;border-radius:22px;font-size:20px">Done</button>
+    </div>
+  </div>
+</section>
+
 <section class="view" id="booth">
   <header class="nav">
     <div class="nav-l"><button class="back" id="bHome" aria-label="Home"><svg class="ico" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z" fill="currentColor"/></svg></button></div>
@@ -939,7 +989,7 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
     <div class="nav-r"><button class="btn ghost sm" id="bDone">Done</button></div>
   </header>
   <div class="booth-body">
-    <div class="bwrap"><canvas id="bcv"></canvas><img id="bImg" alt="Photo booth picture"><div class="bcount" id="bCount"></div><div class="bflash" id="bFlash"></div><p class="note bmsg" id="bMsg"></p></div>
+    <div class="bwrap"><canvas id="bcv"></canvas><div class="bcount" id="bCount"></div><div class="bflash" id="bFlash"></div><div class="bsaved" id="bSaved" role="status"><b>SAVED!</b></div><p class="note bmsg" id="bMsg"></p></div>
     <div class="btray" id="bTake"><div class="bmasks" id="bMasks"></div><p class="bhint">Tap the mask again to take a picture</p></div>
     <div class="btray" id="bAfter" style="display:none"><div class="brow">
       <button class="btn ghost" id="bAgain" style="padding:0 20px">Retake</button>
@@ -947,7 +997,7 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
         <svg class="ico-md" viewBox="0 0 24 24"><path d="M12 15V3m0 12l-4-4m4 4l4-4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span>Save Photo</span>
       </button>
-    </div><p class="bhint">Hold the photo above for “Save to Photos”</p></div>
+    </div><p class="bhint">Grown-ups: pictures are in Parents</p></div>
   </div>
 </section>
 
@@ -1009,6 +1059,7 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
         <button class="big" id="mBuy">Use it</button>
       </div>
     </div>
+    <button class="btn shop-booth" id="shopBooth"><svg class="ico-md" viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm8 3.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill="currentColor"/></svg><span>Try on in Photo Booth</span></button>
     <div id="shopList"></div>
   </div>
 </section>
@@ -1070,6 +1121,13 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
         </div>
       </div>
 
+      <div class="grp-h">Photo Booth pictures</div>
+      <div class="grp grp-pad">
+        <p class="note" id="pPhN" style="margin:0 0 10px"></p>
+        <div class="ph-grid" id="pPhotos"></div>
+        <button class="btn sm" id="pPhAll" style="margin-top:12px">Send all to Photos</button>
+      </div>
+
       <div class="grp-h">Backup &amp; Restore</div>
       <div class="grp grp-pad">
         <p class="note" style="margin:0 0 8px">Progress stays on this phone only. Save a backup code in Notes to transfer or restore anytime.</p>
@@ -1091,12 +1149,17 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
       </div>
 
       <div style="margin-top:14px"><button class="btn red" id="pReset" style="width:100%">Reset <span class="pWho"></span>'s progress</button></div>
-      <div class="ver-foot">Starbrush · Version 7.8 · Private on-device app</div>
+      <div class="ver-foot">Starbrush · Version 7.9 · Private on-device app</div>
     </div>
   </div>
 </section>
 
 <video id="vid" playsinline muted autoplay></video>
+<div class="pv" id="pv">
+  <img id="pvImg" alt="">
+  <p class="note" id="pvN"></p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn" id="pvSend">Send to Photos</button><button class="btn red" id="pvDel">Delete</button><button class="btn ghost" id="pvClose">Close</button></div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script type="module">
@@ -1274,6 +1337,7 @@ function show(id){
   if(id==='equip') drawEquip();
   eqClock(id==='equip');
   if(id!=='booth' && boothOn) boothStop();
+  if(id!=='parents') albumFree();
   if(id==='map') drawMap();
   if(id==='home') startHeroAnim();
   if(id!=='result') stopConfetti();
@@ -1544,7 +1608,7 @@ const holdStart = e => { e.preventDefault(); hb.firstChild.style.transition='wid
 const holdEnd = () => { clearTimeout(holdT); hb.firstChild.style.transition='none'; hb.firstChild.style.width='0'; };
 hb.addEventListener('pointerdown', holdStart); ['pointerup','pointerleave','pointercancel'].forEach(ev => hb.addEventListener(ev, holdEnd));
 function openParents(){
-  holdEnd(); $('#gate').style.display='none'; $('#pset').style.display='';
+  drawAlbum(); holdEnd(); $('#gate').style.display='none'; $('#pset').style.display='';
   $('#pKids').innerHTML = ROOT.kids.map((k,i) => `<button class="kid-chip${i===ROOT.cur?' on':''}" data-pkid="${i}"><img src="${maskImg(k.mask)}" alt="">${esc(k.name)}</button>`).join('');
   document.querySelectorAll('.pWho').forEach(el => el.textContent = S.name);
   $('#pDel').style.display = ROOT.kids.length>1 ? '' : 'none'; $('#pAdd').style.display = ROOT.kids.length<MAX_KIDS ? '' : 'none';
@@ -3455,16 +3519,60 @@ function drawMask(top, chin, fw, ang, now, P, g=ctx, id=S.mask){
   g.restore();
 }
 
-/* ---------- photo booth: after a mission, wear any owned mask and take a picture ----------
-   The picture stays on this phone. Save downloads locally or lets parents long-press "Save to Photos" — never opens a share sheet. */
-const bcv = $('#bcv'), bctx = bcv.getContext('2d'), bImg = $('#bImg');
-let boothOn = false, boothBusy = false, boothMask = null, boothFace = null, boothDet = 0, boothFrozen = false, boothBlob = null, boothUrl = null;
-function boothClear(){
-  boothBlob = null;
-  if(boothUrl){ URL.revokeObjectURL(boothUrl); boothUrl = null; }
-  bImg.style.display = 'none'; bImg.removeAttribute('src');
-  bctx.clearRect(0,0,bcv.width,bcv.height);
+/* ---------- photo album: the pictures stay inside this app, on this phone ----------
+   A web app cannot put a picture in the iPhone Photos app by itself. So Save keeps it here, with no system screen for the child.
+   A grown-up sends pictures to Photos from the Parents area. Pictures are stored as bytes, because that works on all iPhones. */
+const MAX_PHOTOS = 200;
+const album = {
+  db:null,
+  open(){ return this.db = this.db || new Promise((ok,no) => {
+    const r = indexedDB.open('starbrush-photos', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('p', {keyPath:'id', autoIncrement:true});
+    r.onsuccess = () => { r.result.onclose = () => { this.db = null; }; ok(r.result); }; r.onerror = () => no(r.error); }); },
+  async run(mode, fn, again=true){
+    try{ const db = await this.open();
+      return await new Promise((ok,no) => { const t = db.transaction('p', mode), r = fn(t.objectStore('p')); t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => no(t.error); }); }
+    catch(e){ this.db = null; if(again) return this.run(mode, fn, false); throw e; }  // iPhone can close the database in the background: open it again one time
+  },
+  async add(blob){
+    if(await this.run('readonly', s => s.count()) >= MAX_PHOTOS) throw new Error('full');
+    const rec = {t:Date.now(), name:S.name, buf:await blob.arrayBuffer()};
+    await this.run('readwrite', s => s.add(rec)); navigator.storage?.persist?.().catch(()=>{});
+  },
+  all(){ return this.run('readonly', s => s.getAll()); },
+  del(id){ return this.run('readwrite', s => s.delete(id)); },
+};
+let photos = [], pvI = -1;
+function albumFree(){ photos.forEach(p => URL.revokeObjectURL(p.url)); photos = []; pvI = -1; $('#pPhotos').innerHTML = ''; $('#pv').classList.remove('on'); $('#pvImg').removeAttribute('src'); }
+async function drawAlbum(){
+  let list = null; try{ list = await album.all(); }catch(e){ console.warn(e); }
+  if(!$('#parents').classList.contains('on')) return;
+  albumFree();
+  photos = (list||[]).reverse().map(p => { const file = new File([p.buf], `starbrush-${day(new Date(p.t))}-${p.id}.jpg`, {type:'image/jpeg', lastModified:p.t}); return {id:p.id, t:p.t, name:p.name, file, url:URL.createObjectURL(file)}; });
+  $('#pPhN').textContent = !list ? 'The pictures could not open. Close the app and open it again.' : photos.length ? `${photos.length} of ${MAX_PHOTOS} pictures. They are only in this app. Tap one to send it to Photos or delete it.` : 'No pictures yet. Pictures that the children save in the Photo Booth show here.';
+  $('#pPhotos').innerHTML = photos.map((p,i) => `<button data-ph="${i}" aria-label="${esc(p.name)}, ${new Date(p.t).toLocaleDateString()}"><img src="${p.url}" alt="" loading="lazy"></button>`).join('');
+  $('#pPhAll').style.display = photos.length>1 ? '' : 'none';
 }
+async function sendPhotos(files){ // iPhone: the share sheet has "Save Image". Computers without it: a download.
+  try{ if(navigator.canShare?.({files})){ await navigator.share({files}); return; } }
+  catch(e){ if(e?.name!=='AbortError'){ console.warn(e); toast('That did not work. Hold the picture to save it.'); } return; }
+  files.forEach(f => { const a=document.createElement('a'), u=URL.createObjectURL(f); a.href=u; a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); });
+}
+function pvReset(){ const b=$('#pvDel'); delete b.dataset.sure; b.textContent='Delete'; }
+$('#pPhotos').addEventListener('click', e => { const b=e.target.closest('[data-ph]'); if(!b) return; pvI=+b.dataset.ph; const p=photos[pvI]; pvReset(); $('#pvImg').src=p.url; $('#pvN').textContent='Send to Photos opens the share sheet. Select Save Image there.'; $('#pv').classList.add('on'); });
+$('#pPhAll').onclick = () => sendPhotos(photos.map(p => p.file));
+$('#pvSend').onclick = () => { if(photos[pvI]) sendPhotos([photos[pvI].file]); };
+$('#pvClose').onclick = () => $('#pv').classList.remove('on');
+$('#pvDel').onclick = async () => {
+  const b=$('#pvDel'), p=photos[pvI]; if(!p) return;
+  if(!b.dataset.sure){ b.dataset.sure='1'; b.textContent='Tap again to delete'; return; }
+  pvReset(); try{ await album.del(p.id); toast('Picture deleted'); }catch(e){ console.warn(e); toast('The picture could not be deleted'); } drawAlbum();
+};
+
+/* ---------- photo booth: after a mission or from the shop, wear any owned mask and take a picture ---------- */
+const bcv = $('#bcv'), bctx = bcv.getContext('2d');
+let boothOn = false, boothBusy = false, boothMask = null, boothFace = null, boothDet = 0, boothFrozen = false, boothShot = null, boothSaving = false, boothBack = 'home';
+function boothClear(){ boothShot = null; boothSaving = false; $('#bSaved').classList.remove('on'); bctx.clearRect(0,0,bcv.width,bcv.height); }
 function drawBoothMasks(){
   const ids = MASK_IDS.filter(owns);
   if(!ids.includes(boothMask)) boothMask = ids.includes(S.mask) && S.mask!=='none' ? S.mask : ids.find(x => x!=='none') || 'none';
@@ -3514,8 +3622,11 @@ function boothStop(){
   boothOn = false; boothFrozen = false; clearTimeout(bHoldT); $('#bCount').style.display='none'; boothClear();
   if(!run) camIdle();
 }
-$('#resNext').onclick = $('#resNextB').onclick = () => { sfxTap(780); show('booth'); boothStart(); };
-$('#bHome').onclick = $('#bDone').onclick = () => { sfxTap(680); show('home'); };
+function openBooth(back){ sfxTap(780); boothBack = back; show('booth'); boothStart(); }
+$('#resNext').onclick = $('#resNextB').onclick = $('#giftBooth').onclick = () => openBooth('home');
+$('#shopBooth').onclick = () => { if(S.mask!=='none') boothMask = S.mask; openBooth('shop'); };  // start with the mask that the child uses
+$('#bHome').onclick = () => { sfxTap(680); show('home'); };
+$('#bDone').onclick = () => { sfxTap(680); show(boothBack); };
 async function boothSnap(){
   if(!boothOn || boothFrozen || boothBusy || !stream || vid.readyState<2) return;
   boothBusy = true;
@@ -3531,14 +3642,41 @@ async function boothSnap(){
   bctx.restore();
   const f=$('#bFlash'); f.style.transition='none'; f.style.opacity='1'; requestAnimationFrame(() => { f.style.transition='opacity .45s'; f.style.opacity='0'; });
   beep([1600,980],.045); boothUI(true);
-  boothBlob = null; bcv.toBlob(b => { if(!boothOn || !boothFrozen || !b) return; boothBlob = b; if(boothUrl) URL.revokeObjectURL(boothUrl); boothUrl = URL.createObjectURL(b); bImg.src = boothUrl; bImg.style.display = 'block'; }, 'image/jpeg', .92);
+  boothShot = new Promise(r => bcv.toBlob(r, 'image/jpeg', .92));
 }
-$('#bAgain').onclick = () => { boothFrozen = false; boothClear(); boothUI(false); pickBooth(boothMask, 'auto'); };
-$('#bSave').onclick = () => {
-  if(!boothBlob || !boothUrl){ toast('One moment…'); return; }
-  const a=document.createElement('a'); a.href=boothUrl; a.download=`starbrush-${day()}.jpg`; document.body.appendChild(a); a.click(); a.remove();
-  toast('Saved · or hold the photo for “Save to Photos”');
+function boothResume(){ boothFrozen = false; boothClear(); boothUI(false); pickBooth(boothMask, 'auto'); }
+$('#bAgain').onclick = boothResume;
+$('#bSave').onclick = async () => {
+  const shot = boothShot; if(!shot || boothSaving) return;
+  boothSaving = true; let err = null;
+  try{ const blob = await shot; if(!blob) throw new Error('no picture'); await album.add(blob); }catch(e){ err = e; console.warn(e); }
+  if(shot!==boothShot) return;  // the child left the picture before it was saved
+  if(err){ boothSaving = false; toast(err.message==='full' ? 'The album is full. Ask a grown-up to delete pictures.' : 'Not saved. Tap Save Photo again.'); return; }
+  $('#bSaved').classList.add('on'); beep([784,988,1319],.1); sayVoice('Saved!');
+  setTimeout(() => { if(shot===boothShot) boothResume(); }, 1400);  // back to the live camera
 };
+
+/* ---------- bonus after a mission: three presents, pick one, 5 to 50 gems ---------- */
+const GIFT_COLS = [['#ff5fa8','#c72a76','#ffe46b'],['#2fa8ff','#1462c4','#ffffff'],['#45d88a','#158a52','#ff6ab5']];  // box, shade, ribbon
+const giftSvg = ([c,d,r]) => `<svg viewBox="0 0 100 104" aria-hidden="true"><rect x="10" y="42" width="80" height="58" rx="8" fill="${c}"/><rect x="10" y="42" width="80" height="13" fill="${d}" opacity=".55"/><rect x="42" y="42" width="16" height="58" fill="${r}"/>
+  <g class="lid"><path d="M50 22C38 2 16 6 22 18c4 7 18 7 28 4zM50 22C62 2 84 6 78 18c-4 7-18 7-28 4z" fill="${r}" stroke="rgba(0,0,0,.18)" stroke-width="2"/><rect x="4" y="22" width="92" height="23" rx="7" fill="${c}"/><rect x="42" y="22" width="16" height="23" fill="${r}"/><rect x="8" y="25" width="84" height="5" rx="2.5" fill="#fff" opacity=".35"/></g></svg>`;
+let giftReady = false;
+$('#resGift').onclick = () => {
+  sfxTap(780); giftReady = true;
+  $('#giftT').textContent = 'Pick a present!'; $('#giftWin').innerHTML = ''; $('#giftWin').classList.remove('on'); $('#giftNext').classList.remove('on');
+  $('#gifts').innerHTML = GIFT_COLS.map((c,i) => `<button class="gift" data-gift="${i}" aria-label="Present ${i+1}">${giftSvg(c)}</button>`).join('');
+  show('gift'); sayVoice('Bonus time! Pick a present!');
+};
+$('#gifts').addEventListener('click', e => {
+  const b = e.target.closest('[data-gift]'); if(!b || !giftReady) return;
+  giftReady = false;                                   // one present for each mission
+  const n = 5*(1+Math.floor(Math.random()*10));        // 5, 10, 15 ... 50
+  S.gems += n; const got = checkMedals(); save();
+  document.querySelectorAll('.gift').forEach(x => x.classList.add(x===b ? 'open' : 'rest')); beep([523,659,784],.09);
+  setTimeout(() => { if(!$('#gift').classList.contains('on')) return;
+    $('#giftT').textContent = 'You got'; $('#giftWin').innerHTML = `+${n} ${ICO_GEM.replace('width:13px;height:13px;vertical-align:-2px','width:70px;height:70px')}`; $('#giftWin').classList.add('on'); $('#giftNext').classList.add('on'); refresh();
+    launchConfetti(2); sfxFanfare(); sayVoice(`You got ${n} gems!`); if(got.length) toast(`New medal: ${got[0][1]}`); }, 450);
+});
 
 /* ---------- star map: 8 planets, 6 levels to reach each one ---------- */
 const PLANETS = [
@@ -3774,6 +3912,7 @@ function finish(){
   let tr = null;
   if(stars>=1){ S.lvl++; const t2=trip(S.lvl-1), reached = t2.step===LV-1; if(reached) S.gems += 500; tr = {reached, p:t2.p, step:t2.step+1}; }
   const got = checkMedals(); save();
+  $('#resGiftRow').style.display = stars ? '' : 'none'; $('#resDoneRow').style.display = stars ? 'none' : ''; $('#resHome').style.visibility = stars ? 'hidden' : '';  // a present waits after each mission with a star
   show('result'); const pct = Math.round(cov*100); $('#resC').textContent = pct+'%'; $('#resCleanBadge').textContent = pct+'% clean';
   $('#resT').textContent = (tr && tr.reached) ? `Landed on ${PLANETS[tr.p].name}!` : stars===3 ? 'Perfect mission!' : stars ? 'Mission complete!' : 'Mission too short';
   $('#resSt').textContent='+'+stars; $('#resK').textContent = k+(k===1?' day':' days');
