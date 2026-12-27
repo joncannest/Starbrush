@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <!-- If you edit the main script, update its sha256 hash in this policy. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+gzR5RLDz1su5TgfVXcRyRchfxoheUUOw1qfwko/sR8=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-NbgKSkfzxTD4xHD8XiyIfmQXUXdRTdVu8ea+aifspLA=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -25,6 +25,7 @@
   --ink:#f8faff; --mute:#a9b8f5; --mute2:#7b8cc9;
   --gold:#ffd043; --gold2:#ff9c1a; --cyan:#43dcff; --pink:#ff5fa8; --green:#45e8a0; --red:#ff5277;
   --sat:env(safe-area-inset-top, 0px); --sab:env(safe-area-inset-bottom, 0px);
+  --fb:calc(max(var(--sab), 10px) + 6px);  /* space below the buttons at the bottom */
   --sal:env(safe-area-inset-left, 0px); --sar:env(safe-area-inset-right, 0px);
   --spring:cubic-bezier(.34,1.45,.64,1); --ease:cubic-bezier(.22,1,.36,1);
 }
@@ -43,13 +44,34 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .view{
   position:fixed;inset:0;z-index:1;display:none;flex-direction:column;
   background:radial-gradient(125% 68% at 50% -8%,rgba(58,86,216,.44) 0%,rgba(14,22,74,.62) 48%,rgba(7,12,43,.84) 100%);
-  overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;
-  padding:0 0 calc(var(--sab) + 18px);
+  overflow:hidden;padding:0;  /* the header and the footer always stay on the screen: only .inner can scroll */
 }
 .view.on{display:flex;animation:viewIn .32s var(--ease) both}
 @keyframes viewIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
-.view::-webkit-scrollbar{display:none}
-.inner{width:100%;max-width:440px;margin:0 auto;padding:12px 16px 8px;display:flex;flex-direction:column;gap:12px}
+.inner{
+  flex:1 1 auto;min-height:0;width:100%;max-width:440px;margin:0 auto;padding:12px 16px calc(var(--sab) + 18px);
+  display:flex;flex-direction:column;gap:12px;
+  overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;scrollbar-width:none;
+}
+.inner::-webkit-scrollbar{display:none}
+.inner>*{flex-shrink:0}
+.inner.f{padding-bottom:10px}  /* a footer or pages come after it */
+.foot{flex-shrink:0;display:flex;gap:10px;width:100%;max-width:440px;margin:0 auto;padding:8px 16px var(--fb)}
+.foot .big{flex:1}
+.foot .btn.ghost{padding:0 22px;border-radius:22px;font-size:20px}
+
+/* Pages: a long list shows one screen at a time, with big arrows */
+.pgr{flex:1 0 230px;min-height:0;display:flex;flex-direction:column;gap:8px}
+.pgv{flex:1 1 0;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -6px}
+.pgv::-webkit-scrollbar{display:none}
+.pg{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;gap:10px;padding:4px 6px}
+.pgn{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pgn.one{visibility:hidden}
+.pgn .eqa{width:54px;height:54px}
+.pgn .eqa .ico{width:30px;height:30px}
+.pgd{display:flex;align-items:center;justify-content:center;gap:9px;flex:1;font-size:18px;font-weight:900;color:var(--mute)}
+.pgd i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.24);transition:transform .2s var(--spring),background .2s}
+.pgd i.on{background:var(--gold);transform:scale(1.4)}
 
 /* Sticky frosted iOS Navigation Bar */
 .nav{
@@ -228,25 +250,26 @@ h2{font-size:20px;line-height:1.15;margin:14px 0 6px;letter-spacing:-.01em}
 
 .home-foot{width:100%;max-width:440px;margin:0 auto;padding:4px 16px 0;display:flex;flex-direction:column;gap:12px}
 .dock{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;
   background:rgba(12,20,62,.76);border:1px solid var(--line-hi);border-radius:24px;padding:8px;
   backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);
   box-shadow:0 10px 26px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);
 }
 .tile{
   position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;
-  padding:6px 4px;border-radius:16px;font-weight:900;font-size:15px;color:rgba(240,245,255,.92);
+  padding:6px 0;border-radius:16px;font-weight:900;font-size:14px;letter-spacing:-.01em;color:rgba(240,245,255,.92);
   transition:transform .16s var(--spring),background .15s;
 }
 .tile:active{transform:scale(.92);background:rgba(255,255,255,.08)}
 .tile-ic{
-  width:56px;height:56px;border-radius:18px;display:grid;place-items:center;
+  width:54px;height:54px;border-radius:17px;display:grid;place-items:center;
   box-shadow:inset 0 1.5px 1px rgba(255,255,255,.45),0 4px 10px rgba(0,0,0,.3);
 }
 .tile-ic.med{background:linear-gradient(145deg,#ffdf6b,#ff8c2e)}
 .tile-ic .ico-lg{width:34px;height:34px}
 .tile-ic.msk{background:linear-gradient(145deg,#ff77c6,#9e46ff)}
 .tile-ic.map{background:linear-gradient(145deg,#4ee8ff,#2674ff)}
+.tile-ic.pic{background:linear-gradient(145deg,#ffb36b,#ff4f6d)}
 .tile-ic.par{background:linear-gradient(145deg,#78f2b8,#1ea67e)}
 .tile-dot{
   position:absolute;top:4px;right:calc(50% - 25px);width:11px;height:11px;border-radius:50%;
@@ -257,10 +280,9 @@ h2{font-size:20px;line-height:1.15;margin:14px 0 6px;letter-spacing:-.01em}
 @keyframes dotPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}
 
 /* SETUP / ONBOARDING */
-#setup{justify-content:center}
 .setup-wrap{
   width:100%;max-width:420px;margin:auto;
-  padding:calc(var(--sat) + 16px) 18px calc(var(--sab) + 20px);
+  padding:calc(var(--sat) + 4px) 2px 4px;
   display:flex;flex-direction:column;align-items:center;gap:16px;
 }
 .app-icon-hero{
@@ -281,7 +303,7 @@ h2{font-size:20px;line-height:1.15;margin:14px 0 6px;letter-spacing:-.01em}
 .disc-btn.open svg{transform:rotate(180deg)}
 
 /* EQUIP: big gear picker before brushing (no shopping here) */
-.eq-stack{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;width:100%;max-width:520px;margin:0 auto;padding:10px 14px 0}
+.eq-stack{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;justify-content:center;gap:10px;width:100%;max-width:520px;margin:0 auto;padding:10px 14px 0}
 .eqrow{
   position:relative;display:grid;grid-template-columns:68px 1fr 68px;align-items:center;gap:6px;
   background:linear-gradient(180deg,rgba(31,47,128,.82),rgba(19,30,92,.9));
@@ -312,7 +334,7 @@ h2{font-size:20px;line-height:1.15;margin:14px 0 6px;letter-spacing:-.01em}
 @keyframes eqPop{from{transform:scale(.7)}to{transform:none}}
 .eqmid b{font-size:19px;line-height:1.15;color:#fff;text-align:center}
 .sticky-cta{
-  margin-top:auto;padding:12px 16px calc(var(--sab) + 6px);width:100%;max-width:520px;margin-left:auto;margin-right:auto;
+  flex-shrink:0;padding:12px 16px var(--fb);width:100%;max-width:520px;margin:0 auto;
 }
 .eq-clock .timer-txt{min-width:36px}
 @media(max-width:350px){.eq-clock{padding:7px 10px}.eq-clock .timer-ring{display:none}}
@@ -339,7 +361,7 @@ h2{font-size:20px;line-height:1.15;margin:14px 0 6px;letter-spacing:-.01em}
 }
 .m3 canvas,.m3r canvas{display:block}
 .m3r{
-  position:relative;flex-shrink:0;height:min(32vh,240px);border-radius:24px;overflow:hidden;
+  position:relative;flex:1 0 96px;max-height:240px;border-radius:24px;overflow:hidden;
   width:100%;background:#060820;border:1.5px solid var(--line-hi);
   box-shadow:0 12px 28px rgba(0,0,0,.45);
 }
@@ -460,41 +482,49 @@ h2{font-size:20px;line-height:1.15;margin:14px 0 6px;letter-spacing:-.01em}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:25;display:none}
 .stars{display:flex;justify-content:center;gap:14px;margin:2px 0 4px}
 .stars .st-wrap{
-  position:relative;width:84px;height:84px;filter:grayscale(1) brightness(.4);
+  position:relative;width:72px;height:72px;filter:grayscale(1) brightness(.4);
   transform:scale(.55);transition:transform .52s var(--spring),filter .38s;
 }
 .stars .st-wrap.on{filter:drop-shadow(0 0 18px rgba(255,208,67,.85));transform:scale(1)}
 .stars .st-wrap:nth-child(2).on{transform:scale(1.14) translateY(-5px)}
-.stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
 .stat-box{
-  display:flex;align-items:center;gap:10px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;
   background:linear-gradient(180deg,rgba(31,47,128,.78),rgba(19,30,92,.88));
-  border:1px solid var(--line-hi);border-radius:18px;padding:11px 13px;
+  border:1px solid var(--line-hi);border-radius:18px;padding:8px 4px;
   box-shadow:0 6px 16px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.12);
 }
-.stat-ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;flex-shrink:0}
+.stat-ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex-shrink:0}
 .stat-ic.g{background:rgba(255,95,168,.2);border:1px solid rgba(255,95,168,.35)}
 .stat-ic.s{background:rgba(255,208,67,.2);border:1px solid rgba(255,208,67,.35)}
 .stat-ic.f{background:rgba(255,143,60,.2);border:1px solid rgba(255,143,60,.35)}
 .stat-ic.c{background:rgba(69,232,160,.2);border:1px solid rgba(69,232,160,.35)}
-.stat-box small{display:block;font-size:15px;color:var(--mute);font-weight:700;line-height:1.15}
-.stat-box b{display:block;font-size:27px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;line-height:1.15}
+.stat-box small{display:block;font-size:14px;color:var(--mute);font-weight:700;line-height:1.15}
+.stat-box b{display:block;font-size:21px;white-space:nowrap;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;line-height:1.15}
 .dbl-card{
   background:linear-gradient(135deg,rgba(255,208,67,.24),rgba(255,95,168,.22));
   border:1.5px solid rgba(255,208,67,.65);text-align:center;
 }
-.trip{display:flex;align-items:center;gap:14px;text-align:left}
-.trip canvas{width:92px;height:92px;flex-shrink:0}
+.card.trip{display:flex;align-items:center;gap:12px;text-align:left;padding:8px 14px}
+.trip canvas{width:68px;height:68px;flex-shrink:0}
 .trip-info{flex:1;display:flex;flex-direction:column;gap:4px}
-.trip-info b{font-size:21px;line-height:1.2}
-.trip-info small{color:var(--mute);font-size:16px;font-weight:700}
+.trip-info b{line-height:1.2}
+.trip-info small{color:var(--mute);font-size:15px;line-height:1.25;font-weight:700}
 .trip-steps{display:flex;gap:5px;margin-top:4px}
 .trip-steps i{flex:1;height:10px;border-radius:99px;background:rgba(255,255,255,.16)}
 .trip-steps i.on{background:linear-gradient(90deg,var(--gold),var(--gold2));box-shadow:0 0 8px rgba(255,208,67,.5)}
 .res-actions{display:flex;gap:10px;width:100%;margin-top:2px}
 .res-actions .big{flex:1}
-#result .note{font-size:16px}
-#result .card b{font-size:19px}
+#result .inner{gap:10px;padding-top:10px}
+#result .card{border-radius:20px}
+#result .card.dbl-card{padding:9px 14px}
+#result .note{font-size:15px}
+#result .card b{font-size:18px}
+.res-med{display:flex;gap:8px;justify-content:center}
+#result #resM{padding:9px 12px}
+.res-med span{flex:1 1 0;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-size:13px;font-weight:800;line-height:1.15}
+.res-med i{font-style:normal;font-size:30px;line-height:1.15}
+@media(max-height:700px){#result .nav-t{font-size:20px}#result h1{font-size:26px !important}#result.full .trip{display:none}#result .m3r{flex-basis:76px}#result .res-badge{display:none}.stars .st-wrap{width:60px;height:60px}}
 #resNext{display:none}  /* the big Photo Booth button at the bottom does the same */
 
 /* CATEGORY FILTER PILLS */
@@ -512,7 +542,7 @@ h2{font-size:20px;line-height:1.15;margin:14px 0 6px;letter-spacing:-.01em}
 .tab:active{transform:scale(.94)}
 
 /* MEDALS */
-.med-summary{display:flex;flex-direction:column;gap:8px}
+.card.med-summary{display:flex;flex-direction:column;gap:7px;padding:10px 14px}
 .med-sum-top{display:flex;justify-content:space-between;align-items:baseline}
 .med-sum-top b{font-size:21px}
 .med-sum-top span{font-size:18px;color:var(--gold);font-weight:900}
@@ -541,27 +571,29 @@ h2{font-size:20px;line-height:1.15;margin:14px 0 6px;letter-spacing:-.01em}
 .medal-prog{width:84%;height:9px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:2px}
 .medal-prog span{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--gold));border-radius:99px}
 .medal small{color:var(--mute);font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
+.pg .medal{padding:5px 4px;gap:3px;justify-content:center;font-size:14.5px;overflow:hidden}
+.pg .medal i{width:50px;height:50px;font-size:26px;margin-bottom:0;flex-shrink:0}
 .sec-h{font-size:18px;font-weight:900;color:var(--cyan);letter-spacing:.04em;text-transform:uppercase;margin:10px 2px 2px}
 
 /* SHOP: masks, mouths and cannons */
 .shop-kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
 .sk{
-  display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 10px;border-radius:22px;
-  background:rgba(255,255,255,.08);border:2px solid var(--line);font-size:17px;font-weight:900;color:var(--mute);
+  display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 4px 6px;border-radius:18px;
+  background:rgba(255,255,255,.08);border:2px solid var(--line);font-size:16px;line-height:1.2;font-weight:900;color:var(--mute);
   transition:transform .14s var(--spring),background .18s,border-color .18s;
 }
-.sk img{width:64px;height:64px;border-radius:16px;object-fit:contain}
+.sk img{width:44px;height:44px;border-radius:12px;object-fit:contain}
 .sk.on{background:linear-gradient(180deg,#52e5ff,#2496ff);color:#052038;border-color:rgba(255,255,255,.6);box-shadow:0 6px 16px rgba(36,150,255,.4)}
 .sk:active{transform:scale(.94)}
-#shop .sec-h{font-size:17px}
+#shop .inner,#medals .inner{gap:10px;padding-top:10px;padding-bottom:var(--fb)}
 .mshow{
   display:flex;align-items:center;gap:14px;width:100%;
   background:linear-gradient(180deg,rgba(33,50,136,.88),rgba(20,31,96,.94));
-  border:1px solid var(--line-hi);border-radius:24px;padding:12px 14px;
+  border:1px solid var(--line-hi);border-radius:24px;padding:9px 12px;
   box-shadow:0 12px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.16);
 }
 .mshow canvas{
-  width:116px;height:116px;flex-shrink:0;border-radius:22px;
+  width:108px;height:108px;flex-shrink:0;border-radius:22px;
   background:radial-gradient(circle at 50% 42%,#3950d4,#121c63 76%);
   border:2px solid rgba(175,205,255,.32);box-shadow:0 6px 16px rgba(0,0,0,.35);
 }
@@ -580,13 +612,17 @@ h2{font-size:20px;line-height:1.15;margin:14px 0 6px;letter-spacing:-.01em}
 .mk:active{transform:scale(.94)}
 .mk.sel{border-color:var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.3),0 0 16px rgba(255,208,67,.35)}
 .mk img{width:82px;height:82px;border-radius:16px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.32))}
+.pg .mk{padding:7px 2px;gap:3px;justify-content:center;overflow:hidden}
+.pg .mk span{font-size:14px;letter-spacing:-.01em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;flex-shrink:0}
+.pg .mk small{flex-shrink:0}
+.pg .mk img{flex:1 1 0;min-height:36px;max-height:92px;width:100%;height:auto;object-fit:contain}
 .mk.lock img{filter:saturate(.4) brightness(.8)}
 .mk small{color:#ffd2e8;font-size:14px;font-weight:800;display:inline-flex;align-items:center;gap:3px}
 .mk.worn small{color:var(--green)}
 .mk.owned small{color:var(--cyan)}
 
 /* STAR MAP */
-#mapWrap{position:relative;width:100%;max-width:440px;margin:0 auto 24px}
+#mapWrap{position:relative;width:100%;max-width:440px;margin:0 auto}
 #mapC{display:block;border-radius:24px;margin:0 auto}
 .me{
   position:absolute;width:68px;height:68px;border-radius:50%;
@@ -598,15 +634,18 @@ h2{font-size:20px;line-height:1.15;margin:14px 0 6px;letter-spacing:-.01em}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 
 /* WHO IS BRUSHING */
-#who .inner{margin:auto;gap:18px;padding-top:calc(var(--sat) + 24px)}
+#who .inner{gap:18px;padding-top:calc(var(--sat) + 24px)}
+#who h1{margin-top:auto}#who .note{margin-bottom:auto}
 #who h1{font-size:34px !important}
 #who .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #who .mk{font-size:21px;padding:16px 10px;border-radius:24px;gap:8px}
 #who .mk small{font-size:16px}
 #who .mk img{width:96px;height:96px}
+#who .many .mk{font-size:18px;padding:10px 8px;gap:4px}
+#who .many .mk img{width:72px;height:72px}
 
 /* PHOTO BOOTH (Native iOS Camera aesthetic) */
-#booth{overflow:hidden}
+#booth,#gift{padding-bottom:calc(var(--sab) + 12px)}
 .booth-body{
   flex:1;width:100%;max-width:440px;margin:0 auto;padding:8px 16px 6px;
   display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;
@@ -617,9 +656,17 @@ h2{font-size:20px;line-height:1.15;margin:14px 0 6px;letter-spacing:-.01em}
   border:2px solid rgba(255,255,255,.24);box-shadow:0 16px 38px rgba(0,0,0,.52);
 }
 #bcv{position:absolute;inset:0;width:100%;height:100%}
-.bsaved{position:absolute;inset:0;display:none;place-items:center;background:rgba(7,12,43,.5);pointer-events:none}
+.bsaved{position:absolute;inset:0;display:none;place-content:center;justify-items:center;gap:8px;text-align:center;background:rgba(7,12,43,.5);pointer-events:none}
 .bsaved.on{display:grid}
 .bsaved b{font-size:60px;font-weight:900;letter-spacing:.02em;color:#7bffbe;text-shadow:0 5px 0 #0b6b45,0 14px 28px rgba(0,0,0,.6);animation:eqPop .35s var(--spring)}
+.bsaved small{font-size:20px;font-weight:900;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.balbum{
+  position:absolute;left:10px;bottom:10px;width:72px;display:none;flex-direction:column;align-items:center;gap:3px;z-index:2;
+  font-size:14px;font-weight:900;color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.9);
+}
+.balbum.on{display:flex}
+.balbum img{width:66px;height:66px;object-fit:cover;border-radius:18px;border:3px solid #fff;box-shadow:0 5px 14px rgba(0,0,0,.5)}
+.balbum:active{transform:scale(.92)}
 .bcount{
   position:absolute;inset:0;display:none;place-items:center;font-size:112px;font-weight:900;
   color:var(--gold);text-shadow:0 6px 0 #8a4d00,0 14px 28px rgba(0,0,0,.6);
@@ -670,19 +717,29 @@ h2{font-size:20px;line-height:1.15;margin:14px 0 6px;letter-spacing:-.01em}
 .gift.rest{opacity:.3;transform:scale(.86)}
 .gift.rest svg{animation:none}
 @keyframes giftWig{0%,70%,100%{transform:none}76%{transform:rotate(-5deg) translateY(-3px)}84%{transform:rotate(5deg) translateY(-3px)}92%{transform:rotate(-3deg)}}
-#resGiftRow{position:sticky;bottom:10px;z-index:6}  /* always in view: it is the only way on from the report */
 .gift-next{visibility:hidden;width:100%}
 .gift-next.on{visibility:visible}
-.shop-booth{width:100%;min-height:62px;font-size:20px;border-radius:20px;gap:10px}
+.shop-booth{width:100%;min-height:50px;font-size:19px;border-radius:18px;gap:10px}
 
-/* PHOTOS in the parents area */
-.ph-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.ph-grid button{aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:1px solid var(--line-hi)}
-.ph-grid img{width:100%;height:100%;object-fit:cover;display:block}
-.pv{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(4,7,26,.96);padding:calc(var(--sat) + 16px) 16px calc(var(--sab) + 16px)}
+/* MY PICTURES: photo booth pictures */
+.ph{border-radius:18px;overflow:hidden;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);transition:transform .16s var(--spring);min-height:0}
+.ph:active{transform:scale(.95)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.pics-none{margin:auto;text-align:center;font-size:19px;font-weight:800;color:var(--mute);max-width:280px;line-height:1.35}
+.pv{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;gap:12px;background:rgb(4,7,26);padding:calc(var(--sat) + 10px) 16px var(--fb)}
 .pv.on{display:flex}
-.pv img{flex:0 1 auto;min-height:0;max-width:100%;max-height:70dvh;border-radius:18px;-webkit-touch-callout:default}
-.pv .note{margin:0;text-align:center;max-width:320px}
+.pv-top{flex-shrink:0;display:flex;align-items:center;gap:10px}
+.pv-top b{flex:1;font-size:19px}
+.pv-top .back{width:52px;height:52px}
+.pv-mid{flex:1 1 0;min-height:0;display:grid;place-items:center}
+.pv-mid img{max-width:100%;max-height:100%;min-height:0;border-radius:20px}
+.pv.open .pv-mid img{-webkit-touch-callout:default}
+.pv-tools{flex-shrink:0;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.pv-tools .note{margin:0;text-align:center}
+.pv-row{display:flex;gap:10px;width:100%;justify-content:center}
+.pv-row .btn{flex:1;max-width:240px;min-height:52px;font-size:17px}
+.pv.open .hold,.pv.open .pv-lock{display:none}
+.pv:not(.open) .pv-open{display:none}
 
 /* PARENTS (iOS Settings Grouped List aesthetic) */
 .gate-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 0}
@@ -700,6 +757,10 @@ h2{font-size:20px;line-height:1.15;margin:14px 0 6px;letter-spacing:-.01em}
 .hold i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.45);pointer-events:none}
 .hold span{position:relative;z-index:1}
 
+.seg{flex-shrink:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:calc(100% - 32px);max-width:408px;margin:10px auto 0;padding:4px;border-radius:16px;background:rgba(8,14,48,.7);border:1px solid var(--line)}
+.seg button{padding:9px 2px;border-radius:12px;font-size:15px;font-weight:900;color:var(--mute)}
+.seg button.on{background:rgba(255,255,255,.18);color:#fff}
+.grp-h:first-child{margin-top:4px}
 .grp-h{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute2);margin:14px 12px 6px}
 .grp{
   background:rgba(20,31,92,.82);border:1px solid var(--line-hi);border-radius:20px;
@@ -791,7 +852,14 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
   .cadet img{width:40px;height:40px}
   .big{padding:13px 18px;font-size:19px}
   .tile-ic{width:42px;height:42px}
+  .sk img{width:34px;height:34px}
+  .mshow canvas{width:80px;height:80px}
+  .mshow-info .big{padding:9px 12px;font-size:18px}
+  .shop-booth{min-height:44px;font-size:17px}
+  .grp label.f{min-height:42px;padding:1px 16px}
+  .grp-pad{padding:10px 16px}
 }
+@media (max-width:360px){.tile{font-size:12px}}
 </style>
 </head>
 <body>
@@ -800,7 +868,7 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
 
 <!-- SETUP -->
 <section class="view on" id="setup">
-  <div class="setup-wrap">
+  <div class="inner f"><div class="setup-wrap">
     <div class="app-icon-hero"><img src="icon.png" alt="Starbrush"></div>
     <div class="setup-head">
       <h1 id="sTitle">Welcome to Starbrush</h1>
@@ -820,11 +888,13 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
         <label class="f">Show Magik hall of fame <input id="sMagik" type="checkbox"></label>
       </div>
     </div>
+  </div></div>
+  <div class="foot">
+    <button class="btn ghost" id="sCancel" style="display:none">Cancel</button>
     <button class="big pulse" id="sGo">
       <span>Let's Go</span>
       <svg class="ico-md" viewBox="0 0 24 24"><path d="M12 2c3.5 2.5 5.5 6.5 5.5 11.5L21 16v3l-4.5-1.2-1.8 2.2h-5.4l-1.8-2.2L3 19v-3l3.5-2.5C6.5 8.5 8.5 4.5 12 2z" fill="currentColor"/><circle cx="12" cy="10" r="2.2" fill="#ffe878"/></svg>
     </button>
-    <button class="btn ghost sm" id="sCancel" style="display:none">Cancel</button>
   </div>
 </section>
 
@@ -860,6 +930,7 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
     <nav class="dock" aria-label="Main menu">
       <button class="tile" data-go="medals"><span class="tile-ic med"><svg class="ico-lg" viewBox="0 0 36 36"><path d="M12 4h12l-3 10h-6z" fill="#299cff"/><circle cx="18" cy="22" r="10" fill="#fff5b8" stroke="#b97200" stroke-width="2"/><polygon points="18,15 20,19.5 25,20 21.3,23.3 22.3,28 18,25.5 13.7,28 14.7,23.3 11,20 16,19.5" fill="#ff9e1b"/></svg></span>Medals</button>
       <button class="tile" data-go="shop"><span class="tile-dot" id="shopDot"></span><span class="tile-ic msk"><svg class="ico-lg" viewBox="0 0 36 36"><path d="M8 13h20l-1.6 16.2a2 2 0 0 1-2 1.8H11.6a2 2 0 0 1-2-1.8z" fill="#fff"/><path d="M13 13v-2.5a5 5 0 0 1 10 0V13" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><polygon points="18,16.5 19.6,19.9 23.2,20.3 20.5,22.7 21.3,26.3 18,24.4 14.7,26.3 15.5,22.7 12.8,20.3 16.4,19.9" fill="#ff9e1b"/></svg></span>Shop</button>
+      <button class="tile" id="picsB"><span class="tile-ic pic"><svg class="ico-lg" viewBox="0 0 36 36"><rect x="5" y="7" width="26" height="22" rx="4.5" fill="#fff"/><circle cx="13" cy="14.5" r="2.8" fill="#ffb84d"/><path d="M8 25.5l7-7.5 4.5 4.8 3.5-3.6 5 6.3z" fill="#ff4f6d"/></svg></span>Pictures</button>
       <button class="tile" data-go="map"><span class="tile-ic map"><svg class="ico-lg" viewBox="0 0 36 36"><circle cx="18" cy="18" r="9.5" fill="#ffd043"/><ellipse cx="18" cy="18" rx="15" ry="4.5" transform="rotate(-22 18 18)" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="28" cy="8" r="2.2" fill="#fff"/><circle cx="8" cy="27" r="1.7" fill="#fff"/></svg></span>Map</button>
       <button class="tile" data-go="parents"><span class="tile-ic par"><svg class="ico-lg" viewBox="0 0 36 36"><path d="M18 6l2.4 3.4 4.1-.7.8 4 3.7 1.8-1.4 3.9 1.4 3.9-3.7 1.8-.8 4-4.1-.7L18 30l-2.4-3.4-4.1.7-.8-4L7 21.5l1.4-3.9L7 13.7l3.7-1.8.8-4 4.1.7z" fill="#fff"/><circle cx="18" cy="18" r="4.8" fill="#1ea67e"/></svg></span>Parents</button>
     </nav>
@@ -871,7 +942,7 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
   <header class="nav">
     <div class="nav-l"><button class="back" data-go="home" aria-label="Back"><svg class="ico-md" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     <div class="nav-t" style="font-size:24px">Get ready!</div>
-    <div class="nav-r"><div class="timer-pill eq-clock" id="eqClock" role="timer" aria-label="Seconds until brushing starts"><svg class="timer-ring" viewBox="0 0 32 32"><circle class="tr-bg" cx="16" cy="16" r="13"/><circle class="tr-fg" id="eqArc" cx="16" cy="16" r="13" stroke-dasharray="81.68" stroke-dashoffset="0"/></svg><span class="timer-txt" id="eqSec">20</span></div></div>
+    <div class="nav-r"><div class="timer-pill eq-clock" id="eqClock" role="timer" aria-label="Seconds until brushing starts"><svg class="timer-ring" viewBox="0 0 32 32"><circle class="tr-bg" cx="16" cy="16" r="13"/><circle class="tr-fg" id="eqArc" cx="16" cy="16" r="13" stroke-dasharray="81.68" stroke-dashoffset="0"/></svg><span class="timer-txt" id="eqSec">30</span></div></div>
   </header>
   <div class="eq-stack" id="eqList"></div>
   <div class="sticky-cta">
@@ -936,8 +1007,8 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
     <div class="nav-t">Mission Report</div>
     <div class="nav-r"><button class="btn sm" id="resNext"><svg class="ico-sm" viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm8 3.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill="currentColor"/></svg>Photo</button></div>
   </header>
-  <div class="inner">
-    <h1 id="resT" style="font-size:32px">Mission complete!</h1>
+  <div class="inner f">
+    <h1 id="resT" style="font-size:30px">Mission complete!</h1>
     <div class="stars" id="resS">
       <div class="st-wrap"><svg viewBox="0 0 80 80"><polygon points="40,5 50,27 74,30 56,47 61,71 40,59 19,71 24,47 6,30 30,27" fill="#ffd043" stroke="#fff6b8" stroke-width="3" stroke-linejoin="round"/></svg></div>
       <div class="st-wrap"><svg viewBox="0 0 80 80"><polygon points="40,5 50,27 74,30 56,47 61,71 40,59 19,71 24,47 6,30 30,27" fill="#ffd043" stroke="#fff6b8" stroke-width="3" stroke-linejoin="round"/></svg></div>
@@ -945,26 +1016,26 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
     </div>
     <div class="m3r" id="rm3"><span class="res-badge" id="resCleanBadge">0% clean</span></div>
     <div class="stat-grid">
-      <div class="stat-box"><span class="stat-ic g"><svg class="ico-md" viewBox="0 0 24 24"><polygon points="6,3 18,3 22,9 12,21 2,9" fill="#ff6ab5"/><polygon points="6,3 18,3 15,9 9,9" fill="#ffb8df"/></svg></span><div><small>Gems earned</small><b id="resG">+0</b></div></div>
-      <div class="stat-box"><span class="stat-ic s"><svg class="ico-md" viewBox="0 0 24 24"><polygon points="12,2 15,8.5 22,9.3 16.8,14 18.2,21 12,17.5 5.8,21 7.2,14 2,9.3 9,8.5" fill="#ffd043"/></svg></span><div><small>Stars earned</small><b id="resSt">+0</b></div></div>
+      <div class="stat-box"><span class="stat-ic g"><svg class="ico-md" viewBox="0 0 24 24"><polygon points="6,3 18,3 22,9 12,21 2,9" fill="#ff6ab5"/><polygon points="6,3 18,3 15,9 9,9" fill="#ffb8df"/></svg></span><div><small>Gems</small><b id="resG">+0</b></div></div>
+      <div class="stat-box"><span class="stat-ic s"><svg class="ico-md" viewBox="0 0 24 24"><polygon points="12,2 15,8.5 22,9.3 16.8,14 18.2,21 12,17.5 5.8,21 7.2,14 2,9.3 9,8.5" fill="#ffd043"/></svg></span><div><small>Stars</small><b id="resSt">+0</b></div></div>
       <div class="stat-box"><span class="stat-ic f"><svg class="ico-md" viewBox="0 0 24 24"><path d="M12.5 2c1.2 4.2-2.2 6.2-2.2 9.4 0 1.7 1.3 2.8 2.8 2.8 2 0 3.2-1.8 2.8-4.5 2.7 1.9 4.1 4.6 4.1 7.2 0 4.2-3.5 7.1-8 7.1s-8-3-8-7.4c0-3.7 2.4-7.4 8.5-14.6z" fill="#ff8f3c"/></svg></span><div><small>Streak</small><b id="resK">0</b></div></div>
-      <div class="stat-box"><span class="stat-ic c"><svg class="ico-md" viewBox="0 0 24 24"><path d="M12 3c4.2 0 7 2.5 7 6.5 0 4-1.8 11-4 11-1.6 0-2-3.2-3-3.2s-1.4 3.2-3 3.2c-2.2 0-4-7-4-11C5 5.5 7.8 3 12 3z" fill="#45e8a0"/></svg></span><div><small>Teeth clean</small><b id="resC">0%</b></div></div>
+      <div class="stat-box"><span class="stat-ic c"><svg class="ico-md" viewBox="0 0 24 24"><path d="M12 3c4.2 0 7 2.5 7 6.5 0 4-1.8 11-4 11-1.6 0-2-3.2-3-3.2s-1.4 3.2-3 3.2c-2.2 0-4-7-4-11C5 5.5 7.8 3 12 3z" fill="#45e8a0"/></svg></span><div><small>Clean</small><b id="resC">0%</b></div></div>
     </div>
     <div class="card dbl-card" id="resDbl" style="display:none"><b id="resDblT" style="font-size:17px;color:#ffe47a">Morning &amp; Night Bonus!</b><div class="note" id="resDblN" style="color:#fff;margin-top:3px">Second brush today: +150 gems treasure!</div></div>
     <div class="card trip" id="resL" style="display:none"></div>
     <div class="card" id="resM" style="display:none"></div>
-    <div class="res-actions" id="resGiftRow" style="display:none"><button class="big pulse" id="resGift"><span>🎁 Open a present!</span></button></div>
-    <div class="res-actions" id="resDoneRow">
-      <button class="big pulse" id="resNextB">
-        <svg class="ico-md" viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm8 3.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill="currentColor"/></svg>
-        <span>Photo Booth</span>
-      </button>
-      <button class="btn ghost" data-go="home" style="padding:0 22px;border-radius:22px;font-size:20px">Done</button>
-    </div>
+  </div>
+  <div class="foot" id="resGiftRow" style="display:none"><button class="big pulse" id="resGift"><span>🎁 Open a present!</span></button></div>
+  <div class="foot" id="resDoneRow">
+    <button class="big pulse" id="resNextB">
+      <svg class="ico-md" viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm8 3.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill="currentColor"/></svg>
+      <span>Photo Booth</span>
+    </button>
+    <button class="btn ghost" data-go="home">Done</button>
   </div>
 </section>
 
-<!-- PHOTO BOOTH -->
+<!-- BONUS -->
 <section class="view" id="gift">
   <header class="nav">
     <div class="nav-l"></div>
@@ -982,6 +1053,7 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
   </div>
 </section>
 
+<!-- PHOTO BOOTH -->
 <section class="view" id="booth">
   <header class="nav">
     <div class="nav-l"><button class="back" id="bHome" aria-label="Home"><svg class="ico" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z" fill="currentColor"/></svg></button></div>
@@ -989,7 +1061,7 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
     <div class="nav-r"><button class="btn ghost sm" id="bDone">Done</button></div>
   </header>
   <div class="booth-body">
-    <div class="bwrap"><canvas id="bcv"></canvas><div class="bcount" id="bCount"></div><div class="bflash" id="bFlash"></div><div class="bsaved" id="bSaved" role="status"><b>SAVED!</b></div><p class="note bmsg" id="bMsg"></p></div>
+    <div class="bwrap"><canvas id="bcv"></canvas><div class="bcount" id="bCount"></div><div class="bflash" id="bFlash"></div><div class="bsaved" id="bSaved" role="status"><b>SAVED!</b><small>Look in My Pictures</small></div><button class="balbum" id="bAlbum" aria-label="My Pictures"><img id="bAlbumImg" alt=""><span>Pictures</span></button><p class="note bmsg" id="bMsg"></p></div>
     <div class="btray" id="bTake"><div class="bmasks" id="bMasks"></div><p class="bhint">Tap the mask again to take a picture</p></div>
     <div class="btray" id="bAfter" style="display:none"><div class="brow">
       <button class="btn ghost" id="bAgain" style="padding:0 20px">Retake</button>
@@ -997,8 +1069,24 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
         <svg class="ico-md" viewBox="0 0 24 24"><path d="M12 15V3m0 12l-4-4m4 4l4-4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span>Save Photo</span>
       </button>
-    </div><p class="bhint">Grown-ups: pictures are in Parents</p></div>
+    </div><p class="bhint">Saved pictures go to My Pictures</p></div>
   </div>
+</section>
+
+<!-- MY PICTURES -->
+<section class="view" id="pics">
+  <header class="nav">
+    <div class="nav-l"><button class="back" id="picsBack" aria-label="Back"><svg class="ico-md" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <div class="nav-t">My Pictures</div>
+    <div class="nav-r"><button class="btn sm" id="picsAll" style="display:none">Send all</button></div>
+  </header>
+  <div class="inner f">
+    <div class="pgr" id="picsPg">
+      <div class="pgv"></div>
+      <div class="pgn"><button class="eqa" data-pg="-1" aria-label="Previous page"><svg class="ico" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="pgd" aria-hidden="true"></div><button class="eqa" data-pg="1" aria-label="Next page"><svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    </div>
+  </div>
+  <div class="foot"><button class="big" id="picsBooth"><svg class="ico-md" viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm8 3.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill="currentColor"/></svg><span>Photo Booth</span></button></div>
 </section>
 
 <!-- WHO IS BRUSHING -->
@@ -1038,7 +1126,10 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
       <div class="bar"><i id="medBar"></i></div>
     </div>
     <div class="tabs" id="medTabs"></div>
-    <div id="medList"></div>
+    <div class="pgr" id="medPg">
+      <div class="pgv"></div>
+      <div class="pgn"><button class="eqa" data-pg="-1" aria-label="Previous page"><svg class="ico" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="pgd" aria-hidden="true"></div><button class="eqa" data-pg="1" aria-label="Next page"><svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    </div>
   </div>
 </section>
 
@@ -1060,7 +1151,10 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
       </div>
     </div>
     <button class="btn shop-booth" id="shopBooth"><svg class="ico-md" viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm8 3.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill="currentColor"/></svg><span>Try on in Photo Booth</span></button>
-    <div id="shopList"></div>
+    <div class="pgr" id="shopPg">
+      <div class="pgv"></div>
+      <div class="pgn"><button class="eqa" data-pg="-1" aria-label="Previous page"><svg class="ico" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="pgd" aria-hidden="true"></div><button class="eqa" data-pg="1" aria-label="Next page"><svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    </div>
   </div>
 </section>
 
@@ -1071,7 +1165,8 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
     <div class="nav-t">Parents</div>
     <div class="nav-r"></div>
   </header>
-  <div class="inner" style="flex:1">
+  <div class="seg" id="pTabs" style="display:none"><button data-pt="kid">Child</button><button data-pt="game">Game</button><button data-pt="cam">Camera</button><button data-pt="more">More</button></div>
+  <div class="inner f">
     <div id="gate" class="gate-wrap">
       <div class="card gate-card">
         <div class="gate-ic"><svg class="ico-lg" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="16" r="1.5" fill="currentColor"/></svg></div>
@@ -1081,6 +1176,7 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
       </div>
     </div>
     <div id="pset" style="display:none">
+      <div data-pp="kid">
       <div class="grp-h">Cadets</div>
       <div class="grp grp-pad">
         <p class="note" style="margin:0 0 10px">Each child has their own gems, stars, medals, masks and streak. Tap a cadet to edit.</p>
@@ -1094,19 +1190,24 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
         <label class="f">Gems <input id="pGems" type="number" min="0"></label>
         <label class="f">Stars <input id="pStars" type="number" min="0"></label>
         <label class="f">Streak (days) <input id="pStreak" type="number" min="0"></label>
+        <label class="f">Magik hall of fame <input id="pMagik" type="checkbox"></label>
+      </div>
+      </div>
+      <div data-pp="game">
+      <div class="grp-h">Game settings for <span class="pWho"></span></div>
+      <div class="grp">
         <label class="f">Brushing time <select id="pLen"><option value="120">2 minutes</option><option value="150">2½ minutes</option><option value="180">3 minutes</option></select></label>
         <label class="f">Tooth credit <select id="pCredit"><option value="motion">Motion anywhere</option><option value="camera">Camera checks zone</option><option value="always">Automatic timer</option></select></label>
         <label class="f">Game mode <select id="pPlay"><option value="guided">Guided ring</option><option value="free">Free play</option></select></label>
         <label class="f">Motion needed <select id="pSens"><option value="1">Easy</option><option value="2">Normal</option><option value="3">Strict</option></select></label>
         <label class="f">Voice coach <input id="pVoice" type="checkbox"></label>
         <label class="f">Tracking overlay <input id="pDbg" type="checkbox"></label>
-        <label class="f">Magik hall of fame <input id="pMagik" type="checkbox"></label>
         <label class="f">Slow-down warning <select id="pSlow"><option value="on">On</option><option value="sens">Sensitive</option><option value="off">Off</option></select></label>
         <label class="f">3D quality <select id="pGfx"><option value="auto">Auto</option><option value="high">High</option><option value="low">Low (battery)</option></select></label>
         <label class="f">Brush length <select id="pBlen"><option value="2.2">Short</option><option value="2.6">Normal</option><option value="3">Long</option></select></label>
       </div>
-      <div style="margin-top:10px"><button class="btn gold" id="pSave" style="width:100%;min-height:46px;font-size:16px">Save Changes</button></div>
-
+      </div>
+      <div data-pp="cam">
       <div class="grp-h">Camera Tracking</div>
       <div class="grp grp-pad" style="display:flex;flex-direction:column;gap:12px">
         <div>
@@ -1121,20 +1222,6 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
         </div>
       </div>
 
-      <div class="grp-h">Photo Booth pictures</div>
-      <div class="grp grp-pad">
-        <p class="note" id="pPhN" style="margin:0 0 10px"></p>
-        <div class="ph-grid" id="pPhotos"></div>
-        <button class="btn sm" id="pPhAll" style="margin-top:12px">Send all to Photos</button>
-      </div>
-
-      <div class="grp-h">Backup &amp; Restore</div>
-      <div class="grp grp-pad">
-        <p class="note" style="margin:0 0 8px">Progress stays on this phone only. Save a backup code in Notes to transfer or restore anytime.</p>
-        <textarea id="pCode" placeholder="Backup code appears here…"></textarea>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn sm" id="pCopy">Copy backup</button><button class="btn ghost sm" id="pLoad">Restore</button></div>
-      </div>
-
       <div class="grp-h">Guide</div>
       <div class="grp grp-pad">
         <button type="button" class="disc-btn" id="pHowTog" style="margin-top:0;padding:2px 0;border-top:0">
@@ -1147,18 +1234,40 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
           <p class="note" style="margin-bottom:0">Turn on “Tracking overlay” to see colored ball dots, light-blue hand dot, yellow brush-head dot, and motion status. Adjust “Brush length” if the yellow dot stops short or goes past the mouth.</p>
         </div>
       </div>
+      </div>
+      <div data-pp="more">
+      <div class="grp-h">Photo Booth pictures</div>
+      <div class="grp grp-pad">
+        <p class="note" style="margin:0 0 10px">The pictures are only in this app. Open them to send them to iPhone Photos or to delete them.</p>
+        <button class="btn sm" id="pPics">Open My Pictures</button>
+      </div>
+
+      <div class="grp-h">Backup &amp; Restore</div>
+      <div class="grp grp-pad">
+        <p class="note" style="margin:0 0 8px">Progress stays on this phone only. Save a backup code in Notes to transfer or restore anytime.</p>
+        <textarea id="pCode" placeholder="Backup code appears here…"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn sm" id="pCopy">Copy backup</button><button class="btn ghost sm" id="pLoad">Restore</button></div>
+      </div>
 
       <div style="margin-top:14px"><button class="btn red" id="pReset" style="width:100%">Reset <span class="pWho"></span>'s progress</button></div>
-      <div class="ver-foot">Starbrush · Version 7.9 · Private on-device app</div>
+      <div class="ver-foot">Starbrush · Version 8.0 · Private on-device app</div>
+      </div>
     </div>
   </div>
+  <div class="foot" id="pFoot" style="display:none"><button class="btn gold" id="pSave" style="width:100%;min-height:50px;font-size:17px">Save Changes</button></div>
 </section>
 
 <video id="vid" playsinline muted autoplay></video>
 <div class="pv" id="pv">
-  <img id="pvImg" alt="">
-  <p class="note" id="pvN"></p>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn" id="pvSend">Send to Photos</button><button class="btn red" id="pvDel">Delete</button><button class="btn ghost" id="pvClose">Close</button></div>
+  <div class="pv-top"><b id="pvN"></b><button class="back" id="pvClose" aria-label="Close"><svg class="ico-md" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button></div>
+  <div class="pv-mid"><img id="pvImg" alt=""></div>
+  <div class="pgn" id="pvNav"><button class="eqa" data-pvd="-1" aria-label="Previous picture"><svg class="ico" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="pgd" id="pvD"></div><button class="eqa" data-pvd="1" aria-label="Next picture"><svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  <div class="pv-tools">
+    <button class="hold" id="pvHold"><i></i><span>Grown-ups: hold to send or delete</span></button>
+    <p class="note pv-lock">A grown-up can send this picture to iPhone Photos.</p>
+    <div class="pv-row pv-open"><button class="btn" id="pvSend">Send to iPhone Photos</button><button class="btn red" id="pvDel">Delete</button></div>
+    <p class="note pv-open">Then select Save Image.</p>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -1329,19 +1438,19 @@ function sfxTap(f=760){ if(!AC) return; const t=AC.currentTime, o=AC.createOscil
 
 /* ---------- views ---------- */
 function show(id){
-  document.querySelectorAll('.view').forEach(v => { const on = v.id===id; v.classList.toggle('on', on); if(on && id!=='map') v.scrollTop = 0; });
+  document.querySelectorAll('.view').forEach(v => { const on = v.id===id; v.classList.toggle('on', on); if(on && id!=='map') v.querySelectorAll('.inner').forEach(x => { x.scrollTop = 0; }); });
   refresh();
   if(id==='medals') drawMedals();
-  if(id==='shop'){ shopSel = {}; drawShop(); }
+  if(id==='shop'){ shopSel = {}; pagesReset('#shopPg'); drawShop(); }
   if(id==='who') drawWho();
   if(id==='equip') drawEquip();
   eqClock(id==='equip');
   if(id!=='booth' && boothOn) boothStop();
-  if(id!=='parents') albumFree();
+  if(id!=='pics') albumFree();
   if(id==='map') drawMap();
   if(id==='home') startHeroAnim();
   if(id!=='result') stopConfetti();
-  if(id==='parents' && !show.keep){ $('#gate').style.display=''; $('#pset').style.display='none'; }
+  if(id==='parents' && !show.keep) parentsOpen(false);
   if(id==='calib') calibStart();
   if(id==='setup'){ const a=!!show.adding; $('#sTitle').textContent = a ? 'New cadet' : 'Welcome to Starbrush'; $('#sCancel').style.display = a ? '' : 'none'; $('#sMagikBox').style.display='none'; $('#sMagikTog').classList.remove('open');
     if(a) ['#sName','#sGems','#sStars'].forEach(k => $(k).value=''), $('#sMagik').checked=false; }
@@ -1371,6 +1480,35 @@ function toast(t){
   clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('on'),2300);
 }
 
+/* ---------- pages: a long list shows one screen at a time, with big arrows or a swipe. No button is ever below the screen. ----------
+   The box has .pgv (the pages) and .pgn (the arrows and the dots). The free height decides how many rows are on one page. */
+const pagesReset = sel => { const p = $(sel).pages; if(p) p.key = null; };
+function fillPages(sel, cells, o={}){ // o: cols, rowH (smallest row height), key (a new key goes to item o.at, the same key stays on the page), empty
+  const box = $(sel), v = box.querySelector('.pgv'), p = box.pages = box.pages || {i:0, per:1, key:null, to:null};
+  if(!p.on){ p.on = true;
+    new ResizeObserver(() => { if(v.clientHeight && (v.clientHeight!==p.h || v.clientWidth!==p.w)) fillPages(sel, p.cells, p.o); }).observe(v);
+    // p.to: the page that the app selected. A swipe clears it, and then the page follows the finger.
+    v.addEventListener('scroll', () => { if(!v.clientWidth) return; const at = () => Math.round(v.scrollLeft/v.clientWidth); clearTimeout(p.st);
+      if(p.to!==null){ p.st = setTimeout(() => { if(p.to!==null && v.clientWidth && at()!==p.to) v.scrollTo({left:p.to*v.clientWidth, behavior:'instant'}); }, 250); return; }
+      const i = at(); if(i!==p.i && i<p.n){ p.i = i; pageMarks(box); } }, {passive:true});
+    ['touchstart','wheel'].forEach(n => v.addEventListener(n, () => { p.to = null; }, {passive:true}));
+    box.addEventListener('click', e => { const b = e.target.closest('[data-pg]'); if(!b) return; const i = Math.max(0, Math.min(p.n-1, p.i + +b.dataset.pg)); if(i===p.i) return;
+      sfxTap(+b.dataset.pg > 0 ? 740 : 620); p.i = p.to = i; pageMarks(box); v.scrollTo({left:i*v.clientWidth, behavior:'smooth'}); });
+  }
+  const cols = o.cols||3, rowH = o.rowH||126, gap = 10; p.h = v.clientHeight; p.w = v.clientWidth;
+  const first = o.key===p.key ? p.i*p.per : Math.max(0, o.at||0), rows = Math.max(1, Math.floor((p.h-8+gap)/(rowH+gap)));
+  p.per = rows*cols; p.n = Math.max(1, Math.ceil(cells.length/p.per)); p.i = Math.min(p.n-1, Math.floor(first/p.per)); p.key = o.key; p.cells = cells; p.o = o; p.to = p.i;
+  let html = ''; for(let k=0;k<p.n;k++) html += `<div class="pg" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},minmax(0,1fr))">${cells.slice(k*p.per,(k+1)*p.per).join('')}</div>`;
+  v.innerHTML = cells.length ? html : `<p class="pics-none">${o.empty||''}</p>`;
+  v.scrollTo({left:p.i*p.w, behavior:'instant'}); pageMarks(box);
+}
+function pageMarks(box){
+  const p = box.pages, [a,b] = box.querySelectorAll('[data-pg]'); a.disabled = p.i===0; b.disabled = p.i===p.n-1;
+  box.querySelector('.pgn').classList.toggle('one', p.n<2);
+  box.querySelector('.pgd').innerHTML = p.n>10 ? `${p.i+1} of ${p.n}` : Array.from({length:p.n}, (_,i) => `<i class="${i===p.i?'on':''}"></i>`).join('');
+  [...box.querySelectorAll('.pg')].slice(Math.max(0,p.i-1), p.i+2).forEach(g => g.querySelectorAll('img[data-src]').forEach(im => { im.src = im.dataset.src; im.removeAttribute('data-src'); }));  // big pictures load near the page only
+}
+
 let medTab = 'All';
 function drawMedals(){
   let n=0, total=0;
@@ -1386,27 +1524,13 @@ function drawMedals(){
     const pct = req ? Math.min(100, Math.round((cur/req)*100)) : 0;
     return `<div class="medal${on?' earned':' lock'}"><i>${on?e:'★'}</i><span>${esc(name)}</span>${on?'':`<div class="medal-prog"><span style="width:${pct}%"></span></div><small>${Math.min(cur,req).toLocaleString()} / ${req.toLocaleString()}</small>`}</div>`;
   };
-  let html = '';
-  if(medTab !== 'Magik'){
-    NEW.forEach(([title,list]) => {
-      if(medTab !== 'All' && medTab !== 'Earned' && medTab !== title) return;
-      const items = medTab === 'Earned' ? list.filter(([id]) => !!S.earned[id]) : list;
-      if(!items.length) return;
-      html += `<div class="sec-h">${esc(title)}</div><div class="grid">`;
-      items.forEach(([id,e,name,k,t]) => { const on=!!S.earned[id]; html += card(e,name,on,v[k],t); });
-      html += `</div>`;
-    });
-  }
-  if(S.magik && (medTab === 'All' || medTab === 'Magik' || medTab === 'Earned')){
-    html += `<div class="sec-h" style="color:var(--gold);margin-top:14px">Magik Hall of Fame</div>`;
-    MAGIK.forEach(([title,list]) => {
-      html += `<div class="sec-h" style="font-size:13px;color:var(--mute)">${esc(title)}</div><div class="grid">`;
-      list.forEach(([e,name]) => html += card(e,name,true));
-      html += `</div>`;
-    });
-  }
-  if(!html) html = `<div class="card" style="text-align:center"><p class="note" style="margin:6px 0">No medals earned in this view yet — keep brushing!</p></div>`;
-  $('#medList').innerHTML = html + '<div style="height:16px"></div>';
+  const cells = [];
+  if(medTab !== 'Magik') NEW.forEach(([title,list]) => {
+    if(medTab !== 'All' && medTab !== 'Earned' && medTab !== title) return;
+    list.forEach(([id,e,name,k,t]) => { const on = !!S.earned[id]; if(on || medTab !== 'Earned') cells.push(card(e,name,on,v[k],t)); });
+  });
+  if(S.magik && (medTab === 'All' || medTab === 'Magik' || medTab === 'Earned')) MAGIK.forEach(([,list]) => list.forEach(([e,name]) => cells.push(card(e,name,true))));
+  fillPages('#medPg', cells, {rowH:148, key:medTab, empty:'No medals earned yet. Keep brushing!'});
 }
 $('#medTabs').addEventListener('click', e => { const b=e.target.closest('[data-mtab]'); if(!b) return; medTab=b.dataset.mtab; sfxTap(720); drawMedals(); });
 
@@ -1430,17 +1554,12 @@ function drawShop(){
   const sel = shopSel[shopKind];
   $('#shopKinds').innerHTML = Object.entries(SLOTS).map(([k,s]) => `<button class="sk${k===shopKind?' on':''}" data-kind="${k}"><img src="${s.pic(s.get())}" alt=""><span>${s.lab}</span></button>`).join('');
   const groups = shopKind==='mask' ? [...new Set(MASKS.map(m=>m[3]))] : [null];
-  let html = '';
-  groups.forEach(grp => {
-    const list = grp ? ids.filter(id => MASK_META[id].grp===grp) : ids;
-    if(grp) html += `<div class="sec-h">${esc(grp==='Royal and magic'?'Royal':grp)}</div>`;
-    html += '<div class="grid">' + list.map(id => {
-      const own = sl.own(id), on = sl.get()===id, need = sl.need(id);
-      const lab = on ? '✓ On' : own ? 'Yours' : need ? `${ICO_LOCK} Rare` : `${ICO_GEM} ${sl.cost(id).toLocaleString()}`;
-      return `<button class="mk${sel===id?' sel':''}${on?' worn':own?' owned':' lock'}" data-item="${id}"><img src="${sl.pic(id)}" alt=""><span>${esc(sl.name(id))}</span><small>${lab}</small></button>`;
-    }).join('') + '</div>';
-  });
-  $('#shopList').innerHTML = html + '<div style="height:16px"></div>';
+  const list = groups.flatMap(grp => grp ? ids.filter(id => MASK_META[id].grp===grp) : ids);
+  fillPages('#shopPg', list.map(id => {
+    const own = sl.own(id), on = sl.get()===id, need = sl.need(id);
+    const lab = on ? '✓ On' : own ? 'Yours' : need ? `${ICO_LOCK} Rare` : `${ICO_GEM} ${sl.cost(id).toLocaleString()}`;
+    return `<button class="mk${sel===id?' sel':''}${on?' worn':own?' owned':' lock'}" data-item="${id}"><img src="${sl.pic(id)}" alt=""><span>${esc(sl.name(id))}</span><small>${lab}</small></button>`;
+  }), {rowH:114, key:shopKind, at:list.indexOf(sel)});
   const own = sl.own(sel), need = sl.need(sel), cost = sl.cost(sel), b = $('#mBuy');
   $('#mName').textContent = sl.name(sel);
   b.disabled = false; b.classList.toggle('pulse', !own && !need && S.gems >= cost);
@@ -1459,7 +1578,7 @@ function drawShop(){
     requestAnimationFrame(loop); }
 }
 $('#shopKinds').addEventListener('click', e => { const b=e.target.closest('[data-kind]'); if(!b) return; shopKind=b.dataset.kind; buySure=false; sfxTap(720); drawShop(); });
-$('#shopList').addEventListener('click', e => {
+$('#shopPg').addEventListener('click', e => {
   const b = e.target.closest('[data-item]'); if(!b) return;
   const sl = SLOTS[shopKind], id = b.dataset.item; shopSel[shopKind] = id; buySure = false; sfxTap(780);
   if(sl.own(id)){ sl.set(id); save(); refresh(); }
@@ -1499,7 +1618,7 @@ $('#eqList').addEventListener('pointerdown', e => { const c = e.target.closest('
 $('#eqList').addEventListener('pointerup', e => { if(!eqSwipe) return; const dx = e.clientX - eqSwipe.x, k = eqSwipe.k; eqSwipe = null; if(Math.abs(dx) > 36) stepEquip(k, dx < 0 ? 1 : -1); });
 $('#eqList').addEventListener('pointercancel', () => { eqSwipe = null; });
 // The child has EQ_SECS seconds to pick. At zero the mission starts with the gear on the screen, the same as GO.
-const EQ_SECS = 20;
+const EQ_SECS = 30;
 let eqTimer = 0;
 function eqClock(on){
   clearInterval(eqTimer); if(!on) return;
@@ -1596,19 +1715,32 @@ function shotArt(g, s, type){
 
 /* ---------- cadets (one profile per child) ---------- */
 function drawWho(){
+  $('#whoList').classList.toggle('many', ROOT.kids.length>4);
   $('#whoList').innerHTML = ROOT.kids.map((k,i) => `<button class="mk" data-kid="${i}"><img src="${maskImg(k.mask)}" alt=""><span>${esc(k.name)}</span><small>${ICO_GEM} ${k.gems.toLocaleString()}</small></button>`).join('');
 }
 $('#whoList').addEventListener('click', e => { const b=e.target.closest('[data-kid]'); if(!b) return; sfxTap(780); useKid(+b.dataset.kid); shopSel={}; show('home'); });
 $('#cadetB').onclick = () => { sfxTap(720); if(ROOT.kids.length<=1) shopKind = 'mask'; show(ROOT.kids.length>1 ? 'who' : 'shop'); };
 
 /* ---------- parents ---------- */
-let holdT=null;
-const hb = $('#holdB');
-const holdStart = e => { e.preventDefault(); hb.firstChild.style.transition='width 2s linear'; hb.firstChild.style.width='100%'; holdT=setTimeout(openParents,2000); };
-const holdEnd = () => { clearTimeout(holdT); hb.firstChild.style.transition='none'; hb.firstChild.style.width='0'; };
-hb.addEventListener('pointerdown', holdStart); ['pointerup','pointerleave','pointercancel'].forEach(ev => hb.addEventListener(ev, holdEnd));
+function holdButton(b, done){ // a grown-up holds the button for 2 seconds
+  let t = 0; const bar = b.firstElementChild, end = () => { clearTimeout(t); bar.style.transition='none'; bar.style.width='0'; };
+  b.addEventListener('pointerdown', e => { e.preventDefault(); bar.style.transition='width 2s linear'; bar.style.width='100%'; clearTimeout(t); t = setTimeout(() => { end(); done(); }, 2000); });
+  ['pointerup','pointerleave','pointercancel'].forEach(n => b.addEventListener(n, end)); b.addEventListener('contextmenu', e => e.preventDefault());
+}
+holdButton($('#holdB'), () => openParents());
+let pTab = 'kid';
+function parentsTab(t){
+  pTab = t; document.querySelectorAll('[data-pp]').forEach(x => { x.style.display = x.dataset.pp===t ? '' : 'none'; });
+  document.querySelectorAll('[data-pt]').forEach(x => x.classList.toggle('on', x.dataset.pt===t));
+  $('#pFoot').style.display = t==='kid' || t==='game' ? '' : 'none'; $('#parents .inner').scrollTop = 0;
+}
+function parentsOpen(open){
+  $('#gate').style.display = open ? 'none' : ''; $('#pset').style.display = $('#pTabs').style.display = open ? '' : 'none';
+  if(open) parentsTab(pTab); else { pTab = 'kid'; $('#pFoot').style.display = 'none'; }
+}
+$('#pTabs').addEventListener('click', e => { const b = e.target.closest('[data-pt]'); if(b){ sfxTap(720); parentsTab(b.dataset.pt); } });
 function openParents(){
-  drawAlbum(); holdEnd(); $('#gate').style.display='none'; $('#pset').style.display='';
+  parentsOpen(true);
   $('#pKids').innerHTML = ROOT.kids.map((k,i) => `<button class="kid-chip${i===ROOT.cur?' on':''}" data-pkid="${i}"><img src="${maskImg(k.mask)}" alt="">${esc(k.name)}</button>`).join('');
   document.querySelectorAll('.pWho').forEach(el => el.textContent = S.name);
   $('#pDel').style.display = ROOT.kids.length>1 ? '' : 'none'; $('#pAdd').style.display = ROOT.kids.length<MAX_KIDS ? '' : 'none';
@@ -3521,7 +3653,7 @@ function drawMask(top, chin, fw, ang, now, P, g=ctx, id=S.mask){
 
 /* ---------- photo album: the pictures stay inside this app, on this phone ----------
    A web app cannot put a picture in the iPhone Photos app by itself. So Save keeps it here, with no system screen for the child.
-   A grown-up sends pictures to Photos from the Parents area. Pictures are stored as bytes, because that works on all iPhones. */
+   The child sees the pictures in My Pictures. A grown-up holds a button there to send them to Photos or to delete them. Pictures are stored as bytes, because that works on all iPhones. */
 const MAX_PHOTOS = 200;
 const album = {
   db:null,
@@ -3541,37 +3673,56 @@ const album = {
   },
   all(){ return this.run('readonly', s => s.getAll()); },
   del(id){ return this.run('readwrite', s => s.delete(id)); },
+  async last(){ let v = null; await this.run('readonly', s => { const r = s.openCursor(null, 'prev'); r.onsuccess = () => { v = r.result ? r.result.value : null; }; return r; }); return v; },
 };
-let photos = [], pvI = -1;
-function albumFree(){ photos.forEach(p => URL.revokeObjectURL(p.url)); photos = []; pvI = -1; $('#pPhotos').innerHTML = ''; $('#pv').classList.remove('on'); $('#pvImg').removeAttribute('src'); }
+let photos = [], pvI = -1, picsBack = 'home', picsGrown = false;
+function albumFree(){ photos.forEach(p => URL.revokeObjectURL(p.url)); photos = []; pvI = -1; $('#picsPg .pgv').innerHTML = ''; $('#pv').classList.remove('on'); $('#pvImg').removeAttribute('src'); }
 async function drawAlbum(){
   let list = null; try{ list = await album.all(); }catch(e){ console.warn(e); }
-  if(!$('#parents').classList.contains('on')) return;
+  if(!$('#pics').classList.contains('on')) return;
   albumFree();
   photos = (list||[]).reverse().map(p => { const file = new File([p.buf], `starbrush-${day(new Date(p.t))}-${p.id}.jpg`, {type:'image/jpeg', lastModified:p.t}); return {id:p.id, t:p.t, name:p.name, file, url:URL.createObjectURL(file)}; });
-  $('#pPhN').textContent = !list ? 'The pictures could not open. Close the app and open it again.' : photos.length ? `${photos.length} of ${MAX_PHOTOS} pictures. They are only in this app. Tap one to send it to Photos or delete it.` : 'No pictures yet. Pictures that the children save in the Photo Booth show here.';
-  $('#pPhotos').innerHTML = photos.map((p,i) => `<button data-ph="${i}" aria-label="${esc(p.name)}, ${new Date(p.t).toLocaleDateString()}"><img src="${p.url}" alt="" loading="lazy"></button>`).join('');
-  $('#pPhAll').style.display = photos.length>1 ? '' : 'none';
+  fillPages('#picsPg', photos.map((p,i) => `<button class="ph" data-ph="${i}" aria-label="${esc(picName(p))}"><img data-src="${p.url}" alt=""></button>`), {cols:2, rowH:170, key:'pics',
+    empty:list ? 'No pictures yet. Take one in the Photo Booth!' : 'The pictures could not open. Close the app and open it again.'});
+  picsTools();
 }
+const picName = p => `${p.name}, ${new Date(p.t).toLocaleDateString()}`;
+function picsTools(){ $('#pv').classList.toggle('open', picsGrown); $('#picsAll').style.display = picsGrown && photos.length>1 ? '' : 'none'; }
+function openPics(back, grown=false){ picsBack = back; picsGrown = grown; pagesReset('#picsPg'); show('pics'); picsTools(); drawAlbum(); }
+$('#picsB').onclick = () => { sfxTap(780); openPics('home'); };
+$('#pPics').onclick = () => { sfxTap(780); openPics('parents', true); };
+function picsLeave(){ if(picsBack==='parents') toParents(); else if(picsBack==='booth') openBooth(boothBack); else show('home'); }
+$('#picsBack').onclick = () => { sfxTap(680); picsLeave(); };
+$('#picsBooth').onclick = () => openBooth(picsBack==='booth' ? boothBack : 'home');
 async function sendPhotos(files){ // iPhone: the share sheet has "Save Image". Computers without it: a download.
   try{ if(navigator.canShare?.({files})){ await navigator.share({files}); return; } }
   catch(e){ if(e?.name!=='AbortError'){ console.warn(e); toast('That did not work. Hold the picture to save it.'); } return; }
   files.forEach(f => { const a=document.createElement('a'), u=URL.createObjectURL(f); a.href=u; a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); });
 }
-function pvReset(){ const b=$('#pvDel'); delete b.dataset.sure; b.textContent='Delete'; }
-$('#pPhotos').addEventListener('click', e => { const b=e.target.closest('[data-ph]'); if(!b) return; pvI=+b.dataset.ph; const p=photos[pvI]; pvReset(); $('#pvImg').src=p.url; $('#pvN').textContent='Send to Photos opens the share sheet. Select Save Image there.'; $('#pv').classList.add('on'); });
-$('#pPhAll').onclick = () => sendPhotos(photos.map(p => p.file));
+function pvShow(i){
+  const p = photos[i]; if(!p) return; pvI = i; const b = $('#pvDel'); delete b.dataset.sure; b.textContent = 'Delete';
+  $('#pvImg').src = p.url; $('#pvN').textContent = picName(p); $('#pvD').textContent = `${i+1} of ${photos.length}`;
+  const [a,z] = $('#pvNav').querySelectorAll('[data-pvd]'); a.disabled = i===0; z.disabled = i===photos.length-1; $('#pvNav').classList.toggle('one', photos.length<2);
+  picsTools(); $('#pv').classList.add('on');
+}
+$('#picsPg').addEventListener('click', e => { const b = e.target.closest('[data-ph]'); if(b){ sfxTap(780); pvShow(+b.dataset.ph); } });
+$('#pvNav').addEventListener('click', e => { const b = e.target.closest('[data-pvd]'); if(b){ sfxTap(720); pvShow(pvI + +b.dataset.pvd); } });
+let pvX = null;
+$('#pvImg').addEventListener('touchstart', e => { pvX = e.touches.length===1 ? e.touches[0].clientX : null; }, {passive:true});
+$('#pvImg').addEventListener('touchend', e => { if(pvX===null) return; const d = e.changedTouches[0].clientX - pvX; pvX = null; if(Math.abs(d)>50) pvShow(pvI + (d<0 ? 1 : -1)); });
+holdButton($('#pvHold'), () => { picsGrown = true; picsTools(); beep([660,880],.06); });
+$('#picsAll').onclick = () => sendPhotos(photos.map(p => p.file));
 $('#pvSend').onclick = () => { if(photos[pvI]) sendPhotos([photos[pvI].file]); };
-$('#pvClose').onclick = () => $('#pv').classList.remove('on');
+$('#pvClose').onclick = () => { sfxTap(680); $('#pv').classList.remove('on'); };
 $('#pvDel').onclick = async () => {
   const b=$('#pvDel'), p=photos[pvI]; if(!p) return;
   if(!b.dataset.sure){ b.dataset.sure='1'; b.textContent='Tap again to delete'; return; }
-  pvReset(); try{ await album.del(p.id); toast('Picture deleted'); }catch(e){ console.warn(e); toast('The picture could not be deleted'); } drawAlbum();
+  try{ await album.del(p.id); toast('Picture deleted'); }catch(e){ console.warn(e); toast('The picture could not be deleted'); } drawAlbum();
 };
 
 /* ---------- photo booth: after a mission or from the shop, wear any owned mask and take a picture ---------- */
 const bcv = $('#bcv'), bctx = bcv.getContext('2d');
-let boothOn = false, boothBusy = false, boothMask = null, boothFace = null, boothDet = 0, boothFrozen = false, boothShot = null, boothSaving = false, boothBack = 'home';
+let boothOn = false, boothBusy = false, boothMask = null, boothFace = null, boothDet = 0, boothFrozen = false, boothShot = null, boothSaving = false, boothBack = 'home', boothPic = '';
 function boothClear(){ boothShot = null; boothSaving = false; $('#bSaved').classList.remove('on'); bctx.clearRect(0,0,bcv.width,bcv.height); }
 function drawBoothMasks(){
   const ids = MASK_IDS.filter(owns);
@@ -3600,9 +3751,15 @@ $('#bMasks').addEventListener('click', e => {
   if(bHeld){ bHeld = false; return; }  // the end of a hold is not a tap
   if(b.dataset.bm===boothMask) boothSnap(); else { pickBooth(b.dataset.bm); beep([660],.05); }
 });
-function boothUI(after){ $('#bTake').style.display = after ? 'none' : ''; $('#bAfter').style.display = after ? '' : 'none'; }
+function boothThumb(blob){ // the last saved picture is a button to My Pictures
+  if(boothPic) URL.revokeObjectURL(boothPic); boothPic = blob ? URL.createObjectURL(blob) : '';
+  if(boothPic) $('#bAlbumImg').src = boothPic; $('#bAlbum').classList.toggle('on', !!boothPic && !boothFrozen);
+}
+$('#bAlbum').onclick = () => { if(boothBusy || boothFrozen) return; sfxTap(780); openPics('booth'); };
+function boothUI(after){ $('#bAlbum').classList.toggle('on', !!boothPic && !after);  $('#bTake').style.display = after ? 'none' : ''; $('#bAfter').style.display = after ? '' : 'none'; }
 async function boothStart(){
   boothOn = true; boothFrozen = false; boothFace = null; boothClear(); boothUI(false); drawBoothMasks();
+  album.last().then(p => boothThumb(p && new Blob([p.buf], {type:'image/jpeg'}))).catch(e => console.warn(e));
   $('#bMsg').textContent = 'Starting the camera…'; $('#bMsg').style.display = '';
   try{ await camOn(); await loadVision(); }
   catch(e){ console.warn(e); if(boothOn) $('#bMsg').textContent = 'The camera did not start. Tap Done.'; return; }
@@ -3649,7 +3806,7 @@ $('#bAgain').onclick = boothResume;
 $('#bSave').onclick = async () => {
   const shot = boothShot; if(!shot || boothSaving) return;
   boothSaving = true; let err = null;
-  try{ const blob = await shot; if(!blob) throw new Error('no picture'); await album.add(blob); }catch(e){ err = e; console.warn(e); }
+  try{ const blob = await shot; if(!blob) throw new Error('no picture'); await album.add(blob); boothThumb(blob); }catch(e){ err = e; console.warn(e); }
   if(shot!==boothShot) return;  // the child left the picture before it was saved
   if(err){ boothSaving = false; toast(err.message==='full' ? 'The album is full. Ask a grown-up to delete pictures.' : 'Not saved. Tap Save Photo again.'); return; }
   $('#bSaved').classList.add('on'); beep([784,988,1319],.1); sayVoice('Saved!');
@@ -3922,7 +4079,7 @@ function finish(){
   const g0=performance.now();
   const countUp = now => { const u=Math.min(1,(now-g0)/900); $('#resG').textContent = '+'+Math.round(gems*u).toLocaleString(); if(u<1) requestAnimationFrame(countUp); };
   requestAnimationFrame(countUp);
-  mountMouth($('#rm3')); resOn=true; const res = now => { if(!resOn || !$('#result').classList.contains('on')){ resOn=false; return; } paintMouth(prog, T, null, now, true); requestAnimationFrame(res); }; requestAnimationFrame(res);
+  resOn=true; const res = now => { if(!resOn || !$('#result').classList.contains('on')){ resOn=false; return; } paintMouth(prog, T, null, now, true); requestAnimationFrame(res); }; requestAnimationFrame(res);
   const sp = [...$('#resS').children]; sp.forEach(s=>s.classList.remove('on'));
   sp.forEach((s,i) => { if(i<stars) setTimeout(()=>{ s.classList.add('on'); beep([660+i*220],.15); }, 400+i*450); });
   if(stars>=2 || (tr && tr.reached)) setTimeout(()=>{ launchConfetti(3); sfxFanfare(); }, 650);
@@ -3936,7 +4093,10 @@ function finish(){
     : `<b>One step closer!</b><small>Step ${tr.step} of ${LV} to ${esc(PLANETS[pi].name)}</small>`}<div class="trip-steps">${bars}</div></div>`);
   if(tr && tr.reached) setTimeout(() => sfxFanfare(), 1500);
   $('#resM').style.display = got.length ? '' : 'none';
-  $('#resM').innerHTML = '<div class="sec-h" style="margin-top:0;margin-bottom:8px">New Medals Unlocked</div><div class="grid">' + got.map(([e,n])=>`<div class="medal earned"><i>${e}</i><span>${esc(n)}</span></div>`).join('') + '</div>';
+  const shown = got.length>4 ? got.slice(0,3) : got;
+  $('#resM').innerHTML = '<div class="res-med">' + shown.map(([e,n]) => `<span><i>${e}</i>${esc(n)}</span>`).join('') + (got.length>4 ? `<span><i>🏅</i>${got.length-3} more medals</span>` : '') + '</div>';
+  $('#result').classList.toggle('full', got.length>0 && dblBonus>0);
+  mountMouth($('#rm3'));  // last: it takes the space that is left
 }
 
 $('#sMagikTog').onclick = () => { const b=$('#sMagikBox'); const open=b.style.display==='none'; b.style.display=open?'':'none'; $('#sMagikTog').classList.toggle('open', open); sfxTap(680); };
