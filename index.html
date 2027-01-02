@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <!-- If you edit the main script, update its sha256 hash in this policy. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-yoJ7/GQrNYpt6Lzv2bF6y0dowkSVoGCZajV93rnttVE=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4PzJFqrHn/nFJJIn+n0oco6NFq5selsd+QzSa2TSeFk=' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1286,7 +1286,7 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
       </div>
 
       <div style="margin-top:14px"><button class="btn red" id="pReset" style="width:100%">Reset <span class="pWho"></span>'s progress</button></div>
-      <div class="ver-foot">Starbrush · Version 8.1 · Private on-device app</div>
+      <div class="ver-foot">Starbrush · Version 8.2 · Private on-device app</div>
       </div>
     </div>
   </div>
@@ -1377,11 +1377,11 @@ const OLD_IDS = {lava:'monster', dino:'jungle', fire:'cannon', note:'snow', bolt
 const TEETH_IDS = TEETH.map(t=>t[0]), CANNON_IDS = CANNONS.map(c=>c[0]);
 const MASK_META = Object.fromEntries(MASKS.map(([id,name,cost,grp,top,need]) => [id,{id,name,cost,grp,top,need}]));
 const PLANET_MASKS = {moon:'pmoon', candy:'pcandy', jungle:'pjungle', ocean:'pocean', lava:'plava', ice:'pice', crystal:'pcrystal', rainbow:'prainbow'};
-const NEED_TEXT = {
-  magik:'Turn on the Magik hall of fame in Parents', k30:'Earn the 30-day streak medal', p10:'Earn 10 three-star missions', n100:'Do 100 missions',
-  gift_moon:'Win in a bonus present on Moon Base!', gift_candy:'Win in a bonus present on Candy Comet!', gift_jungle:'Win in a bonus present on Jungle Planet!',
-  gift_ocean:'Win in a bonus present on Ocean World!', gift_lava:'Win in a bonus present on Lava Land!', gift_ice:'Win in a bonus present on Ice Planet!',
-  gift_crystal:'Win in a bonus present on Crystal Cave!', gift_rainbow:'Win in a bonus present on Rainbow Star!'
+const NEED_TEXT = {  // one line each: a second line would make the shop list smaller on small iPhones
+  magik:'Turn on Magik in Parents', k30:'Earn the 30-day streak medal', p10:'Earn 10 three-star missions', n100:'Do 100 missions',
+  gift_moon:'Win it on Moon Base!', gift_candy:'Win it on Candy Comet!', gift_jungle:'Win it on Jungle Planet!',
+  gift_ocean:'Win it on Ocean World!', gift_lava:'Win it on Lava Land!', gift_ice:'Win it on Ice Planet!',
+  gift_crystal:'Win it on Crystal Cave!', gift_rainbow:'Win it on Rainbow Star!'
 };
 const MASK_IDS = MASKS.map(m => m[0]), DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const num = (v,min,max,def) => Number.isFinite(+v) && v!==null && v!=='' ? Math.min(max, Math.max(min, +v)) : def;
