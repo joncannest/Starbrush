@@ -1,4 +1,4 @@
-const CACHE = 'starbrush-v7.8';
+const CACHE = 'starbrush-v7.10';
 const CORE = [
   './',
   './index.html',
@@ -46,6 +46,26 @@ const HEAVY = [
   './masks/chef.webp',
   './masks/viking.webp',
   './masks/supernova.webp',
+  './masks/tiara.webp',
+  './masks/rose.webp',
+  './masks/butterfly.webp',
+  './masks/mermaid.webp',
+  './masks/pmoon.webp',
+  './masks/pcandy.webp',
+  './masks/pjungle.webp',
+  './masks/pocean.webp',
+  './masks/plava.webp',
+  './masks/pice.webp',
+  './masks/pcrystal.webp',
+  './masks/prainbow.webp',
+  './monsters/moon.webp',
+  './monsters/candy.webp',
+  './monsters/jungle.webp',
+  './monsters/ocean.webp',
+  './monsters/lava.webp',
+  './monsters/ice.webp',
+  './monsters/crystal.webp',
+  './monsters/rainbow.webp',
 ];
 
 self.addEventListener('install', e => {

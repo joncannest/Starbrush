@@ -374,21 +374,26 @@ h2{font-size:20px;line-height:1.15;margin:14px 0 6px;letter-spacing:-.01em}
 .top{
   position:absolute;left:0;right:0;top:0;
   padding:calc(var(--sat) + 10px) 14px 0;
-  display:flex;align-items:center;gap:8px;z-index:4;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:4;
 }
-.sec-dots{
-  flex:1;display:flex;align-items:center;justify-content:center;gap:3px;
-  background:rgba(8,14,44,.68);border:1px solid rgba(255,255,255,.18);
-  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-  border-radius:999px;padding:9px 11px;max-width:240px;margin:0 auto;
+.gem-pill{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  margin:0 auto;
+  background:rgba(8,14,44,.76);border:1.5px solid rgba(255,106,181,.48);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-radius:999px;padding:6px 16px 6px 12px;
+  box-shadow:0 6px 16px rgba(0,0,0,.38),0 0 14px rgba(255,106,181,.18);
+  transition:transform .18s var(--spring),border-color .22s,box-shadow .22s;
 }
-.sec-dots i{
-  flex:1;height:10px;border-radius:99px;background:rgba(255,255,255,.2);
-  transition:background .25s,transform .25s,box-shadow .25s;
+.gem-pill.pop{
+  transform:scale(1.13);border-color:rgba(255,212,71,.85);
+  box-shadow:0 6px 20px rgba(0,0,0,.42),0 0 20px rgba(255,130,200,.5);
 }
-.sec-dots i.cur{background:var(--cyan);box-shadow:0 0 8px var(--cyan);transform:scaleY(1.35)}
-.sec-dots i.mid{background:rgba(255,255,255,.78)}
-.sec-dots i.ok{background:var(--gold);box-shadow:0 0 6px rgba(255,208,67,.7)}
+.gem-ic{width:26px;height:26px;flex-shrink:0;filter:drop-shadow(0 2px 6px rgba(255,70,160,.55))}
+.gem-txt{
+  font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;
+  line-height:1;color:#ffd8ec;text-shadow:0 2px 8px rgba(0,0,0,.45);
+}
 .timer-pill{
   display:inline-flex;align-items:center;gap:6px;
   background:rgba(8,14,44,.76);border:1.5px solid rgba(140,210,255,.32);
@@ -702,9 +707,20 @@ h2{font-size:20px;line-height:1.15;margin:14px 0 6px;letter-spacing:-.01em}
 .brow .btn,.brow .big{min-height:68px;font-size:22px;border-radius:22px}
 
 /* BONUS: three presents after a mission */
-.gift-body{flex:1;width:100%;max-width:480px;margin:0 auto;padding:10px 16px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
-.gift-win{height:96px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:76px;font-weight:900;line-height:1;color:#ffea75;text-shadow:0 5px 0 #7a3b00,0 12px 26px rgba(0,0,0,.6)}
+.gift-body{flex:1;width:100%;max-width:480px;margin:0 auto;padding:10px 16px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.gift-sub{margin:-8px 0 0;min-height:24px;padding:4px 14px;border-radius:99px;font-size:15px;font-weight:800;color:#ffe694;background:rgba(255,212,71,.14);border:1px solid rgba(255,212,71,.35);text-align:center;opacity:0;transition:opacity .25s}
+.gift-sub.on{opacity:1}
+.gift-win{min-height:112px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:76px;font-weight:900;line-height:1;color:#ffea75;text-shadow:0 5px 0 #7a3b00,0 12px 26px rgba(0,0,0,.6)}
 .gift-win.on{animation:eqPop .4s var(--spring)}
+.gift-win.mask-win{flex-direction:column;gap:8px;font-size:24px;text-shadow:0 3px 12px rgba(0,0,0,.55)}
+.gift-mask-card{display:flex;align-items:center;gap:14px;padding:10px 16px;border-radius:22px;background:linear-gradient(135deg,rgba(255,216,90,.24),rgba(176,105,255,.26));border:2px solid rgba(255,224,110,.7);box-shadow:0 10px 28px rgba(0,0,0,.45),0 0 24px rgba(255,212,71,.32)}
+.gift-mask-card img{width:86px;height:86px;border-radius:18px;background:rgba(10,16,52,.65);object-fit:contain;flex-shrink:0;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+.gift-mask-info{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left}
+.gift-mask-info b{font-size:22px;line-height:1.1;color:#fff}
+.gift-mask-info small{font-size:13px;font-weight:800;color:#ffe694;letter-spacing:.02em;text-transform:uppercase}
+.gift-wear{padding:7px 14px;border-radius:14px;font-size:15px;font-weight:900;color:#2c1500;background:linear-gradient(180deg,#ffe87c,#ffb938);box-shadow:0 3px 0 #995800;transition:transform .14s var(--spring)}
+.gift-wear:active{transform:scale(.94)}
+.gift-wear.on{color:#0b2a1b;background:linear-gradient(180deg,#7effc0,#36d68c);box-shadow:0 3px 0 #116b40}
 .gifts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%}
 .gift{padding:26px 0 6px;transition:transform .3s var(--spring),opacity .3s}
 .gift svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 10px 14px rgba(0,0,0,.4));animation:giftWig 2.4s ease-in-out infinite}
@@ -977,7 +993,10 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
   <div class="m3" id="m3"></div>
   <div class="top">
     <button class="back" id="quit" aria-label="Stop"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button>
-    <div class="sec-dots" id="secDots" aria-hidden="true"></div>
+    <div class="gem-pill" id="brushGems" aria-live="polite" aria-label="Gems earned">
+      <svg class="gem-ic" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6,3 18,3 22,9 12,21 2,9" fill="#ff6ab5"/><polygon points="6,3 18,3 15,9 9,9" fill="#ffb8df"/><polygon points="12,21 9,9 15,9" fill="#ff3e98"/></svg>
+      <span class="gem-txt" id="brushGemN">+0</span>
+    </div>
     <div class="timer-pill" id="timerPill">
       <svg class="timer-ring" viewBox="0 0 32 32"><circle class="tr-bg" cx="16" cy="16" r="13"/><circle class="tr-fg" id="clockArc" cx="16" cy="16" r="13" stroke-dasharray="81.68" stroke-dashoffset="0"/></svg>
       <span class="timer-txt" id="clock">2:00</span>
@@ -1064,6 +1083,7 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
   </header>
   <div class="gift-body">
     <h1 id="giftT" style="font-size:34px">Pick a present!</h1>
+    <p class="gift-sub" id="giftSub" aria-live="polite"></p>
     <div class="gift-win" id="giftWin" aria-live="polite"></div>
     <div class="gifts" id="gifts"></div>
     <div class="res-actions gift-next" id="giftNext">
@@ -1312,8 +1332,10 @@ const MASKS = [
  ['cat','Moon cat',400,'Animals',1.15], ['bunny','Space bunny',800,'Animals',1.5], ['bear','Star bear',1100,'Animals',1.1], ['shark','Space shark',1500,'Animals',1.35],
  ['owl','Night owl',1600,'Animals',.85], ['fox','Rocket fox',2200,'Animals',1.2], ['dino','Dino spikes',3000,'Animals',1.2], ['dragon','Star dragon',4500,'Animals',1.35],
  ['visor','Robot visor',900,'Robots',.85], ['scope','Paste Scope',0,'Robots',1.25], ['cyber','Laser goggles',2500,'Robots',.85], ['mech','Mecha headphones',3200,'Robots',1.3], ['robot','Robot head',5000,'Robots',1.35],
- ['crown','Star crown',350,'Royal and magic',1.25], ['fairy','Crystal fairy',2600,'Royal and magic',1.3], ['knight','Star knight',3800,'Royal and magic',1.4], ['wizard','Star wizard hat',6000,'Royal and magic',1.7], ['unicorn','Unicorn horn',8000,'Royal and magic',1.55],
+ ['crown','Star crown',350,'Royal and magic',1.25], ['tiara','Diamond tiara',700,'Royal and magic',1.25], ['butterfly','Butterfly princess',1500,'Royal and magic',1.52], ['mermaid','Mermaid princess',2200,'Royal and magic',1.28], ['fairy','Crystal fairy',2600,'Royal and magic',1.3], ['rose','Rose princess',3400,'Royal and magic',1.25], ['knight','Star knight',3800,'Royal and magic',1.4], ['wizard','Star wizard hat',6000,'Royal and magic',1.7], ['unicorn','Unicorn horn',8000,'Royal and magic',1.55],
  ['party','Party hat',200,'Silly',1.55], ['football','Football helmet',0,'Silly',1.15], ['shades','Star shades',650,'Silly',.8], ['chef','Space chef',950,'Silly',1.55], ['pirate','Space pirate',1800,'Silly',.85], ['viking','Star viking',2000,'Silly',1.3],
+ ['pmoon','Moon crescent',0,'Planet prizes',1.32,'gift_moon'], ['pcandy','Candy crown',0,'Planet prizes',1.36,'gift_candy'], ['pjungle','Jungle crown',0,'Planet prizes',1.32,'gift_jungle'], ['pocean','Coral crown',0,'Planet prizes',1.30,'gift_ocean'],
+ ['plava','Volcano crown',0,'Planet prizes',1.32,'gift_lava'], ['pice','Snowflake crown',0,'Planet prizes',1.36,'gift_ice'], ['pcrystal','Amethyst crown',0,'Planet prizes',1.36,'gift_crystal'], ['prainbow','Rainbow halo',0,'Planet prizes',1.42,'gift_rainbow'],
  ['legend','Hall of fame laurels',0,'Rare',1.2,'magik'], ['golden','Golden helmet',0,'Rare',1.25,'k30'], ['galaxy','Galaxy crown',0,'Rare',1.35,'p10'], ['phoenix','Phoenix wings',0,'Rare',1.05,'n100'],
 ];
 // [id, name, gems, dark color, clean color, gold color, gum color, metal, roughness, shape, extras]
@@ -1354,7 +1376,13 @@ const CANNONS = [
 const OLD_IDS = {lava:'monster', dino:'jungle', fire:'cannon', note:'snow', bolt:'laser'}; // items from version 5
 const TEETH_IDS = TEETH.map(t=>t[0]), CANNON_IDS = CANNONS.map(c=>c[0]);
 const MASK_META = Object.fromEntries(MASKS.map(([id,name,cost,grp,top,need]) => [id,{id,name,cost,grp,top,need}]));
-const NEED_TEXT = {magik:'Turn on the Magik hall of fame in Parents', k30:'Earn the 30-day streak medal', p10:'Earn 10 three-star missions', n100:'Do 100 missions'};
+const PLANET_MASKS = {moon:'pmoon', candy:'pcandy', jungle:'pjungle', ocean:'pocean', lava:'plava', ice:'pice', crystal:'pcrystal', rainbow:'prainbow'};
+const NEED_TEXT = {
+  magik:'Turn on the Magik hall of fame in Parents', k30:'Earn the 30-day streak medal', p10:'Earn 10 three-star missions', n100:'Do 100 missions',
+  gift_moon:'Win in a bonus present on Moon Base!', gift_candy:'Win in a bonus present on Candy Comet!', gift_jungle:'Win in a bonus present on Jungle Planet!',
+  gift_ocean:'Win in a bonus present on Ocean World!', gift_lava:'Win in a bonus present on Lava Land!', gift_ice:'Win in a bonus present on Ice Planet!',
+  gift_crystal:'Win in a bonus present on Crystal Cave!', gift_rainbow:'Win in a bonus present on Rainbow Star!'
+};
 const MASK_IDS = MASKS.map(m => m[0]), DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const num = (v,min,max,def) => Number.isFinite(+v) && v!==null && v!=='' ? Math.min(max, Math.max(min, +v)) : def;
 function swatch(h,s,v){ const l=v*(1-s/2), sl=(l===0||l===1)?0:(v-l)/Math.min(l,1-l); return `hsl(${Math.round(h)} ${Math.round(sl*100)}% ${Math.round(l*100)}%)`; }
@@ -1396,7 +1424,7 @@ try{ const v2 = localStorage.getItem(KEY2); ROOT = v2 ? cleanRoot(JSON.parse(v2)
 S = ROOT.kids[ROOT.cur];
 const save = () => { try{ localStorage.setItem(KEY2, JSON.stringify(ROOT)); }catch(e){} };
 function useKid(i){ ROOT.cur = i; S = ROOT.kids[i]; buildModels(); save(); refresh(); }
-const owns = id => { const m=MASK_META[id]; if(!m) return false; return m.need ? (m.need==='magik' ? S.magik : !!S.earned[m.need]) : S.owned.includes(id); };
+const owns = id => { const m=MASK_META[id]; if(!m) return false; if(m.need && m.need.startsWith('gift_')) return S.owned.includes(id); return m.need ? (m.need==='magik' ? S.magik : !!S.earned[m.need]) : S.owned.includes(id); };
 const day = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const yday = () => { const d=new Date(); d.setDate(d.getDate()-1); return day(d); };
 const liveStreak = () => (S.lastDay===day()||S.lastDay===yday()) ? S.streak : 0;
@@ -1578,7 +1606,8 @@ function drawShop(){
   const list = groups.flatMap(grp => grp ? ids.filter(id => MASK_META[id].grp===grp) : ids);
   fillPages('#shopPg', list.map(id => {
     const own = sl.own(id), on = sl.get()===id, need = sl.need(id);
-    const lab = on ? '✓ On' : own ? 'Yours' : need ? `${ICO_LOCK} Rare` : `${ICO_GEM} ${sl.cost(id).toLocaleString()}`;
+    const isPrize = need && need.startsWith('gift_');
+    const lab = on ? '✓ On' : own ? 'Yours' : isPrize ? `${ICO_LOCK} Prize` : need ? `${ICO_LOCK} Rare` : `${ICO_GEM} ${sl.cost(id).toLocaleString()}`;
     return `<button class="mk${sel===id?' sel':''}${on?' worn':own?' owned':' lock'}" data-item="${id}"><img src="${sl.pic(id)}" alt=""><span>${esc(sl.name(id))}</span><small>${lab}</small></button>`;
   }), {rowH:114, key:shopKind, at:list.indexOf(sel)});
   const own = sl.own(sel), need = sl.need(sel), cost = sl.cost(sel), b = $('#mBuy');
@@ -1586,7 +1615,7 @@ function drawShop(){
   b.disabled = false; b.classList.toggle('pulse', !own && !need && S.gems >= cost);
   if(sl.get()===sel){ b.textContent = '✓ Using it'; b.disabled = true; $('#mSub').textContent = ''; }
   else if(own){ b.textContent = 'Use it'; $('#mSub').textContent = ''; }
-  else if(need){ b.innerHTML = `${ICO_LOCK} Rare`; b.disabled = true; $('#mSub').textContent = NEED_TEXT[need]; }
+  else if(need){ b.innerHTML = need.startsWith('gift_') ? '🎁 Planet Prize' : `${ICO_LOCK} Rare`; b.disabled = true; $('#mSub').textContent = NEED_TEXT[need]; }
   else if(S.gems >= cost){ b.innerHTML = buySure ? 'Tap again to buy!' : `Buy ${ICO_GEM} ${cost.toLocaleString()}`; $('#mSub').textContent = ''; }
   else { b.innerHTML = `${ICO_GEM} ${cost.toLocaleString()}`; b.disabled = true; $('#mSub').textContent = `Need ${(cost-S.gems).toLocaleString()} more gems`; }
   if(shopKind!=='mask') pImg.src = sl.pic(sel);
@@ -2145,16 +2174,18 @@ function buildMouth(){
   tongue.scale.set(1.02, .22, 1.25); tongue.position.set(0, -.58, -.68); arches.l.add(tongue);
   Object.values(zoneInfo).forEach(zi => { zi.c.divideScalar(zi.k); zi.n.normalize(); });
   arches.u.position.y=.42; arches.u.rotation.x=-.24; arches.l.position.y=-.36; arches.l.rotation.x=.14;
-  // a cute space sugar-bug floats over each section until it is clean
+  // an animated 2.5D cavity monster floats & hops over each section until it is clean
   const holes = {};
-  SECS.forEach(id => {
+  SECS.forEach((id, idx) => {
     const zi = zoneInfo[id.slice(0,2)], up = id[0]==='u';
     const p = zi.c.clone();
-    if(id[3]==='o') p.addScaledVector(zi.n, .55);
-    else if(id[3]==='i') p.addScaledVector(zi.n, -.6);
-    else p.y += up ? -.55 : .55;
+    if(id[3]==='o') p.addScaledVector(zi.n, .58);
+    else if(id[3]==='i') p.addScaledVector(zi.n, -.62);
+    else p.y += up ? -.58 : .58;
     const s = new THREE.Sprite(new THREE.SpriteMaterial({map:holeTex, transparent:true, depthWrite:false}));
-    s.position.copy(p); s.scale.setScalar(.55); arches[id[0]].add(s); holes[id]={s, p};
+    s.position.copy(p); s.scale.setScalar(.62); arches[id[0]].add(s);
+    const tg = new THREE.Vector3(zi.n.z, 0, -zi.n.x).normalize();
+    holes[id]={s, p, n:zi.n.clone(), tg, ph: idx * 1.37, hit: 0};
   });
   // bright pulsing cosmic target reticle + animated guide toothbrush
   const ringTex = spriteTex((g,s) => { const c=s/2;
@@ -2434,7 +2465,28 @@ function paintMouth(prog, T, focus, now, idle, shoot=false){
     m.emissive.setRGB(e, e*.78, e*.3);
     if(id===focus && f<1 && !idle){ const p=.35+.35*Math.sin(t*3); m.emissive.r+=p*.3; m.emissive.g+=p*.9; m.emissive.b+=p*1.2; }
     const h = holes[id]; const vis = f<1; h.s.visible = vis;
-    if(vis){ h.s.scale.setScalar(id===focus ? (.3+.52*(1-f))*(1+.1*Math.sin(t*5.5)) : .2+.14*(1-f)); h.s.material.opacity = id===focus ? 1 : .82; h.s.material.rotation = Math.sin(t*3.2+id.length)*.18; }
+    h.hit = Math.max(0, (h.hit||0) - dt * 5.2);
+    if(vis){
+      const act = id===focus && !idle, ph = h.ph || 0;
+      const base = act ? (.46 + .56*(1-f)) : (.30 + .18*(1-f));
+      const spd = act ? (shoot ? 8.2 : 4.2) : 2.3;
+      const hop = Math.abs(Math.sin(t*spd + ph));
+      const breath = Math.sin(t*(act?5.4:3.1) + ph);
+      const hitJig = h.hit > 0 ? Math.sin(t*42 + ph) * .06 * h.hit : 0;
+      // 2.5D squash-and-stretch breathing + bouncy hop + hit wobble
+      const stretch = (act ? .11 : .065) * (hop - .45) + .05 * breath + (h.hit ? .14 * Math.sin(t*36) * h.hit : 0);
+      h.s.scale.set(base * (1 - stretch), base * (1 + stretch), 1);
+      // Lively floating/hopping displacement around its tooth anchor
+      const lift = (act ? .10 : .045) * hop + (h.hit ? .04 * h.hit : 0);
+      const sway = (act ? .075 : .03) * Math.sin(t*(act?2.4:1.5) + ph) + hitJig;
+      h.s.position.copy(h.p).addScaledVector(h.tg, sway);
+      h.s.position.y += (id[0]==='u' ? -1 : 1) * (lift * (id[3]==='c' ? 1 : .85)) + (id[3]==='c' ? 0 : lift*.4);
+      h.s.material.rotation = Math.sin(t*(act?4.4:2.5) + ph) * (act ? .20 : .12) + hitJig * 2.2;
+      h.s.material.opacity = act ? 1 : .88;
+      // Subtle bright flash recoil when zapped by the star cannon!
+      const fl = h.hit * .55;
+      h.s.material.color.setRGB(1 + fl, 1 + fl*.85, 1 + fl*.85);
+    }
     if(f>=1 && !M3.done[id]){ M3.done[id]=true; burst(h.s.getWorldPosition(new THREE.Vector3())); if(!idle){ sfxSectionDone(); popPraise(); } }
     if(f<1) M3.done[id]=false;
   });
@@ -2469,8 +2521,8 @@ function paintMouth(prog, T, focus, now, idle, shoot=false){
   if(!M3.cSet){ cannon.position.copy(want); M3.cSet=true; } else cannon.position.lerp(want, 1-Math.exp(-dt*3.5));
   cannon.scale.setScalar(.62);
   if(tgtOn){
-    const tw = holes[focus].s.getWorldPosition(new THREE.Vector3()), f=Math.min(1,(prog[focus]||0)/T);
-    ring.position.copy(tw); ring.scale.setScalar(1.35*(1+.1*Math.sin(t*3))); ring.material.rotation = t*.7;
+    const tw = M3.arches[focus[0]].localToWorld(holes[focus].p.clone()), f=Math.min(1,(prog[focus]||0)/T);
+    ring.position.copy(tw); ring.scale.setScalar(1.38*(1+.09*Math.sin(t*3))); ring.material.rotation = t*.7;
     ring.material.color.set(f>=1 ? 0xffd040 : 0x7fe8ff);
     if(guideBrush){
       const zi=zoneInfo[focus.slice(0,2)], tg=new THREE.Vector3(zi.n.z,0,-zi.n.x);
@@ -2493,6 +2545,7 @@ function paintMouth(prog, T, focus, now, idle, shoot=false){
     b.s.position.lerpVectors(b.from,b.to,u); b.s.position.y += Math.sin(u*Math.PI)*SHOT[8];
     if(u<1) return true;
     M3.scene.remove(b.s); stick(b.id, Math.min(1,(prog[b.id]||0)/T), b.to);
+    if(M3.holes[b.id]) M3.holes[b.id].hit = 1;
     b.n = (M3.nHit = (M3.nHit||0)+1);
     if(M3.nShot % 3 === 0) sfxPop(.9+Math.random()*.4);
     if(SHOT[6]>=.2 || b.n%2===0) for(let i=0;i<2;i++){ const p=new THREE.Sprite(new THREE.SpriteMaterial({map:M3.starTex, transparent:true, depthWrite:false})); p.position.copy(b.to); p.scale.setScalar(.16); M3.scene.add(p);
@@ -2628,11 +2681,13 @@ function slowWatch(now){
   tooFast = tooFast ? fastT > .2 : fastT > 1;
   if(tooFast && now-fastSaid > 7000){ fastSaid = now; sayVoice('Slow down! Nice gentle circles.'); }
 }
+let lastLiveGems = 0, gemPopT = 0;
 async function begin(){
   const myId = ++runId;
   const len = totalLen = mode==='teach' ? SECS.length*3.5 : S.set.len;
   WIN = len/SECS.length; T = WIN*(mode==='guided' ? (S.set.credit==='always' ? .7 : S.set.credit==='motion' ? .55 : .6) : .6); lastSec=null; left = len; teachBuf=[]; featNow=null; secNow=null; zsc={}; handAt=0; prog={}; SECS.forEach(id => prog[id]=0); zoneNow=null; hist=[]; lastMover=''; prevGrayAt=0; prevFaceN=null; lastFace=null; lastActive=0; doneAt=0; face=null; headPt=null; axis=null; dbg={}; faceGraceAt=0; arSparks=[]; lastSayKey='';
-  const sd=$('#secDots'); sd.style.display = mode==='test' ? 'none' : 'flex'; sd.innerHTML = SECS.map(()=>'<i></i>').join('');
+  lastLiveGems = 0; clearTimeout(gemPopT);
+  const bg=$('#brushGems'); bg.style.display = (mode==='test'||mode==='teach') ? 'none' : 'inline-flex'; bg.classList.remove('pop'); $('#brushGemN').textContent = '+0';
   $('#timerPill').classList.remove('urgent'); $('#clockArc').style.strokeDashoffset = '0'; $('#camGlow').classList.remove('on');
   $('#load').classList.remove('on'); resize(); mountMouth($('#m3')); if(M3.ok){ resetStars(); setTheme(trip().p); equipMouth(); } applyGfx(gfxStart()); frameN=0; frameAvg=16; lastFrame=0; prevDet=false; musKey = Math.pow(2, PLANETS[trip().p].key/12);
   try{ wake = await navigator.wakeLock?.request('screen'); }catch(e){}
@@ -3089,12 +3144,16 @@ function draw(now, active, cur){
   const frac = mode==='test' ? 1 : Math.max(0, Math.min(1, left/Math.max(1,totalLen)));
   $('#clockArc').style.strokeDashoffset = String((81.68*(1-frac)).toFixed(1));
   $('#timerPill').classList.toggle('urgent', !!lastTick && mode!=='test' && s>0 && s<=10);
-  const dotEls = $('#secDots').children;
-  if(dotEls.length === SECS.length){
-    SECS.forEach((id, idx) => {
-      const f = (prog[id]||0)/T, el = dotEls[idx];
-      el.className = f>=1 ? 'ok' : (id===(cur||tgt) && lastTick) ? 'cur' : f>=.45 ? 'mid' : '';
-    });
+  if(mode!=='test' && mode!=='teach'){
+    const cov = SECS.reduce((a,id)=>a+Math.min(prog[id]||0,T),0)/(SECS.length*T);
+    const stNow = cov>=.95?3:cov>=.7?2:cov>=.4?1:0;
+    const gNow = Math.round(cov*S.set.len*1.2) + stNow*20;
+    if(gNow !== lastLiveGems){
+      lastLiveGems = gNow;
+      $('#brushGemN').textContent = '+' + gNow;
+      const gp = $('#brushGems'); gp.classList.add('pop');
+      clearTimeout(gemPopT); gemPopT = setTimeout(() => gp.classList.remove('pop'), 180);
+    }
   }
   const testSec = mode==='test' && zoneNow ? (secNow || ZSURF(zoneNow).map(x=>zoneNow+'-'+x)[0]) : null;
   paintMouth(prog, T, cur || tgt || testSec, now, false, !!cur && !tooFast);
@@ -3244,6 +3303,18 @@ const MASK_ART = {
       circ(g,x,y,.105); g.fillStyle=`rgba(255,60,90,${.45+.15*Math.sin(t*6)})`; g.fill(); g.fillStyle='rgba(255,255,255,.7)'; ell(g,x-.04,y-.04,.035,.02,-.6); g.fill(); });
     g.fillStyle='#ff3c5a'; [-1,1].forEach(sd => { g.globalAlpha=.5+.5*Math.sin(t*8+sd); sparkle(g,sd*.42,-.12,.04); }); g.globalAlpha=1; },
   crown(g,t){ crownArt(g,t,['#fff1a8','#ffc93c','#d79a1c'],['#ff5fa2','#39d0ff']); },
+  tiara(g,t){ crownArt(g,t,['#fff7fc','#e8d6ff','#c5b4df'],['#ff6fae','#ffffff']); },
+  rose(g,t){ crownArt(g,t,['#ffe8b0','#ffae6e','#d97c4a'],['#ff4e8a','#ff85b3']); },
+  butterfly(g,t){ crownArt(g,t,['#f4d0ff','#c285ff','#8f5be8'],['#ff6eb4','#5ce8ff']); },
+  mermaid(g,t){ crownArt(g,t,['#d4fff8','#70e6e0','#3bb2c2'],['#ff88c0','#ffe28a']); },
+  pmoon(g,t){ crownArt(g,t,['#f4f6ff','#b7c2e8','#52629a'],['#ffd45e','#39b8ff']); },
+  pcandy(g,t){ crownArt(g,t,['#ffd6ec','#ff7db8','#d94589'],['#43dcff','#ffe14d']); },
+  pjungle(g,t){ crownArt(g,t,['#c8ffb0','#46c968','#1e7a45'],['#ffe14d','#ff9f38']); },
+  pocean(g,t){ crownArt(g,t,['#c8f6ff','#39b8ff','#1446a8'],['#ff7c5c','#ffe14d']); },
+  plava(g,t){ crownArt(g,t,['#ffd88a','#ff6a2a','#5e1a10'],['#ffae22','#fff066']); },
+  pice(g,t){ crownArt(g,t,['#ffffff','#bfe8ff','#6aa8d8'],['#e0f8ff','#7fe8ff']); },
+  pcrystal(g,t){ crownArt(g,t,['#f0d8ff','#a86bff','#4a1e9e'],['#7fe8ff','#ff8ad4']); },
+  prainbow(g,t){ crownArt(g,t,['#fff6c2','#ffc93c','#ff5fa2'],['#39d0ff','#4be39b']); },
   galaxy(g,t,L){ if(L==='back'){ for(let i=0;i<8;i++){ const a=t*.9+i*TAU/8; g.fillStyle=`hsl(${200+i*20} 100% 75%)`; g.globalAlpha=.6+.4*Math.sin(t*3+i); star5(g,Math.cos(a)*.55,-.72+Math.sin(a)*.14,.035); } g.globalAlpha=1; return; }
     crownArt(g,t,['#e3c6ff','#8a5cff','#2b1a7a'],['#39d0ff','#ffc93c','#ff5fa2']); },
   wizard(g,t,L){ if(L!=='front') return; const tip=[.28+Math.sin(t*1.5)*.04,-1.58];
@@ -3521,6 +3592,79 @@ const MASK_25D = {
     if(L!=='front') return;
     [[-.36,-1.08],[0,-1.18],[.36,-1.08],[-.18,-.84],[.18,-.84]].forEach(([x,y],i)=>{
       g.fillStyle=`rgba(255,252,215,${.35+.65*Math.sin(t*4.2+i*1.4)})`; sparkle(g,x,y,.058); });
+  }},
+  tiara:    {x:0, y:-.78, s:1.28, d:.062, fx(g,t,L){
+    if(L!=='front') return;
+    [[0,-.84,.082],[-.34,-.96,.056],[.34,-.96,.056],[0,-1.14,.068],[-.48,-.80,.048],[.48,-.80,.048]].forEach(([x,y,sz],i)=>{
+      g.fillStyle=i===0?`rgba(255,195,230,${.45+.55*Math.sin(t*4.8)})`:`rgba(255,255,255,${.35+.65*Math.sin(t*4.2+i*1.5)})`; sparkle(g,x,y,sz); });
+  }},
+  rose:     {x:0, y:-.78, s:1.28, d:.062, fx(g,t,L){
+    if(L!=='front') return;
+    for(let i=0;i<5;i++){ const u=(t*.45+i/5)%1, sd=i%2?1:-1;
+      g.fillStyle=i%2?`rgba(255,165,210,${(1-u)*.9})`:`rgba(255,238,175,${(1-u)*.95})`;
+      sparkle(g,sd*(.22+i*.09+Math.sin(t*2.4+i)*.05),-.72-u*.52,.054*(1-u*.3)); }
+    g.fillStyle=`rgba(255,245,210,${.45+.55*Math.sin(t*4.5)})`; sparkle(g,0,-1.12,.07);
+  }},
+  butterfly:{x:0, y:-.44, s:1.96, d:.065, fx(g,t,L){
+    if(L!=='front') return;
+    for(let i=0;i<6;i++){ const u=(t*.48+i/6)%1, sd=i%2?1:-1;
+      g.fillStyle=['rgba(255,155,220,','rgba(170,240,255,','rgba(255,225,145,'][i%3]+`${(1-u)*.95})`;
+      sparkle(g,sd*(.36+u*.42+Math.sin(t*3+i)*.06),-.78-u*.56,.06*(1-u*.3)); }
+    [[-.52,-.92],[0,-1.28],[.52,-.92]].forEach(([x,y],i)=>{
+      g.fillStyle=`rgba(255,252,230,${.4+.6*Math.sin(t*4.6+i*2)})`; sparkle(g,x,y,.062); });
+  }},
+  mermaid:  {x:0, y:-.80, s:1.30, d:.062, fx(g,t,L){
+    if(L!=='front') return;
+    for(let i=0;i<5;i++){ const u=(t*.52+i/5)%1, sd=i%2?1:-1, bx=sd*(.24+i*.08+Math.sin(t*2.3+i)*.05), by=-.62-u*.68, r=.028+.018*Math.sin(u*Math.PI);
+      g.save(); g.globalAlpha=(1-u)*.85; g.fillStyle='rgba(175,250,255,.55)'; circ(g,bx,by,r); g.fill(); g.strokeStyle='#ffffff'; g.lineWidth=.009; g.stroke(); g.restore(); }
+    [[0,-1.14],[-.36,-.92],[.36,-.92]].forEach(([x,y],i)=>{
+      g.fillStyle=`rgba(255,230,250,${.4+.6*Math.sin(t*4.2+i*1.8)})`; sparkle(g,x,y,.062); });
+  }},
+  pmoon:    {x:0, y:-.80, s:1.28, d:.065, fx(g,t,L){
+    if(L!=='front') return;
+    g.fillStyle=`rgba(255,244,170,${.5+.5*Math.sin(t*4.4)})`; sparkle(g,0,-.96,.085);
+    [[-.44,-.96],[.44,-.96],[-.22,-1.22],[.22,-1.22]].forEach(([x,y],i)=>{
+      g.fillStyle=`rgba(205,232,255,${.35+.65*Math.sin(t*3.8+i*1.7)})`; sparkle(g,x,y,.056); });
+  }},
+  pcandy:   {x:0, y:-.84, s:1.24, d:.065, fx(g,t,L){
+    if(L!=='front') return;
+    [[-.44,-1.22,'#7fefff'],[.44,-1.22,'#7fefff'],[0,-1.28,'#ffe680'],[-.24,-.92,'#ff9ad0'],[.24,-.92,'#ff9ad0']].forEach(([x,y,c],i)=>{
+      g.save(); g.globalAlpha=.4+.6*Math.sin(t*4.5+i*1.4); g.fillStyle=c; sparkle(g,x,y,.064); g.restore(); });
+  }},
+  pjungle:  {x:0, y:-.80, s:1.28, d:.065, fx(g,t,L){
+    if(L!=='front') return;
+    for(let i=0;i<5;i++){ const a=t*1.2+i*1.3, x=Math.sin(a+i)*.58, y=-.95+Math.cos(a*1.4+i)*.26;
+      const al=.45+.55*Math.sin(t*5+i*2); g.fillStyle=`rgba(255,240,120,${al*.35})`; circ(g,x,y,.07); g.fill();
+      g.fillStyle=`rgba(255,252,185,${al})`; circ(g,x,y,.028); g.fill(); }
+  }},
+  pocean:   {x:0, y:-.80, s:1.30, d:.062, fx(g,t,L){
+    if(L!=='front') return;
+    for(let i=0;i<5;i++){ const u=(t*.55+i/5)%1, sd=i%2?1:-1, bx=sd*(.30+i*.07+Math.sin(t*2.4+i)*.05), by=-.64-u*.66, r=.026+.018*Math.sin(u*Math.PI);
+      g.save(); g.globalAlpha=(1-u)*.85; g.fillStyle='rgba(155,240,255,.5)'; circ(g,bx,by,r); g.fill(); g.strokeStyle='#e2fcff'; g.lineWidth=.009; g.stroke(); g.restore(); }
+    g.fillStyle=`rgba(255,242,165,${.45+.55*Math.sin(t*4.6)})`; sparkle(g,0,-1.18,.075);
+  }},
+  plava:    {x:0, y:-.82, s:1.26, d:.065, fx(g,t,L){
+    if(L!=='front') return;
+    for(let i=0;i<6;i++){ const u=(t*.72+i/6)%1, x=-.42+i*.17+Math.sin(t*3.2+i)*.05, y=-.88-u*.58;
+      g.fillStyle=`rgba(255,${175+Math.round((1-u)*75)},70,${(1-u)*.95})`; sparkle(g,x,y,.056*(1-u*.3)); }
+    g.fillStyle=`rgba(255,235,140,${.45+.55*Math.sin(t*5)})`; sparkle(g,0,-.82,.072);
+  }},
+  pice:     {x:0, y:-.82, s:1.32, d:.065, fx(g,t,L){
+    if(L!=='front') return;
+    for(let i=0;i<6;i++){ const u=(t*.42+i/6)%1, x=-.54+i*.22+Math.sin(t*2+i)*.06, y=-1.32+u*.72;
+      g.fillStyle=`rgba(220,248,255,${(1-u)*.92})`; sparkle(g,x,y,.058*(1-u*.25)); }
+    g.fillStyle=`rgba(255,255,255,${.5+.5*Math.sin(t*4.6)})`; sparkle(g,0,-1.04,.082);
+  }},
+  pcrystal: {x:0, y:-.82, s:1.32, d:.065, fx(g,t,L){
+    if(L!=='front') return;
+    [[0,-1.28,'#a8f4ff'],[-.38,-1.08,'#e5b8ff'],[.38,-1.08,'#e5b8ff'],[-.18,-.96,'#ffffff'],[.18,-.96,'#ffffff']].forEach(([x,y,c],i)=>{
+      g.save(); g.globalAlpha=.38+.62*Math.sin(t*4.6+i*1.5); g.fillStyle=c; sparkle(g,x,y,i===0?.082:.058); g.restore(); });
+  }},
+  prainbow: {x:0, y:-.86, s:1.54, d:.065, bob:.024, fx(g,t,L){
+    if(L!=='front') return;
+    g.fillStyle=`rgba(255,248,175,${.5+.5*Math.sin(t*4.8)})`; sparkle(g,0,-1.36,.085);
+    for(let i=0;i<6;i++){ const a=-Math.PI*.88+i*(Math.PI*.76/5), r=.78+.06*Math.sin(t*3.6+i);
+      g.fillStyle=`hsl(${i*55} 100% 76%)`; g.save(); g.globalAlpha=.45+.55*Math.sin(t*4.4+i*1.3); sparkle(g,Math.cos(a)*r,-.74+Math.sin(a)*r,.054); g.restore(); }
   }},
   galaxy:   {x:0, y:-.86, s:1.24, d:.065, fx(g,t,L){
     const cy=-.88, rx=.74, ry=.16;
@@ -3888,26 +4032,77 @@ $('#bSave').onclick = async () => {
   setTimeout(() => { if(shot===boothShot) boothResume(); }, 1400);  // back to the live camera
 };
 
-/* ---------- bonus after a mission: three presents, pick one, 5 to 50 gems ---------- */
+/* ---------- bonus after a mission: three presents — gems OR planet-specific mask prize! ---------- */
 const GIFT_COLS = [['#ff5fa8','#c72a76','#ffe46b'],['#2fa8ff','#1462c4','#ffffff'],['#45d88a','#158a52','#ff6ab5']];  // box, shade, ribbon
 const giftSvg = ([c,d,r]) => `<svg viewBox="0 0 100 104" aria-hidden="true"><rect x="10" y="42" width="80" height="58" rx="8" fill="${c}"/><rect x="10" y="42" width="80" height="13" fill="${d}" opacity=".55"/><rect x="42" y="42" width="16" height="58" fill="${r}"/>
   <g class="lid"><path d="M50 22C38 2 16 6 22 18c4 7 18 7 28 4zM50 22C62 2 84 6 78 18c-4 7-18 7-28 4z" fill="${r}" stroke="rgba(0,0,0,.18)" stroke-width="2"/><rect x="4" y="22" width="92" height="23" rx="7" fill="${c}"/><rect x="42" y="22" width="16" height="23" fill="${r}"/><rect x="8" y="25" width="84" height="5" rx="2.5" fill="#fff" opacity=".35"/></g></svg>`;
-let giftReady = false;
+let giftReady = false, giftPlanet = 0, giftReached = false, giftPrize = null;
+function pickGiftPlanetPrize(){
+  const P = PLANETS[giftPlanet] || PLANETS[0], curId = PLANET_MASKS[P.id];
+  if(curId && !owns(curId)) return {maskId:curId, planet:P, slots: giftReached ? 2 : 1};
+  // If current planet mask is already won, give a chance at any unowned mask from previously visited planets
+  const visited = Math.min(NP, Math.floor(S.lvl / LV));
+  const pool = [];
+  for(let i=0;i<visited;i++){ const id = PLANET_MASKS[PLANETS[i].id]; if(id && !owns(id)) pool.push({maskId:id, planet:PLANETS[i], slots:1}); }
+  return pool.length ? pool[Math.floor(Math.random()*pool.length)] : null;
+}
 $('#resGift').onclick = () => {
   sfxTap(780); giftReady = true;
-  $('#giftT').textContent = 'Pick a present!'; $('#giftWin').innerHTML = ''; $('#giftWin').classList.remove('on'); $('#giftNext').classList.remove('on');
+  const cand = pickGiftPlanetPrize();
+  if(cand){
+    const order = [0,1,2].sort(() => Math.random() - .5);
+    giftPrize = {maskId:cand.maskId, planet:cand.planet, winIdx:new Set(order.slice(0, cand.slots))};
+  } else giftPrize = null;
+  $('#giftT').textContent = 'Pick a present!';
+  const sub = $('#giftSub');
+  if(giftPrize){ sub.textContent = `✨ ${giftPrize.planet.name} mask could be inside!`; sub.classList.add('on'); }
+  else { sub.textContent = ''; sub.classList.remove('on'); }
+  $('#giftWin').innerHTML = ''; $('#giftWin').classList.remove('on','mask-win'); $('#giftNext').classList.remove('on');
   $('#gifts').innerHTML = GIFT_COLS.map((c,i) => `<button class="gift" data-gift="${i}" aria-label="Present ${i+1}">${giftSvg(c)}</button>`).join('');
-  show('gift'); sayVoice('Bonus time! Pick a present!');
+  show('gift'); sayVoice(giftPrize ? `Bonus time! Pick a present! A special ${giftPrize.planet.name} mask might be inside!` : 'Bonus time! Pick a present!');
 };
 $('#gifts').addEventListener('click', e => {
   const b = e.target.closest('[data-gift]'); if(!b || !giftReady) return;
   giftReady = false;                                   // one present for each mission
-  const n = 5*(1+Math.floor(Math.random()*10));        // 5, 10, 15 ... 50
-  S.gems += n; const got = checkMedals(); save();
+  const idx = +b.dataset.gift;
+  const wonMask = (giftPrize && giftPrize.winIdx.has(idx)) ? giftPrize : null;
+  let n = 0, got = [];
+  if(wonMask){
+    if(!S.owned.includes(wonMask.maskId)) S.owned.push(wonMask.maskId);
+    boothMask = wonMask.maskId;                        // ready to wear right away in Photo Booth!
+    got = checkMedals(); save();
+  } else {
+    n = 5*(1+Math.floor(Math.random()*10));            // 5, 10, 15 ... 50
+    S.gems += n; got = checkMedals(); save();
+  }
   document.querySelectorAll('.gift').forEach(x => x.classList.add(x===b ? 'open' : 'rest')); beep([523,659,784],.09);
   setTimeout(() => { if(!$('#gift').classList.contains('on')) return;
-    $('#giftT').textContent = 'You got'; $('#giftWin').innerHTML = `+${n} ${ICO_GEM.replace('width:13px;height:13px;vertical-align:-2px','width:70px;height:70px')}`; $('#giftWin').classList.add('on'); $('#giftNext').classList.add('on'); refresh();
-    launchConfetti(2); sfxFanfare(); sayVoice(`You got ${n} gems!`); if(got.length) toast(`New medal: ${got[0][1]}`); }, 450);
+    const win = $('#giftWin'), sub = $('#giftSub');
+    if(wonMask){
+      const mName = MASK_META[wonMask.maskId].name;
+      $('#giftT').textContent = 'Planet Mask Won!';
+      sub.textContent = `🎁 ${wonMask.planet.name} Prize`; sub.classList.add('on');
+      win.classList.add('mask-win');
+      win.innerHTML = `<div class="gift-mask-card"><img src="${maskImg(wonMask.maskId)}" alt=""><div class="gift-mask-info"><small>${esc(wonMask.planet.name)}</small><b>${esc(mName)}</b><button class="gift-wear" id="giftWear" data-wear="${wonMask.maskId}">Wear now!</button></div></div>`;
+      win.classList.add('on'); $('#giftNext').classList.add('on'); refresh();
+      launchConfetti(3); sfxFanfare(); sayVoice(`Wow! You won the ${mName} mask from ${wonMask.planet.name}!`);
+    } else {
+      $('#giftT').textContent = 'You got';
+      if(giftPrize){ sub.textContent = `Keep brushing on ${giftPrize.planet.name} to win ${MASK_META[giftPrize.maskId].name}!`; sub.classList.add('on'); }
+      else { sub.textContent = ''; sub.classList.remove('on'); }
+      win.classList.remove('mask-win');
+      win.innerHTML = `+${n} ${ICO_GEM.replace('width:13px;height:13px;vertical-align:-2px','width:70px;height:70px')}`;
+      win.classList.add('on'); $('#giftNext').classList.add('on'); refresh();
+      launchConfetti(2); sfxFanfare(); sayVoice(`You got ${n} gems!`);
+    }
+    if(got.length) toast(`New medal: ${got[0][1]}`);
+  }, 450);
+});
+$('#giftWin').addEventListener('click', e => {
+  const b = e.target.closest('[data-wear]'); if(!b) return;
+  const id = b.dataset.wear; if(!owns(id)) return;
+  S.mask = id; boothMask = id; save(); refresh();
+  b.textContent = '✓ Wearing!'; b.classList.add('on'); beep([784,988,1319],.08);
 });
 
 /* ---------- star map: 8 planets, 6 levels to reach each one ---------- */
@@ -4089,11 +4284,31 @@ function drawSugarBug(g, s, pid='moon'){
   g.strokeStyle='#ffd6ef'; g.lineWidth=s*.02; g.beginPath(); g.moveTo(c-s*.06,c+s*.08); g.quadraticCurveTo(c,c+s*.13,c+s*.06,c+s*.08); g.stroke();
 }
 
-// 3D scene: rotating 3D planet, orbiting moon & planet-themed sugar-bugs
+// 2.5D Cavity Monster sprite texture loader (planet-themed glossy 3D monsters with procedural fallback)
+const MONSTER_TEX = {};
+function monsterTex(pid){
+  if(MONSTER_TEX[pid]) return MONSTER_TEX[pid];
+  if(!THREE) return null;
+  const im = new Image(); im.decoding = 'async';
+  const tex = new THREE.Texture(im); tex.colorSpace = THREE.SRGBColorSpace;
+  im.onload = () => {
+    tex._ok = true; tex.needsUpdate = true;
+    if(M3.ok && M3.themePid === pid && M3.holes){
+      Object.values(M3.holes).forEach(h => { h.s.material.map = tex; h.s.material.needsUpdate = true; });
+    }
+  };
+  im.src = `./monsters/${pid}.webp`;
+  return MONSTER_TEX[pid] = tex;
+}
+
+// 3D scene: rotating 3D planet, orbiting moon & planet-themed 2.5D cavity monsters
 function setTheme(i){
   if(!M3.ok) return; const P=PLANETS[i];
   M3.R.setClearColor(P.bg);
+  M3.themePid = P.id;
   if(M3.holeTex){ drawSugarBug(M3.holeTex.image.getContext('2d'), 160, P.id); M3.holeTex.needsUpdate=true; }
+  const mt = monsterTex(P.id), useTex = (mt && mt._ok) ? mt : M3.holeTex;
+  if(M3.holes && useTex) Object.values(M3.holes).forEach(h => { h.s.material.map = useTex; h.s.material.needsUpdate = true; });
   if(!M3.bgPlanet){
     const grp = new THREE.Group();
     const cv2=document.createElement('canvas'); cv2.width=256; cv2.height=128;
@@ -4143,6 +4358,7 @@ function finish(){
   if(S.sessions.length>2000) S.sessions = S.sessions.slice(-2000);
   let tr = null;
   if(stars>=1){ S.lvl++; const t2=trip(S.lvl-1), reached = t2.step===LV-1; if(reached) S.gems += 500; tr = {reached, p:t2.p, step:t2.step+1}; }
+  giftPlanet = tr ? tr.p : trip().p; giftReached = !!(tr && tr.reached);
   const got = checkMedals(); save();
   $('#resGiftRow').style.display = stars ? '' : 'none'; $('#resDoneRow').style.display = stars ? 'none' : ''; $('#resHome').style.visibility = stars ? 'hidden' : '';  // a present waits after each mission with a star
   show('result'); const pct = Math.round(cov*100); $('#resC').textContent = pct+'%'; $('#resCleanBadge').textContent = pct+'% clean';
